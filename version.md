@@ -1,3 +1,13 @@
+## 29.11.2026
+ - thêm nhân vật VIP Hiệp Khách (búi tóc, khăn trán tím, áo choàng cổ chéo, đai lưng), mở sẵn miễn phí
+ - 3 loại vũ khí cho hiệp khách: thương (mũi phát sáng, tia sét băng), cung, kiếm & khiên (giảm 25% sát thương)
+ - chế độ mới ⚔️ Sinh tồn: đứng giữa map vô tận (đường đi, cây cối, sông, cầu gỗ), quái kéo tới từ tứ phương
+ - tự động đánh thường + ra chiêu, người chơi chỉ di chuyển; đánh quái gần trước rồi tới xa
+ - nhặt EXP lên cấp, chọn 1 trong 3 thẻ: chiêu Hỏa / Băng / Phong / Thủy / Lôi / Thổ hoặc nâng sát thương, tốc đánh, tia chiêu, phạm vi chiêu...
+ - quái: đi bộ, chạy nhanh, bắn xa, rồng bay, bầy quái đi chung; Boss ở ải 5, 10, 15
+ - 15 ải liên tiếp là thắng map, mỗi ải +1~3 gem tích lũy
+ - 2 level map: thắng Level 1 mở Level 2 (máu, sát thương quái tăng, thêm Man Tướng và Hỏa Dược Quỷ)
+
 ## 19.11.2026
  - chế độ Chạy: chuyển sang chạy ngang kiểu Zombie Tsunami, 3 làn (vuốt lên/xuống hoặc W/S đổi làn, chạm/Space để nhảy)
  - địa hình: có hố (rơi là thua) và bục cao phải nhảy lên, khối chướng ngại phải né hoặc nhảy qua

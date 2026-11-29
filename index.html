@@ -220,6 +220,45 @@
             border-radius: 2px;
             animation: result-confetti 2.8s linear var(--confetti-delay) forwards;
         }
+        .surv-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(2, 6, 23, 0.6);
+            font-size: 12px;
+            line-height: 1.35;
+        }
+        .surv-chip b {
+            font-size: 10px;
+            font-weight: 900;
+            color: #fde68a;
+        }
+        .survivor-card {
+            background: linear-gradient(160deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.95));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        .survivor-card:hover, .survivor-card:focus-visible {
+            transform: translateY(-3px);
+            filter: brightness(1.15);
+        }
+        .survivor-weapon-option[aria-pressed="true"] {
+            border-color: rgba(196, 181, 253, 0.9);
+            background: rgba(124, 58, 237, 0.32);
+            color: #ffffff;
+        }
+        @keyframes survivor-banner-pop {
+            0% { opacity: 0; transform: scale(0.7); }
+            15% { opacity: 1; transform: scale(1.06); }
+            25% { transform: scale(1); }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-3vh); }
+        }
+        .survivor-banner-active > div {
+            animation: survivor-banner-pop 1.9s ease-out forwards;
+        }
         @media (orientation: portrait) and (max-width: 768px) {
             #joystick-zone {
                 width: 7.5rem;
@@ -423,11 +462,12 @@
                         </div>
                         <span class="text-[10px] text-slate-400">Chọn map để xem chi tiết</span>
                     </div>
-                    <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-4 gap-1.5 mb-2">
+                    <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-5 gap-1.5 mb-2">
                         <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-climb">🏔️ Leo map</button>
                         <button id="mode-tab-hunt" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-hunt" tabindex="-1">🎯 Săn bia</button>
                         <button id="mode-tab-runner" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-runner" tabindex="-1">🏃 Chạy</button>
                         <button id="mode-tab-bomber" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-bomber" tabindex="-1">💣 Boom</button>
+                        <button id="mode-tab-survivor" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-survivor" tabindex="-1">⚔️ Sinh tồn</button>
                     </div>
                     <div id="mode-panel-climb" role="tabpanel" aria-labelledby="mode-tab-climb">
                         <canvas id="mode-art-climb" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa leo qua các bậc và nhặt gem"></canvas>
@@ -453,6 +493,24 @@
                             <button id="btn-start-bomber-map1" type="button" class="mode-map-button">💣 Map 1: Đảo Bomber<span id="bomber-map1-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
                             <button id="btn-start-bomber-map2" type="button" class="mode-map-button">💧 Map 2: Đảo Nước<span id="bomber-map2-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
                             <span id="bomber-map1-progress" class="hidden"></span><span id="bomber-map2-progress" class="hidden"></span>
+                        </div>
+                    </div>
+                    <div id="mode-panel-survivor" class="hidden" role="tabpanel" aria-labelledby="mode-tab-survivor">
+                        <canvas id="mode-art-survivor" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa hiệp khách đứng giữa, quái kéo tới từ bốn phía"></canvas>
+                        <div class="mt-2 rounded-xl border border-violet-400/25 bg-slate-950/40 p-2">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-200">Vũ khí hiệp khách</span>
+                                <span id="survivor-weapon-desc" class="text-[10px] text-slate-400 text-right">Đâm xuyên cả hàng quái</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button id="survivor-weapon-spear" type="button" aria-pressed="true" class="survivor-weapon-option rounded-lg border border-white/10 bg-slate-900/60 px-1.5 py-1.5 text-[11px] font-bold text-slate-200">🔱 Thương</button>
+                                <button id="survivor-weapon-bow" type="button" aria-pressed="false" class="survivor-weapon-option rounded-lg border border-white/10 bg-slate-900/60 px-1.5 py-1.5 text-[11px] font-bold text-slate-200">🏹 Cung</button>
+                                <button id="survivor-weapon-sword" type="button" aria-pressed="false" class="survivor-weapon-option rounded-lg border border-white/10 bg-slate-900/60 px-1.5 py-1.5 text-[11px] font-bold text-slate-200">🛡️ Kiếm &amp; Khiên</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                            <button id="btn-start-survivor-map1" type="button" class="mode-map-button">🌿 Level 1: Thảo Nguyên Giang Hồ<span id="survivor-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">15 ải • Chưa chinh phục</span></button>
+                            <button id="btn-start-survivor-map2" type="button" class="mode-map-button">🍁 Level 2: Rừng Phong Huyết Lang<span id="survivor-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">🔒 Thắng Level 1 để mở</span></button>
                         </div>
                     </div>
                 </div>
@@ -629,7 +687,9 @@
                 <div class="combat-control-hint"><span class="kbd">F</span> / <span class="kbd">Chuột</span> Bắn súng</div>
                 <div class="combat-control-hint"><span class="kbd">Chuột phải</span> Ném bom dầu gội</div>
                 <div class="combat-control-hint"><span class="kbd">G / Q</span> Đổi loại súng</div>
-                <div><span class="kbd">R</span> Hồi sinh</div>
+                <div id="respawn-controls-hint"><span class="kbd">R</span> Hồi sinh</div>
+                <div class="survivor-controls-hint hidden">⚔️ Tự đánh &amp; ra chiêu</div>
+                <div class="survivor-controls-hint hidden"><span class="kbd">1 2 3</span> Chọn thẻ</div>
                 <div id="bomber-controls-hint" class="hidden"><span class="kbd">E / Space</span> Đặt bom</div>
             </div>
         </div>
@@ -668,6 +728,50 @@
                     NHẢY
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Survivor Mode HUD: ải, EXP, chiêu đang có, máu Boss -->
+    <div id="survivor-hud" class="hidden fixed left-1/2 -translate-x-1/2 top-[76px] lg:top-4 z-10 w-[min(94vw,540px)] pointer-events-none">
+        <div class="glass-panel rounded-2xl px-3 py-2 border border-violet-400/30">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-black">
+                <span id="surv-wave" class="text-amber-300">ẢI 1/15</span>
+                <span id="surv-wave-progress" class="text-slate-100">👾 0/16</span>
+                <span id="surv-kills" class="text-rose-200">☠️ 0</span>
+                <span id="surv-gems" class="text-cyan-300">💎 +0</span>
+                <span id="surv-time" class="tabular-nums text-slate-300">00:00</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-2">
+                <span id="surv-level" class="shrink-0 text-[10px] font-black px-1.5 py-0.5 rounded bg-violet-500/40 text-violet-100">LV 1</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-950/80 overflow-hidden border border-white/10">
+                    <div id="surv-exp-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-violet-400 to-fuchsia-400 transition-[width] duration-200" style="width:0%"></div>
+                </div>
+            </div>
+            <div id="surv-skill-row" class="mt-1.5 flex flex-wrap gap-1"></div>
+            <div id="surv-boss-wrap" class="hidden mt-1.5 rounded-lg bg-slate-950/65 border border-rose-400/30 px-2 py-1.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="surv-boss-name" class="text-[10px] font-black tracking-wide text-rose-200">👑 BOSS</span>
+                    <span id="surv-boss-hp-text" class="text-[10px] font-black tabular-nums text-white">0 / 0</span>
+                </div>
+                <div class="h-2 rounded-full overflow-hidden bg-slate-800 border border-white/10">
+                    <div id="surv-boss-bar" class="h-full rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-orange-400 transition-all duration-200" style="width:100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="survivor-banner" class="hidden fixed inset-0 z-30 flex items-center justify-center pointer-events-none">
+        <div class="text-center px-4">
+            <div id="survivor-banner-title" class="font-black italic tracking-wider text-5xl sm:text-7xl text-amber-300 drop-shadow-[0_0_24px_rgba(251,191,36,0.85)]">ẢI 1</div>
+            <div id="survivor-banner-sub" class="mt-2 text-sm sm:text-lg font-extrabold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></div>
+        </div>
+    </div>
+    <div id="survivor-levelup" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 pointer-events-auto" role="dialog" aria-modal="true" aria-labelledby="survivor-levelup-title">
+        <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto">
+            <div class="text-center mb-3">
+                <div id="survivor-levelup-title" class="text-amber-300 font-black text-2xl sm:text-3xl tracking-tight">⬆️ LÊN CẤP! <span id="survivor-levelup-level" class="text-violet-200">Cấp 2</span></div>
+                <div class="text-xs text-slate-300 mt-1">Chọn 1 thẻ nâng cấp • phím 1 / 2 / 3</div>
+            </div>
+            <div id="survivor-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </div>
     </div>
 
@@ -2189,6 +2293,15 @@
                 gemCost: 0,
                 targetCost: 0,
                 body: 0x0f172a, head: 0xfed7aa, ears: 0x38bdf8, snout: 0xffedd5, nose: 0x9a3412, belly: 0x1e3a8a, limbs: 0x1e293b, paws: 0xf97316, eyes: 0x0ea5e9
+            },
+            hiepkhach: {
+                name: 'VIP Hiệp Khách',
+                shortName: 'HIỆP KHÁCH',
+                vip: true,
+                gradient: 'from-cyan-300 via-violet-500 to-indigo-900',
+                gemCost: 0,
+                targetCost: 0,
+                body: 0xf1f5f9, head: 0xfef3c7, ears: 0x111827, snout: 0xfffbeb, nose: 0x7c2d12, belly: 0xc4b5fd, limbs: 0x4338ca, paws: 0x22d3ee, eyes: 0x0ea5e9
             }
         };
 
@@ -2482,6 +2595,68 @@
                     idCard.position.set(0.28, 0.28, -0.43);
                     idCard.rotation.z = -0.12;
                     this.vipBodyGroup.add(idCard);
+                } else if (skinKey === 'hiepkhach') {
+                    // VIP Hiệp Khách: búi tóc + trâm vàng, khăn buộc trán tím có đuôi bay, áo choàng cổ chéo và đai lưng.
+                    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45, metalness: 0.15 });
+                    const purpleMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x4c1d95, emissiveIntensity: 0.35, roughness: 0.35 });
+                    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.75 });
+                    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+                    const cyanMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x0891b2, emissiveIntensity: 0.6, roughness: 0.2 });
+
+                    const hairCap = new THREE.Mesh(new RoundedBoxGeometry(1.28, 0.3, 1.02, 4, 0.12), hairMat);
+                    hairCap.position.set(0, 0.86, 0.02);
+                    this.vipHeadGroup.add(hairCap);
+                    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), hairMat);
+                    bun.position.set(0, 1.12, 0.1);
+                    this.vipHeadGroup.add(bun);
+                    const bunRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 20), goldMat);
+                    bunRing.rotation.x = Math.PI / 2;
+                    bunRing.position.set(0, 1.0, 0.1);
+                    this.vipHeadGroup.add(bunRing);
+                    const hairpin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.8, 8), goldMat);
+                    hairpin.rotation.z = Math.PI / 2 - 0.25;
+                    hairpin.position.set(0, 1.14, 0.1);
+                    this.vipHeadGroup.add(hairpin);
+
+                    const headband = new THREE.Mesh(new RoundedBoxGeometry(1.3, 0.13, 1.04, 3, 0.05), purpleMat);
+                    headband.position.set(0, 0.74, 0);
+                    this.vipHeadGroup.add(headband);
+                    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), cyanMat);
+                    gem.position.set(0, 0.74, -0.53);
+                    this.vipHeadGroup.add(gem);
+                    [-1, 1].forEach(side => {
+                        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.03), purpleMat);
+                        tail.position.set(side * 0.13, 0.46, 0.56);
+                        tail.rotation.set(0.42, 0, side * 0.22);
+                        this.vipHeadGroup.add(tail);
+                    });
+
+                    [-1, 1].forEach(side => {
+                        const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.78, 0.05), whiteMat);
+                        lapel.position.set(side * 0.16, 0.74, -0.385);
+                        lapel.rotation.z = -side * 0.48;
+                        this.vipBodyGroup.add(lapel);
+                        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.8, 0.055), cyanMat);
+                        trim.position.set(side * 0.24, 0.74, -0.39);
+                        trim.rotation.z = -side * 0.48;
+                        this.vipBodyGroup.add(trim);
+                        const pad = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.14, 0.62, 3, 0.05), purpleMat);
+                        pad.position.set(side * 0.66, 1.13, 0);
+                        pad.rotation.z = -side * 0.18;
+                        this.vipBodyGroup.add(pad);
+                    });
+                    const sash = new THREE.Mesh(new RoundedBoxGeometry(1.2, 0.2, 0.78, 3, 0.06), purpleMat);
+                    sash.position.set(0, 0.16, 0);
+                    this.vipBodyGroup.add(sash);
+                    const buckle = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.17, 0.06, 2, 0.03), goldMat);
+                    buckle.position.set(0, 0.16, -0.4);
+                    this.vipBodyGroup.add(buckle);
+                    [-1, 1].forEach(side => {
+                        const sashTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.03), purpleMat);
+                        sashTail.position.set(side * 0.12 + 0.28, -0.12, -0.41);
+                        sashTail.rotation.z = side * 0.12;
+                        this.vipBodyGroup.add(sashTail);
+                    });
                 }
             }
 
@@ -2673,7 +2848,261 @@
                 this.bodyPivot.add(this.leftLeg);
                 this.bodyPivot.add(this.rightLeg);
 
+                this.buildMeleeWeapons();
                 scene.add(this.root);
+            }
+
+            // Vũ khí cận chiến cho chế độ Sinh tồn: thương, cung, kiếm + khiên.
+            buildMeleeWeapons() {
+                this.meleeKind = null;
+                this.meleeAttackTimer = 0;
+                this.meleeAttackDuration = 0.3;
+                this.meleeCombatTimer = 0;
+
+                const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.3, metalness: 0.8, roughness: 0.25 });
+                const shaftMat = new THREE.MeshStandardMaterial({ color: 0x3730a3, metalness: 0.45, roughness: 0.35 });
+                const glowMat = new THREE.MeshStandardMaterial({ color: 0xcffafe, emissive: 0x22d3ee, emissiveIntensity: 1.6, metalness: 0.3, roughness: 0.12 });
+                const auraMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+                const tasselMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.3, roughness: 0.6 });
+                const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.55, metalness: 0.1 });
+                const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x38bdf8, emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.18 });
+
+                this.meleeGroup = new THREE.Group();
+                this.bodyPivot.add(this.meleeGroup);
+
+                // THƯƠNG: mũi chỉ về -Z, gốc tại tay cầm.
+                const spear = new THREE.Group();
+                const shaftGeo = new THREE.CylinderGeometry(0.055, 0.055, 3.7, 10);
+                shaftGeo.rotateX(Math.PI / 2);
+                const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+                shaft.position.z = -0.55;
+                shaft.castShadow = true;
+                spear.add(shaft);
+                [-1.6, -0.2, 1.2].forEach(z => {
+                    const ringGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.12, 10);
+                    ringGeo.rotateX(Math.PI / 2);
+                    const ring = new THREE.Mesh(ringGeo, goldMat);
+                    ring.position.z = z;
+                    spear.add(ring);
+                });
+                const collarGeo = new THREE.CylinderGeometry(0.07, 0.13, 0.26, 10);
+                collarGeo.rotateX(-Math.PI / 2);
+                const collar = new THREE.Mesh(collarGeo, goldMat);
+                collar.position.z = -2.46;
+                spear.add(collar);
+                const bladeGeo = new THREE.ConeGeometry(0.2, 1.05, 4);
+                bladeGeo.rotateX(-Math.PI / 2);
+                const blade = new THREE.Mesh(bladeGeo, glowMat);
+                blade.scale.set(1, 0.42, 1);
+                blade.position.z = -3.1;
+                spear.add(blade);
+                const aura = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), auraMat);
+                aura.scale.set(1, 0.7, 2.4);
+                aura.position.z = -3.0;
+                spear.add(aura);
+                this.spearAura = aura;
+                const tasselGeo = new THREE.ConeGeometry(0.17, 0.5, 8);
+                const tassel = new THREE.Mesh(tasselGeo, tasselMat);
+                tassel.position.set(0, -0.2, -2.3);
+                spear.add(tassel);
+                this.spearModel = spear;
+                this.meleeGroup.add(spear);
+
+                // CUNG: cầm dọc ở tay trái, gốc tại chỗ nắm.
+                const bow = new THREE.Group();
+                const bowRadius = 0.95;
+                const bowArc = Math.PI * 0.82;
+                const limbGeo = new THREE.TorusGeometry(bowRadius, 0.055, 6, 24, bowArc);
+                limbGeo.rotateZ(-bowArc / 2);
+                limbGeo.rotateY(Math.PI / 2);
+                const limb = new THREE.Mesh(limbGeo, woodMat);
+                limb.position.z = bowRadius;
+                bow.add(limb);
+                const tipZ = bowRadius - Math.cos(bowArc / 2) * bowRadius;
+                const tipY = Math.sin(bowArc / 2) * bowRadius;
+                [-1, 1].forEach(side => {
+                    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), goldMat);
+                    tip.position.set(0, side * tipY, tipZ);
+                    bow.add(tip);
+                });
+                const gripGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.32, 8);
+                const grip = new THREE.Mesh(gripGeo, goldMat);
+                bow.add(grip);
+                this.bowStringPositions = new Float32Array([0, tipY, tipZ, 0, 0, tipZ, 0, -tipY, tipZ]);
+                const stringGeo = new THREE.BufferGeometry();
+                stringGeo.setAttribute('position', new THREE.BufferAttribute(this.bowStringPositions, 3));
+                this.bowString = new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0xe0f2fe }));
+                bow.add(this.bowString);
+                this.bowRestZ = tipZ;
+                const arrow = new THREE.Group();
+                const arrowShaftGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.4, 6);
+                arrowShaftGeo.rotateX(Math.PI / 2);
+                arrow.add(new THREE.Mesh(arrowShaftGeo, woodMat));
+                const arrowTipGeo = new THREE.ConeGeometry(0.07, 0.24, 6);
+                arrowTipGeo.rotateX(-Math.PI / 2);
+                const arrowTip = new THREE.Mesh(arrowTipGeo, glowMat);
+                arrowTip.position.z = -0.78;
+                arrow.add(arrowTip);
+                this.nockedArrow = arrow;
+                bow.add(arrow);
+                this.bowModel = bow;
+                this.meleeGroup.add(bow);
+
+                // KIẾM: gắn vào tay phải, lưỡi chỉ về -Z.
+                const sword = new THREE.Group();
+                sword.position.set(0, -0.88, -0.05);
+                const hiltGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.36, 8);
+                hiltGeo.rotateX(Math.PI / 2);
+                const hilt = new THREE.Mesh(hiltGeo, woodMat);
+                hilt.position.z = 0.05;
+                sword.add(hilt);
+                const guard = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.1, 0.14, 2, 0.03), goldMat);
+                guard.position.z = -0.16;
+                sword.add(guard);
+                const swordBlade = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 1.6), steelMat);
+                swordBlade.position.z = -1.0;
+                swordBlade.castShadow = true;
+                sword.add(swordBlade);
+                const swordTipGeo = new THREE.ConeGeometry(0.12, 0.34, 4);
+                swordTipGeo.rotateX(-Math.PI / 2);
+                const swordTip = new THREE.Mesh(swordTipGeo, steelMat);
+                swordTip.scale.set(1, 0.38, 1);
+                swordTip.position.z = -1.96;
+                sword.add(swordTip);
+                const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), goldMat);
+                pommel.position.z = 0.26;
+                sword.add(pommel);
+                this.swordModel = sword;
+                this.rightArmGroup.add(sword);
+
+                // KHIÊN: tròn, mặt hướng về trước.
+                const shield = new THREE.Group();
+                const plateGeo = new THREE.CylinderGeometry(0.66, 0.66, 0.12, 28);
+                plateGeo.rotateX(Math.PI / 2);
+                const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.55, roughness: 0.3 }));
+                plate.castShadow = true;
+                shield.add(plate);
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.06, 8, 28), goldMat);
+                shield.add(rim);
+                const boss = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), goldMat);
+                boss.scale.set(1, 1, 0.6);
+                boss.position.z = -0.07;
+                shield.add(boss);
+                const emblem = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 6, 24), glowMat);
+                emblem.position.z = -0.065;
+                shield.add(emblem);
+                this.shieldModel = shield;
+                this.meleeGroup.add(shield);
+
+                this.setMeleeWeapon(null);
+            }
+
+            setMeleeWeapon(kind) {
+                this.meleeKind = ['spear', 'bow', 'sword'].includes(kind) ? kind : null;
+                if (!this.spearModel) return;
+                this.spearModel.visible = this.meleeKind === 'spear';
+                this.bowModel.visible = this.meleeKind === 'bow';
+                this.swordModel.visible = this.meleeKind === 'sword';
+                this.shieldModel.visible = this.meleeKind === 'sword';
+                if (this.vipRightArmGroup) this.vipRightArmGroup.visible = this.meleeKind === null;
+                this.meleeAttackTimer = 0;
+                this.meleeCombatTimer = 0;
+                if (this.bodyPivot) this.bodyPivot.rotation.y = 0;
+                this.meleePose = null;
+            }
+
+            triggerMeleeAttack() {
+                if (!this.meleeKind) return;
+                this.meleeAttackDuration = this.meleeKind === 'sword' ? 0.36 : this.meleeKind === 'spear' ? 0.32 : 0.3;
+                this.meleeAttackTimer = this.meleeAttackDuration;
+                this.meleeCombatTimer = 1.4;
+            }
+
+            animateMelee(dt, elapsedTime, isMenuShowcase) {
+                if (!this.meleeKind) return;
+                if (this.meleeAttackTimer > 0) this.meleeAttackTimer = Math.max(0, this.meleeAttackTimer - dt);
+                if (this.meleeCombatTimer > 0) this.meleeCombatTimer = Math.max(0, this.meleeCombatTimer - dt);
+                const attacking = this.meleeAttackTimer > 0;
+                const p = attacking ? 1 - this.meleeAttackTimer / this.meleeAttackDuration : 1;
+                const handPos = (side, angle) => new THREE.Vector3(side * 0.82, 1.02 - 0.88 * Math.cos(angle), -0.88 * Math.sin(angle));
+                const lerp = THREE.MathUtils.lerp;
+                const k = isMenuShowcase ? 1 : Math.min(1, dt * 16);
+                // Tư thế tay được làm mượt riêng để không bị animation đi bộ ghi đè.
+                const pose = this.meleePose || (this.meleePose = { rx: 0.55, rz: -0.1, lx: 0.4, lz: 0.08, twist: 0 });
+
+                if (this.meleeKind === 'spear') {
+                    let armAngle = 0.55;
+                    let push = 0;
+                    if (attacking) {
+                        if (p < 0.3) { armAngle = 0.55 - 0.3 * (p / 0.3); push = -0.35 * (p / 0.3); }
+                        else if (p < 0.6) { const t = (p - 0.3) / 0.3; armAngle = 0.25 + 1.2 * t; push = -0.35 + 1.75 * t; }
+                        else { const t = (p - 0.6) / 0.4; armAngle = 1.45 - 0.9 * t; push = 1.4 * (1 - t); }
+                        pose.rx = armAngle;
+                    } else {
+                        if (isMenuShowcase) armAngle += Math.sin(elapsedTime * 2.2) * 0.05;
+                        pose.rx = lerp(pose.rx, armAngle, k);
+                    }
+                    this.rightArmGroup.rotation.x = pose.rx;
+                    this.rightArmGroup.rotation.z = -0.1;
+                    const hand = handPos(1, pose.rx);
+                    this.spearModel.position.set(hand.x - 0.08, hand.y + 0.02, hand.z + 0.75 - push);
+                    this.spearModel.rotation.set(0.1, 0.06, 0);
+                    if (this.spearAura) {
+                        const pulse = 1 + Math.sin(elapsedTime * 9) * 0.12 + (attacking ? 0.5 : 0);
+                        this.spearAura.scale.set(pulse, 0.7 * pulse, 2.4 * pulse);
+                    }
+                    if (attacking) this.leftArmGroup.rotation.x = 0.9;
+                } else if (this.meleeKind === 'bow') {
+                    const aiming = this.meleeCombatTimer > 0 || isMenuShowcase;
+                    pose.lx = lerp(pose.lx, aiming ? 1.45 : 0.35, k);
+                    pose.lz = lerp(pose.lz, aiming ? -0.25 : 0.08, k);
+                    this.leftArmGroup.rotation.x = pose.lx;
+                    this.leftArmGroup.rotation.z = pose.lz;
+                    const lh = handPos(-1, pose.lx);
+                    const aimBlend = THREE.MathUtils.clamp((pose.lx - 0.35) / 1.1, 0, 1);
+                    this.bowModel.position.set(lh.x + 0.32 * aimBlend, lh.y, lh.z - 0.05);
+                    this.bowModel.rotation.set(-0.9 * (1 - aimBlend), 0, 0.18 * aimBlend);
+                    let draw = 0;
+                    if (aiming) {
+                        draw = attacking ? (p < 0.25 ? 0 : Math.min(1, (p - 0.25) / 0.6)) : 1;
+                        if (isMenuShowcase) draw = 0.75 + Math.sin(elapsedTime * 2) * 0.15;
+                        pose.rx = lerp(pose.rx, 1.35 - draw * 0.15, k);
+                        pose.rz = lerp(pose.rz, 0.35, k);
+                        this.rightArmGroup.rotation.x = pose.rx;
+                        this.rightArmGroup.rotation.z = pose.rz;
+                    } else {
+                        pose.rx = this.rightArmGroup.rotation.x;
+                        pose.rz = this.rightArmGroup.rotation.z;
+                    }
+                    const pullZ = this.bowRestZ + draw * 0.62;
+                    this.bowStringPositions[5] = pullZ;
+                    this.bowString.geometry.attributes.position.needsUpdate = true;
+                    this.nockedArrow.visible = aiming && draw > 0.05;
+                    this.nockedArrow.position.set(0, 0, pullZ - 0.62);
+                } else {
+                    let armAngle = 0.65;
+                    let twist = 0;
+                    if (attacking) {
+                        if (p < 0.28) { const t = p / 0.28; armAngle = 0.65 + 1.95 * t; twist = 0.45 * t; }
+                        else if (p < 0.6) { const t = (p - 0.28) / 0.32; armAngle = 2.6 - 2.85 * t; twist = 0.45 - 1.0 * t; }
+                        else { const t = (p - 0.6) / 0.4; armAngle = -0.25 + 0.9 * t; twist = -0.55 * (1 - t); }
+                        pose.rx = armAngle;
+                        pose.twist = twist;
+                    } else {
+                        if (isMenuShowcase) armAngle += Math.sin(elapsedTime * 2.2) * 0.05;
+                        pose.rx = lerp(pose.rx, armAngle, k);
+                        pose.twist = lerp(pose.twist, 0, k);
+                    }
+                    this.rightArmGroup.rotation.x = pose.rx;
+                    this.rightArmGroup.rotation.z = -0.12;
+                    this.bodyPivot.rotation.y = pose.twist;
+                    pose.lx = lerp(pose.lx, 1.05, k);
+                    this.leftArmGroup.rotation.x = pose.lx;
+                    this.leftArmGroup.rotation.z = -0.12;
+                    const sh = handPos(-1, pose.lx);
+                    this.shieldModel.position.set(sh.x + 0.12, sh.y + 0.05, sh.z - 0.16);
+                    this.shieldModel.rotation.set(0, 0.28, 0);
+                }
             }
 
             setWeaponsEquipped(equipped) {
@@ -2697,6 +3126,10 @@
                     this.headPivot.rotation.y = Math.sin(elapsedTime * 1.4) * 0.14;
                     this.muzzleFlash.visible = false;
                     this.heldShampoo.visible = this.weaponsVisible;
+                    if (this.meleeKind) {
+                        this.leftArmGroup.rotation.z = 0.14;
+                        this.animateMelee(dt, elapsedTime, true);
+                    }
                     return;
                 }
 
@@ -2776,6 +3209,7 @@
                     this.rightArmGroup.rotation.x = THREE.MathUtils.lerp(this.rightArmGroup.rotation.x, targetRightArmPitch, dt * 24);
                     this.rightArmGroup.rotation.z = -0.06;
                 }
+                if (this.meleeKind) this.animateMelee(dt, elapsedTime, false);
             }
         }
 
@@ -2963,6 +3397,7 @@
         const MAP_BOUNDS = { halfSize: 50 };
 
         function clearWorld() {
+            disposeSurvivorWorld();
             bomberHealthBars.forEach(bar => disposeBomberOverlay(bar.group));
             bomberHealthBars.length = 0;
             bomberPlayerHealthBar = null;
@@ -6405,6 +6840,2377 @@
         }
 
         // Mode 1 - Map 1: Rainbow Sky Tower (18 Steps, Water Pool +5 HP/s, Rolling Rails, 4-Blade Sweepers, 12 Gems)
+        // ==========================================
+        // 5c. CHẾ ĐỘ SINH TỒN "HIỆP KHÁCH GIANG HỒ"
+        // Nhân vật đứng giữa map vô tận, quái kéo tới từ tứ phương. Tự động đánh thường + ra chiêu,
+        // người chơi chỉ di chuyển. Hạ quái nhặt EXP -> lên cấp -> chọn 1 trong 3 thẻ nâng cấp.
+        // Qua 15 ải liên tiếp là thắng map. Mỗi ải +1~3 gem tích lũy. Thắng Level 1 mở Level 2.
+        // ==========================================
+        const SURV_WAVES = 15;
+        const SURV_BOSS_WAVES = { 5: 'boss_tiger', 10: 'boss_dragon', 15: 'boss_demon' };
+        const SURV_CHUNK = 40;
+        const SURV_CHUNK_RADIUS = 2;
+        const SURV_MAX_ALIVE = 75;
+        const SURV_ROAD_SPACING = 150;
+        const SURV_ROAD_HALF = 2.8;
+        const SURV_RIVER_SPACING = 260;
+        const SURV_RIVER_HALF = 4.5;
+        const SURV_BANK_HALF = 6.3;
+        const SURV_PLAYER_SPEED = 9.2;
+        const SURV_MAX_SKILLS = 6;
+
+        // Mỗi level map: tăng máu/sát thương quái và thêm kiểu quái. Thêm level mới chỉ cần thêm phần tử.
+        const SURVIVOR_LEVELS = {
+            map1: {
+                level: 1, name: 'Thảo Nguyên Giang Hồ', hpMul: 1, dmgMul: 1, speedMul: 1, gemBonus: 0, winGems: 5,
+                extraTypes: [],
+                theme: {
+                    ground: ['#4d7c2f', '#558a33', '#46722a', '#5f9638'], road: 0xb08452, roadEdge: 0x7c5a36,
+                    sand: 0xdcc58e, water: 0x38bdf8, foliage: [0x15803d, 0x22c55e, 0x16a34a, 0x4d7c0f],
+                    blossom: [0xf9a8d4, 0xfbcfe8, 0xf472b6], pine: 0x166534, trunk: 0x78350f, rock: 0x94a3b8,
+                    flower: [0xfde047, 0xf472b6, 0xffffff, 0xa78bfa]
+                }
+            },
+            map2: {
+                level: 2, name: 'Rừng Phong Huyết Lang', hpMul: 1.8, dmgMul: 1.5, speedMul: 1.08, gemBonus: 1, winGems: 8,
+                extraTypes: ['brute', 'exploder'],
+                theme: {
+                    ground: ['#6b5a2b', '#76632f', '#625226', '#806b33'], road: 0xa1703f, roadEdge: 0x5c3d1f,
+                    sand: 0xc9a66b, water: 0x0891b2, foliage: [0xdc2626, 0xea580c, 0xf59e0b, 0xb91c1c],
+                    blossom: [0xfb923c, 0xfdba74, 0xf97316], pine: 0x14532d, trunk: 0x451a03, rock: 0x78716c,
+                    flower: [0xfef08a, 0xfca5a5, 0xfed7aa, 0xf87171]
+                }
+            }
+        };
+
+        const SURV_ENEMY_TYPES = {
+            walker: { name: 'Thảo Khấu', hp: 22, speed: 3.4, dmg: 8, radius: 0.8, exp: 1 },
+            runner: { name: 'Huyết Lang', hp: 14, speed: 6.4, dmg: 6, radius: 0.8, exp: 1 },
+            archer: { name: 'Cung Thủ Tặc', hp: 18, speed: 3.1, dmg: 7, radius: 0.75, exp: 2, ranged: true, keepDist: 13, fireCd: 2.8, projSpeed: 10 },
+            dragon: { name: 'Thanh Long', hp: 50, speed: 4.6, dmg: 10, radius: 1.2, exp: 4, flying: true, ranged: true, keepDist: 9, fireCd: 3.4, projSpeed: 11, hpBar: true },
+            brute: { name: 'Man Tướng', hp: 95, speed: 2.5, dmg: 16, radius: 1.3, exp: 5, hpBar: true },
+            exploder: { name: 'Hỏa Dược Quỷ', hp: 16, speed: 5.2, dmg: 22, radius: 0.8, exp: 2, explode: true },
+            boss_tiger: { name: 'Hổ Vương', hp: 700, speed: 4.2, dmg: 18, radius: 2.6, exp: 30, boss: true, abilities: ['charge'] },
+            boss_dragon: { name: 'Hỏa Long Vương', hp: 1300, speed: 4.4, dmg: 20, radius: 2.6, exp: 40, boss: true, flying: true, abilities: ['volley', 'spread'] },
+            boss_demon: { name: 'Minh Hồn Ma Vương', hp: 2200, speed: 3.8, dmg: 24, radius: 2.8, exp: 60, boss: true, abilities: ['charge', 'volley', 'summon'] }
+        };
+
+        const SURV_WEAPONS = {
+            spear: { name: 'Thương', icon: '🔱', dmg: 16, interval: 0.85, range: 7.2, desc: 'Đâm xuyên cả hàng quái theo đường thẳng, có tia sét băng.' },
+            bow: { name: 'Cung', icon: '🏹', dmg: 12, interval: 0.72, range: 22, desc: 'Bắn tên tầm xa vào quái gần nhất.' },
+            sword: { name: 'Kiếm & Khiên', icon: '🛡️', dmg: 18, interval: 0.8, range: 4.6, armor: 0.25, desc: 'Chém vòng cung trước mặt, khiên giảm 25% sát thương nhận vào.' }
+        };
+
+        const SURV_SKILLS = {
+            fire: {
+                name: 'Hỏa Cầu', icon: '🔥', color: '#fb923c',
+                desc: lv => `Ném ${1 + Math.floor(lv / 2)} quả cầu lửa nổ lan ${16 + 8 * lv} ST, đốt cháy quái.`
+            },
+            ice: {
+                name: 'Hàn Băng Trận', icon: '❄️', color: '#7dd3fc',
+                desc: lv => `Vòng băng tỏa ra ${12 + 6 * lv} ST, làm chậm quái${lv >= 4 ? ' và đóng băng' : ''}.`
+            },
+            wind: {
+                name: 'Phong Quyển', icon: '🌪️', color: '#e2e8f0',
+                desc: lv => `Thả ${1 + Math.floor((lv - 1) / 2)} lốc xoáy cuốn quái, ${6 + 3 * lv} ST mỗi nhịp.`
+            },
+            water: {
+                name: 'Thủy Cầu Hộ Thân', icon: '💧', color: '#38bdf8',
+                desc: lv => `${Math.min(8, 1 + lv)} cầu nước xoay quanh người, chạm gây ${9 + 5 * lv} ST và đẩy lùi.`
+            },
+            thunder: {
+                name: 'Thiên Lôi', icon: '⚡', color: '#fde047',
+                desc: lv => `Gọi ${2 + Math.floor(lv / 2)} tia sét đánh ${20 + 9 * lv} ST${lv >= 3 ? ', sét lan sang quái bên cạnh' : ''}.`
+            },
+            earth: {
+                name: 'Địa Chấn Thạch Thương', icon: '🪨', color: '#d6a35c',
+                desc: lv => `Gai đá trồi lên thành hàng ${5 + lv} cọc, ${18 + 8 * lv} ST và choáng quái.`
+            }
+        };
+        const SURV_SKILL_MAX = 5;
+
+        const SURV_STATS = {
+            atk_dmg: { name: 'Đánh thường mạnh', icon: '⚔️', max: 5, desc: () => '+25% sát thương đánh thường' },
+            atk_extra: {
+                name: 'Đa kích', icon: '✨', max: 3,
+                desc: () => state.survivorWeapon === 'bow' ? '+1 mũi tên mỗi lượt bắn'
+                    : state.survivorWeapon === 'sword' ? '+1 luồng kiếm khí bay xuyên quái'
+                        : '+1 bóng thương đâm thêm 1 hướng'
+            },
+            atk_range: { name: 'Tầm đánh thường', icon: '📏', max: 4, desc: () => '+15% tầm đánh thường' },
+            atkspd: { name: 'Tốc đánh', icon: '⚡', max: 5, desc: () => '+12% tốc độ đánh thường' },
+            dmg: { name: 'Sát thương', icon: '💥', max: 5, desc: () => '+12% sát thương mọi đòn và chiêu' },
+            area: { name: 'Phạm vi chiêu', icon: '🌀', max: 5, desc: () => '+15% phạm vi chiêu thức' },
+            proj: { name: 'Tia chiêu', icon: '🎇', max: 3, desc: () => '+1 tia / quả / lốc cho mọi chiêu' },
+            cdr: { name: 'Hồi chiêu', icon: '⏳', max: 5, desc: () => '−8% thời gian hồi chiêu' },
+            hp: { name: 'Máu tối đa', icon: '❤️', max: 5, desc: () => '+20 máu tối đa và hồi 20 máu' },
+            regen: { name: 'Hồi phục', icon: '💚', max: 5, desc: () => '+0.6 máu mỗi giây' },
+            speed: { name: 'Khinh công', icon: '👟', max: 4, desc: () => '+8% tốc độ chạy' },
+            magnet: { name: 'Hút kinh nghiệm', icon: '🧲', max: 3, desc: () => '+40% phạm vi hút EXP' },
+            crit: { name: 'Chí mạng', icon: '🎯', max: 4, desc: () => '+8% tỉ lệ chí mạng (x2 sát thương)' }
+        };
+
+        const surv = {
+            active: false,
+            mapId: 'map1',
+            cfg: SURVIVOR_LEVELS.map1,
+            group: null,
+            gfx: null,
+            ground: null,
+            chunks: new Map(),
+            enemies: [],
+            projectiles: [],
+            enemyShots: [],
+            orbs: [],
+            fx: [],
+            tornados: [],
+            waterOrbs: [],
+            popups: [],
+            popupCursor: 0,
+            skills: {},
+            skillTimers: {},
+            stats: {},
+            wave: 1,
+            waveTotal: 0,
+            waveSpawned: 0,
+            waveKilled: 0,
+            spawnTimer: 0,
+            breakTimer: 0,
+            inBreak: false,
+            level: 1,
+            exp: 0,
+            expNeed: 4,
+            pendingLevelUps: 0,
+            choosing: false,
+            cards: [],
+            kills: 0,
+            gemsEarned: 0,
+            elapsed: 0,
+            atkTimer: 0,
+            hurtTimer: 0,
+            regenAcc: 0,
+            sfxTimers: {},
+            hudTimer: 0,
+            moveDir: new THREE.Vector3(0, 0, -1),
+            viewHalfW: 20,
+            viewHalfH: 20
+        };
+
+        // ---------- tiện ích ----------
+        function survRng(seed) {
+            let a = seed >>> 0;
+            return () => {
+                a = (a + 0x6D2B79F5) >>> 0;
+                let t = a;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+        function survHash(x, z, salt) {
+            let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 2246822519);
+            h = Math.imul(h ^ (h >>> 13), 1274126177);
+            return (h ^ (h >>> 16)) >>> 0;
+        }
+        function survRiverZ(band, x) {
+            return band * SURV_RIVER_SPACING + 40 + 22 * Math.sin(x / 64 + band * 1.9) + 9 * Math.sin(x / 21 + band * 0.7);
+        }
+        function survInRiver(x, z) {
+            const band = Math.round((z - 40) / SURV_RIVER_SPACING);
+            return Math.abs(z - survRiverZ(band, x)) < SURV_RIVER_HALF;
+        }
+        function survNearRoadOrRiver(x, z, margin) {
+            const roadX = Math.round(x / SURV_ROAD_SPACING) * SURV_ROAD_SPACING;
+            if (Math.abs(x - roadX) < SURV_ROAD_HALF + margin) return true;
+            const band = Math.floor(z / SURV_RIVER_SPACING);
+            const roadZ = band * SURV_RIVER_SPACING + 170;
+            if (Math.abs(z - roadZ) < SURV_ROAD_HALF + margin) return true;
+            for (const b of [band - 1, band, band + 1]) {
+                if (Math.abs(z - survRiverZ(b, x)) < SURV_BANK_HALF + margin) return true;
+            }
+            return false;
+        }
+
+        // Gộp nhiều khối có màu thành 1 geometry (vertex color) để mỗi quái chỉ tốn 1 draw call.
+        function survMergeParts(parts) {
+            const positions = [];
+            const normals = [];
+            const colors = [];
+            const matrix = new THREE.Matrix4();
+            const quat = new THREE.Quaternion();
+            const euler = new THREE.Euler();
+            const color = new THREE.Color();
+            parts.forEach(([geo, hex, pos, rot = [0, 0, 0], scl = [1, 1, 1]]) => {
+                const g = geo.index ? geo.toNonIndexed() : geo.clone();
+                euler.set(rot[0], rot[1], rot[2]);
+                quat.setFromEuler(euler);
+                matrix.compose(new THREE.Vector3(pos[0], pos[1], pos[2]), quat, new THREE.Vector3(scl[0], scl[1], scl[2]));
+                g.applyMatrix4(matrix);
+                const pa = g.attributes.position.array;
+                const na = g.attributes.normal.array;
+                color.setHex(hex);
+                for (let i = 0; i < pa.length; i++) { positions.push(pa[i]); normals.push(na[i]); }
+                for (let i = 0; i < pa.length / 3; i++) colors.push(color.r, color.g, color.b);
+                g.dispose();
+                geo.dispose();
+            });
+            const out = new THREE.BufferGeometry();
+            out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            out.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+            out.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            out.computeBoundingSphere();
+            return out;
+        }
+
+        function survBox(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
+
+        function buildSurvivorEnemyGeometries() {
+            const B = survBox;
+            const geo = {};
+            geo.walker = survMergeParts([
+                [B(0.3, 0.55, 0.34), 0x292524, [-0.24, 0.28, 0]],
+                [B(0.3, 0.55, 0.34), 0x292524, [0.24, 0.28, 0]],
+                [B(1.0, 0.85, 0.68), 0x92400e, [0, 0.95, 0]],
+                [B(1.06, 0.15, 0.72), 0x1c1917, [0, 0.62, 0]],
+                [B(0.9, 0.76, 0.78), 0xe7e5e4, [0, 1.74, 0]],
+                [B(0.96, 0.22, 0.84), 0x111827, [0, 1.8, 0]],
+                [B(0.56, 0.1, 0.06), 0xef4444, [0, 1.8, -0.43]],
+                [B(0.24, 0.24, 0.14), 0xe7e5e4, [-0.34, 2.2, 0]],
+                [B(0.24, 0.24, 0.14), 0xe7e5e4, [0.34, 2.2, 0]],
+                [B(0.18, 1.0, 0.18), 0x78350f, [0.68, 1.1, -0.3], [-0.6, 0, 0]],
+                [B(0.3, 0.34, 0.3), 0x57534e, [0.68, 1.5, -0.62], [-0.6, 0, 0]]
+            ]);
+            geo.runner = survMergeParts([
+                [B(0.2, 0.55, 0.2), 0x292524, [-0.24, 0.28, -0.5]],
+                [B(0.2, 0.55, 0.2), 0x292524, [0.24, 0.28, -0.5]],
+                [B(0.2, 0.55, 0.2), 0x292524, [-0.24, 0.28, 0.5]],
+                [B(0.2, 0.55, 0.2), 0x292524, [0.24, 0.28, 0.5]],
+                [B(0.74, 0.62, 1.55), 0x57534e, [0, 0.82, 0]],
+                [B(0.76, 0.1, 0.95), 0x991b1b, [0, 1.16, 0.1]],
+                [B(0.64, 0.58, 0.66), 0x44403c, [0, 1.08, -0.98]],
+                [B(0.36, 0.3, 0.42), 0x292524, [0, 0.97, -1.42]],
+                [B(0.44, 0.09, 0.05), 0xef4444, [0, 1.18, -1.32]],
+                [new THREE.ConeGeometry(0.13, 0.34, 4), 0x44403c, [-0.19, 1.5, -0.92]],
+                [new THREE.ConeGeometry(0.13, 0.34, 4), 0x44403c, [0.19, 1.5, -0.92]],
+                [B(0.17, 0.17, 0.78), 0x57534e, [0, 1.05, 1.0], [0.55, 0, 0]]
+            ]);
+            geo.archer = survMergeParts([
+                [new THREE.CylinderGeometry(0.36, 0.62, 1.3, 8), 0x6d28d9, [0, 0.65, 0]],
+                [B(0.8, 0.12, 0.6), 0xfacc15, [0, 1.06, 0]],
+                [B(0.74, 0.64, 0.64), 0xfde68a, [0, 1.64, 0]],
+                [B(0.44, 0.09, 0.05), 0x111827, [0, 1.68, -0.33]],
+                [new THREE.ConeGeometry(0.82, 0.48, 10), 0xd6b25e, [0, 2.18, 0]],
+                [new THREE.TorusGeometry(0.55, 0.045, 4, 12, Math.PI), 0x7c2d12, [0.6, 1.15, -0.28], [0, Math.PI / 2, Math.PI / 2]]
+            ]);
+            geo.brute = survMergeParts([
+                [B(0.5, 0.8, 0.55), 0x1c1917, [-0.4, 0.4, 0]],
+                [B(0.5, 0.8, 0.55), 0x1c1917, [0.4, 0.4, 0]],
+                [B(1.6, 1.35, 1.05), 0x7f1d1d, [0, 1.45, 0]],
+                [B(1.7, 0.22, 1.1), 0xfacc15, [0, 0.92, 0]],
+                [B(0.45, 1.1, 0.5), 0x166534, [-1.05, 1.45, 0]],
+                [B(0.45, 1.1, 0.5), 0x166534, [1.05, 1.45, 0]],
+                [B(1.05, 0.92, 0.95), 0x15803d, [0, 2.6, 0]],
+                [B(0.7, 0.12, 0.06), 0xfde047, [0, 2.66, -0.49]],
+                [new THREE.ConeGeometry(0.16, 0.5, 6), 0xf5f5f4, [-0.42, 3.2, 0], [0, 0, 0.35]],
+                [new THREE.ConeGeometry(0.16, 0.5, 6), 0xf5f5f4, [0.42, 3.2, 0], [0, 0, -0.35]],
+                [B(0.2, 1.6, 0.2), 0x57534e, [1.3, 1.6, -0.4], [-0.5, 0, 0]],
+                [B(0.85, 0.6, 0.14), 0xa8a29e, [1.3, 2.25, -0.85], [-0.5, 0, 0]]
+            ]);
+            geo.exploder = survMergeParts([
+                [new THREE.SphereGeometry(0.72, 12, 10), 0x1f2937, [0, 0.95, 0]],
+                [B(0.5, 0.12, 0.06), 0xfb923c, [0, 1.12, -0.68]],
+                [new THREE.CylinderGeometry(0.06, 0.06, 0.4, 6), 0xa8a29e, [0, 1.8, 0]],
+                [new THREE.SphereGeometry(0.12, 8, 6), 0xfde047, [0, 2.04, 0]],
+                [B(0.26, 0.24, 0.36), 0x111827, [-0.3, 0.12, 0]],
+                [B(0.26, 0.24, 0.36), 0x111827, [0.3, 0.12, 0]]
+            ]);
+            const dragonHead = (body, accent, horn) => survMergeParts([
+                [B(0.86, 0.62, 1.0), body, [0, 0, 0]],
+                [B(0.62, 0.32, 0.62), body, [0, -0.1, -0.72]],
+                [B(0.58, 0.14, 0.6), accent, [0, -0.34, -0.6]],
+                [B(0.62, 0.1, 0.06), 0xfde047, [0, 0.12, -0.51]],
+                [new THREE.ConeGeometry(0.09, 0.62, 5), horn, [-0.26, 0.48, 0.25], [-0.7, 0, 0]],
+                [new THREE.ConeGeometry(0.09, 0.62, 5), horn, [0.26, 0.48, 0.25], [-0.7, 0, 0]],
+                [B(0.06, 0.06, 0.8), horn, [-0.4, -0.12, -0.6], [0, 0.5, 0]],
+                [B(0.06, 0.06, 0.8), horn, [0.4, -0.12, -0.6], [0, -0.5, 0]]
+            ]);
+            const dragonSeg = (body, accent, fin) => survMergeParts([
+                [new THREE.SphereGeometry(0.46, 10, 8), body, [0, 0, 0]],
+                [new THREE.SphereGeometry(0.3, 8, 6), accent, [0, -0.2, 0], [0, 0, 0], [1.2, 0.8, 1.2]],
+                [new THREE.ConeGeometry(0.12, 0.42, 4), fin, [0, 0.48, 0]]
+            ]);
+            geo.dragonHead = dragonHead(0x16a34a, 0xfacc15, 0xfde68a);
+            geo.dragonSeg = dragonSeg(0x15803d, 0xfde68a, 0xf59e0b);
+            geo.bossDragonHead = dragonHead(0xdc2626, 0xfacc15, 0xfde047);
+            geo.bossDragonSeg = dragonSeg(0xb91c1c, 0xfbbf24, 0xfde047);
+            geo.boss_tiger = survMergeParts([
+                [B(0.24, 0.6, 0.24), 0xc2410c, [-0.26, 0.3, -0.55]],
+                [B(0.24, 0.6, 0.24), 0xc2410c, [0.26, 0.3, -0.55]],
+                [B(0.24, 0.6, 0.24), 0xc2410c, [-0.26, 0.3, 0.55]],
+                [B(0.24, 0.6, 0.24), 0xc2410c, [0.26, 0.3, 0.55]],
+                [B(0.82, 0.66, 1.6), 0xea580c, [0, 0.88, 0]],
+                [B(0.84, 0.12, 0.16), 0x111827, [0, 1.2, -0.45]],
+                [B(0.84, 0.12, 0.16), 0x111827, [0, 1.2, 0.05]],
+                [B(0.84, 0.12, 0.16), 0x111827, [0, 1.2, 0.5]],
+                [B(0.8, 0.7, 0.72), 0xf97316, [0, 1.2, -1.05]],
+                [B(0.46, 0.3, 0.36), 0xfef3c7, [0, 1.02, -1.5]],
+                [B(0.5, 0.1, 0.05), 0xfde047, [0, 1.36, -1.42]],
+                [B(0.22, 0.24, 0.12), 0xea580c, [-0.28, 1.65, -1.0]],
+                [B(0.22, 0.24, 0.12), 0xea580c, [0.28, 1.65, -1.0]],
+                [B(0.34, 0.06, 0.05), 0x111827, [0, 1.58, -1.42]],
+                [B(0.16, 0.16, 0.9), 0xf97316, [0, 1.15, 1.1], [0.7, 0, 0]],
+                [new THREE.CylinderGeometry(0.34, 0.4, 0.22, 6), 0xfacc15, [0, 1.68, -1.05]]
+            ]);
+            geo.boss_demon = survMergeParts([
+                [B(0.5, 0.8, 0.55), 0x1e1b4b, [-0.4, 0.4, 0]],
+                [B(0.5, 0.8, 0.55), 0x1e1b4b, [0.4, 0.4, 0]],
+                [B(1.6, 1.4, 1.05), 0x4c1d95, [0, 1.5, 0]],
+                [B(1.7, 0.22, 1.1), 0x111827, [0, 0.95, 0]],
+                [B(0.45, 1.1, 0.5), 0x312e81, [-1.05, 1.5, 0]],
+                [B(0.45, 1.1, 0.5), 0x312e81, [1.05, 1.5, 0]],
+                [B(1.05, 0.92, 0.95), 0x1e1b4b, [0, 2.65, 0]],
+                [B(0.72, 0.12, 0.06), 0xe879f9, [0, 2.7, -0.49]],
+                [new THREE.ConeGeometry(0.17, 0.75, 6), 0xf5f5f4, [-0.46, 3.3, 0], [0, 0, 0.45]],
+                [new THREE.ConeGeometry(0.17, 0.75, 6), 0xf5f5f4, [0.46, 3.3, 0], [0, 0, -0.45]],
+                [new THREE.CylinderGeometry(0.5, 0.56, 0.2, 8), 0xfacc15, [0, 3.18, 0]],
+                [B(0.16, 2.4, 0.16), 0x0f172a, [1.32, 1.7, -0.2]],
+                [new THREE.OctahedronGeometry(0.34), 0xe879f9, [1.32, 3.05, -0.2]]
+            ]);
+            return geo;
+        }
+
+        function createSurvivorGfx() {
+            const theme = surv.cfg.theme;
+            const gfx = {
+                enemyGeo: buildSurvivorEnemyGeometries(),
+                enemyMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.08 }),
+                trunkGeo: new THREE.CylinderGeometry(0.22, 0.32, 1.7, 6),
+                crownGeo: new THREE.IcosahedronGeometry(1.35, 0),
+                pineGeo: new THREE.ConeGeometry(1.25, 2.9, 7),
+                bushGeo: new THREE.IcosahedronGeometry(0.85, 0),
+                rockGeo: new THREE.DodecahedronGeometry(0.6, 0),
+                flowerGeo: new THREE.BoxGeometry(0.22, 0.22, 0.22),
+                plantMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, flatShading: true }),
+                trunkMat: new THREE.MeshStandardMaterial({ color: theme.trunk, roughness: 0.9 }),
+                roadMat: new THREE.MeshStandardMaterial({ color: theme.road, roughness: 0.95 }),
+                roadEdgeMat: new THREE.MeshStandardMaterial({ color: theme.roadEdge, roughness: 0.95 }),
+                sandMat: new THREE.MeshStandardMaterial({ color: theme.sand, roughness: 0.95 }),
+                waterMat: null,
+                plankMat: new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 }),
+                railMat: new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.6 }),
+                orbGeo: new THREE.OctahedronGeometry(0.3, 0),
+                orbMats: [
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.2 }),
+                    new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 1.2 }),
+                    new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0xa21caf, emissiveIntensity: 1.3 })
+                ],
+                heartMat: new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xbe123c, emissiveIntensity: 1.0 }),
+                sphereGeo: new THREE.SphereGeometry(1, 14, 10),
+                coneGeo: new THREE.ConeGeometry(0.5, 1, 6),
+                ringGeo: new THREE.TorusGeometry(1, 0.08, 6, 40),
+                cylGeo: new THREE.CylinderGeometry(1, 1, 1, 8, 1, true),
+                boxGeo: new THREE.BoxGeometry(1, 1, 1),
+                barBgMat: new THREE.MeshBasicMaterial({ color: 0x0f172a, depthTest: false, transparent: true, opacity: 0.8 }),
+                barFillMat: new THREE.MeshBasicMaterial({ color: 0xef4444, depthTest: false }),
+                barGeo: new THREE.PlaneGeometry(1, 1)
+            };
+            const waterCanvas = document.createElement('canvas');
+            waterCanvas.width = waterCanvas.height = 64;
+            const wctx = waterCanvas.getContext('2d');
+            const waterColor = new THREE.Color(theme.water);
+            wctx.fillStyle = `#${waterColor.getHexString()}`;
+            wctx.fillRect(0, 0, 64, 64);
+            wctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            wctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                const y = 6 + i * 13;
+                wctx.beginPath();
+                for (let x = 0; x <= 64; x += 4) wctx.lineTo(x, y + Math.sin((x / 64) * Math.PI * 2 + i) * 3);
+                wctx.stroke();
+            }
+            const waterTex = new THREE.CanvasTexture(waterCanvas);
+            waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping;
+            waterTex.colorSpace = THREE.SRGBColorSpace;
+            gfx.waterTex = waterTex;
+            gfx.waterMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.92 });
+            return gfx;
+        }
+
+        function createSurvivorGround() {
+            const theme = surv.cfg.theme;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = theme.ground[0];
+            ctx.fillRect(0, 0, 128, 128);
+            const rand = survRng(7);
+            for (let i = 0; i < 90; i++) {
+                ctx.fillStyle = theme.ground[1 + Math.floor(rand() * 3)];
+                const s = 6 + rand() * 18;
+                ctx.globalAlpha = 0.55;
+                ctx.fillRect(rand() * 128, rand() * 128, s, s * (0.5 + rand()));
+            }
+            ctx.globalAlpha = 0.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+            for (let i = 0; i < 70; i++) {
+                const x = rand() * 128;
+                const y = rand() * 128;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rand() * 3 - 1.5, y - 4 - rand() * 4); ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const size = 440;
+            tex.repeat.set(size / 10, size / 10);
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(size, size),
+                new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            return ground;
+        }
+
+        // ---------- map vô tận theo chunk ----------
+        function survAddStrip(group, mat, cx, cz, w, d, y) {
+            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(cx, y, cz);
+            mesh.receiveShadow = true;
+            group.add(mesh);
+            return mesh;
+        }
+
+        function survRibbonGeometry(band, x0, x1, half, uvScale) {
+            const steps = Math.max(2, Math.ceil((x1 - x0) / 2));
+            const positions = [];
+            const uvs = [];
+            const indices = [];
+            for (let i = 0; i <= steps; i++) {
+                const x = x0 + ((x1 - x0) * i) / steps;
+                const z = survRiverZ(band, x);
+                positions.push(x, 0, z - half, x, 0, z + half);
+                uvs.push(x / uvScale, 0, x / uvScale, 1);
+                if (i < steps) {
+                    const a = i * 2;
+                    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+                }
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            geo.setIndex(indices);
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        function buildSurvivorChunk(cx, cz) {
+            const g = surv.gfx;
+            const theme = surv.cfg.theme;
+            const group = new THREE.Group();
+            const x0 = cx * SURV_CHUNK;
+            const z0 = cz * SURV_CHUNK;
+            const x1 = x0 + SURV_CHUNK;
+            const z1 = z0 + SURV_CHUNK;
+            const rand = survRng(survHash(cx, cz, surv.cfg.level * 97 + 13));
+
+            // Đường đất dọc (theo trục Z) mỗi 150 đơn vị.
+            const roadXs = [];
+            for (let k = Math.floor((x0 - 4) / SURV_ROAD_SPACING); k <= Math.ceil((x1 + 4) / SURV_ROAD_SPACING); k++) {
+                const rx = k * SURV_ROAD_SPACING;
+                if (rx >= x0 - SURV_ROAD_HALF - 0.5 && rx <= x1 + SURV_ROAD_HALF + 0.5) roadXs.push(rx);
+            }
+            roadXs.forEach(rx => {
+                survAddStrip(group, g.roadEdgeMat, rx, z0 + SURV_CHUNK / 2, SURV_ROAD_HALF * 2 + 1, SURV_CHUNK, 0.02);
+                survAddStrip(group, g.roadMat, rx, z0 + SURV_CHUNK / 2, SURV_ROAD_HALF * 2, SURV_CHUNK, 0.03);
+            });
+            // Đường đất ngang (theo trục X), nằm giữa hai dải sông.
+            for (let b = Math.floor(z0 / SURV_RIVER_SPACING) - 1; b <= Math.floor(z1 / SURV_RIVER_SPACING) + 1; b++) {
+                const rz = b * SURV_RIVER_SPACING + 170;
+                if (rz >= z0 - SURV_ROAD_HALF - 0.5 && rz <= z1 + SURV_ROAD_HALF + 0.5) {
+                    survAddStrip(group, g.roadEdgeMat, x0 + SURV_CHUNK / 2, rz, SURV_CHUNK, SURV_ROAD_HALF * 2 + 1, 0.025);
+                    survAddStrip(group, g.roadMat, x0 + SURV_CHUNK / 2, rz, SURV_CHUNK, SURV_ROAD_HALF * 2, 0.035);
+                }
+            }
+            // Sông uốn lượn + bờ cát + cầu gỗ chỗ đường cắt sông.
+            for (let b = Math.floor(z0 / SURV_RIVER_SPACING) - 1; b <= Math.floor(z1 / SURV_RIVER_SPACING) + 1; b++) {
+                let minZ = Infinity;
+                let maxZ = -Infinity;
+                for (let x = x0; x <= x1; x += 4) {
+                    const z = survRiverZ(b, x);
+                    minZ = Math.min(minZ, z);
+                    maxZ = Math.max(maxZ, z);
+                }
+                if (maxZ + SURV_BANK_HALF < z0 || minZ - SURV_BANK_HALF > z1) continue;
+                const bank = new THREE.Mesh(survRibbonGeometry(b, x0, x1, SURV_BANK_HALF, 10), g.sandMat);
+                bank.position.y = 0.04;
+                bank.receiveShadow = true;
+                group.add(bank);
+                const water = new THREE.Mesh(survRibbonGeometry(b, x0, x1, SURV_RIVER_HALF, 10), g.waterMat);
+                water.position.y = 0.07;
+                group.add(water);
+                roadXs.forEach(rx => {
+                    if (rx < x0 || rx >= x1) return;
+                    const bz = survRiverZ(b, rx);
+                    const slope = (survRiverZ(b, rx + 1) - survRiverZ(b, rx - 1)) / 2;
+                    const bridge = new THREE.Group();
+                    const deck = new THREE.Mesh(new THREE.BoxGeometry(SURV_ROAD_HALF * 2 + 1.2, 0.32, SURV_BANK_HALF * 2 + 2), g.plankMat);
+                    deck.position.y = 0.2;
+                    deck.castShadow = true;
+                    deck.receiveShadow = true;
+                    bridge.add(deck);
+                    [-1, 1].forEach(side => {
+                        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, SURV_BANK_HALF * 2 + 2), g.railMat);
+                        rail.position.set(side * (SURV_ROAD_HALF + 0.5), 1.05, 0);
+                        bridge.add(rail);
+                        for (let p = -2; p <= 2; p++) {
+                            const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.0, 0.24), g.railMat);
+                            post.position.set(side * (SURV_ROAD_HALF + 0.5), 0.6, p * (SURV_BANK_HALF * 0.42));
+                            post.castShadow = true;
+                            bridge.add(post);
+                        }
+                    });
+                    bridge.position.set(rx, 0, bz);
+                    bridge.rotation.y = Math.atan(slope) * 0.25;
+                    group.add(bridge);
+                });
+            }
+
+            // Cây cối, bụi, đá, hoa: InstancedMesh theo từng loại.
+            const buckets = { trunk: [], crown: [], pine: [], bush: [], rock: [], flower: [] };
+            const m = new THREE.Matrix4();
+            const q = new THREE.Quaternion();
+            const up = new THREE.Vector3(0, 1, 0);
+            const pick = arr => arr[Math.floor(rand() * arr.length)];
+            const place = (key, x, y, z, s, rotY, color, sy = s) => {
+                q.setFromAxisAngle(up, rotY);
+                m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, sy, s));
+                buckets[key].push({ matrix: m.clone(), color });
+            };
+            const treeCount = 8 + Math.floor(rand() * 8);
+            for (let i = 0; i < treeCount; i++) {
+                const x = x0 + rand() * SURV_CHUNK;
+                const z = z0 + rand() * SURV_CHUNK;
+                if (Math.hypot(x, z) < 11 || survNearRoadOrRiver(x, z, 2.2)) continue;
+                const roll = rand();
+                const s = 0.85 + rand() * 0.55;
+                const rotY = rand() * Math.PI * 2;
+                if (roll < 0.42) {
+                    place('trunk', x, 0.85 * s, z, s, rotY, theme.trunk);
+                    place('crown', x, 2.55 * s, z, s * (0.95 + rand() * 0.3), rotY, pick(theme.foliage));
+                    if (rand() < 0.5) place('crown', x + 0.5 * s, 3.2 * s, z - 0.3 * s, s * 0.7, rotY, pick(theme.foliage));
+                } else if (roll < 0.62) {
+                    place('trunk', x, 0.85 * s, z, s, rotY, theme.trunk);
+                    place('crown', x, 2.5 * s, z, s * 1.05, rotY, pick(theme.blossom));
+                    place('crown', x - 0.6 * s, 2.9 * s, z + 0.3 * s, s * 0.72, rotY, pick(theme.blossom));
+                } else if (roll < 0.78) {
+                    place('trunk', x, 0.6 * s, z, s * 0.8, rotY, theme.trunk, s * 0.7);
+                    place('pine', x, 2.3 * s, z, s, rotY, theme.pine);
+                } else {
+                    place('bush', x, 0.45 * s, z, s, rotY, pick(theme.foliage), s * 0.75);
+                }
+            }
+            const rockCount = 2 + Math.floor(rand() * 4);
+            for (let i = 0; i < rockCount; i++) {
+                const x = x0 + rand() * SURV_CHUNK;
+                const z = z0 + rand() * SURV_CHUNK;
+                if (survNearRoadOrRiver(x, z, 0.8)) continue;
+                const s = 0.5 + rand() * 0.9;
+                place('rock', x, 0.25 * s, z, s, rand() * 6, theme.rock, s * 0.7);
+            }
+            const flowerCount = 10 + Math.floor(rand() * 14);
+            for (let i = 0; i < flowerCount; i++) {
+                const x = x0 + rand() * SURV_CHUNK;
+                const z = z0 + rand() * SURV_CHUNK;
+                if (survNearRoadOrRiver(x, z, 0.4)) continue;
+                place('flower', x, 0.14, z, 0.8 + rand() * 0.6, rand() * 6, pick(theme.flower));
+            }
+            const geoFor = { trunk: g.trunkGeo, crown: g.crownGeo, pine: g.pineGeo, bush: g.bushGeo, rock: g.rockGeo, flower: g.flowerGeo };
+            const color = new THREE.Color();
+            Object.entries(buckets).forEach(([key, list]) => {
+                if (!list.length) return;
+                const inst = new THREE.InstancedMesh(geoFor[key], key === 'trunk' ? g.trunkMat : g.plantMat, list.length);
+                list.forEach((item, idx) => {
+                    inst.setMatrixAt(idx, item.matrix);
+                    if (key !== 'trunk') inst.setColorAt(idx, color.setHex(item.color));
+                });
+                inst.instanceMatrix.needsUpdate = true;
+                if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+                inst.castShadow = key !== 'flower';
+                inst.receiveShadow = true;
+                inst.computeBoundingSphere();
+                group.add(inst);
+            });
+            return group;
+        }
+
+        function disposeSurvivorChunk(group) {
+            const g = surv.gfx;
+            const shared = g ? new Set([g.trunkGeo, g.crownGeo, g.pineGeo, g.bushGeo, g.rockGeo, g.flowerGeo]) : new Set();
+            group.traverse(obj => {
+                if (obj.isInstancedMesh) obj.dispose();
+                if (obj.geometry && !shared.has(obj.geometry)) obj.geometry.dispose();
+            });
+            if (group.parent) group.parent.remove(group);
+        }
+
+        function updateSurvivorChunks(force = false) {
+            const pcx = Math.floor(state.pos.x / SURV_CHUNK);
+            const pcz = Math.floor(state.pos.z / SURV_CHUNK);
+            const key = `${pcx},${pcz}`;
+            if (!force && key === surv.lastChunkKey) return;
+            surv.lastChunkKey = key;
+            for (let dx = -SURV_CHUNK_RADIUS; dx <= SURV_CHUNK_RADIUS; dx++) {
+                for (let dz = -SURV_CHUNK_RADIUS; dz <= SURV_CHUNK_RADIUS; dz++) {
+                    const ck = `${pcx + dx},${pcz + dz}`;
+                    if (!surv.chunks.has(ck)) {
+                        const chunk = buildSurvivorChunk(pcx + dx, pcz + dz);
+                        surv.group.add(chunk);
+                        surv.chunks.set(ck, { group: chunk, cx: pcx + dx, cz: pcz + dz });
+                    }
+                }
+            }
+            surv.chunks.forEach((chunk, ck) => {
+                if (Math.abs(chunk.cx - pcx) > SURV_CHUNK_RADIUS + 1 || Math.abs(chunk.cz - pcz) > SURV_CHUNK_RADIUS + 1) {
+                    disposeSurvivorChunk(chunk.group);
+                    surv.chunks.delete(ck);
+                }
+            });
+        }
+
+        // ---------- âm thanh có giới hạn tần suất ----------
+        function survSfx(name, minGap = 0.07) {
+            const now = performance.now() / 1000;
+            if ((surv.sfxTimers[name] || 0) > now) return;
+            surv.sfxTimers[name] = now + minGap;
+            if (name === 'hit') sound.playHit(false);
+            else if (name === 'kill') sound.playHit(true);
+            else if (name === 'shoot') sound.playShoot();
+            else if (name === 'throw') sound.playThrow();
+            else if (name === 'boom') sound.playBombExplosion();
+            else if (name === 'zap') sound.playLightning();
+            else if (name === 'gem') sound.playStarCollect();
+            else if (name === 'warn') sound.playWarningBeep();
+            else if (name === 'hurt') sound.playDamage();
+        }
+
+        // ---------- số sát thương (pool sprite) ----------
+        function survShowPopup(x, y, z, text, color = '#ffffff', big = false) {
+            if (!surv.group) return;
+            let popup = surv.popups.length < 28 ? null : surv.popups[surv.popupCursor % surv.popups.length];
+            if (!popup) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 128;
+                canvas.height = 64;
+                const texture = new THREE.CanvasTexture(canvas);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false }));
+                sprite.renderOrder = 30;
+                popup = { canvas, ctx: canvas.getContext('2d'), texture, sprite, life: 0, dur: 0.7, vy: 3 };
+                surv.popups.push(popup);
+                surv.group.add(sprite);
+            } else {
+                surv.popupCursor++;
+            }
+            const ctx = popup.ctx;
+            ctx.clearRect(0, 0, 128, 64);
+            ctx.font = `900 ${big ? 44 : 36}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = 'rgba(15,23,42,0.92)';
+            ctx.strokeText(text, 64, 34);
+            ctx.fillStyle = color;
+            ctx.fillText(text, 64, 34);
+            popup.texture.needsUpdate = true;
+            popup.sprite.visible = true;
+            popup.sprite.position.set(x + (Math.random() - 0.5) * 0.6, y, z);
+            const s = (big ? 3.0 : 2.3) * (survCameraDistance() / 26);
+            popup.sprite.scale.set(s, s / 2, 1);
+            popup.sprite.material.opacity = 1;
+            popup.life = popup.dur;
+        }
+
+        function updateSurvivorPopups(dt) {
+            surv.popups.forEach(p => {
+                if (p.life <= 0) { p.sprite.visible = false; return; }
+                p.life -= dt;
+                p.sprite.position.y += p.vy * dt;
+                p.sprite.material.opacity = Math.max(0, Math.min(1, p.life / (p.dur * 0.5)));
+            });
+        }
+
+        // ---------- hiệu ứng (fx) ----------
+        function survAddFx(obj, life, update, opts = {}) {
+            surv.group.add(obj);
+            surv.fx.push({ obj, life, t: 0, update, ownGeo: opts.ownGeo || false, ownMat: opts.ownMat !== false, data: opts.data || {} });
+        }
+        function survDisposeFxObject(fx) {
+            if (fx.obj.parent) fx.obj.parent.remove(fx.obj);
+            fx.obj.traverse(o => {
+                if (fx.ownGeo && o.geometry) o.geometry.dispose();
+                if (fx.ownMat && o.material) {
+                    (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => mt.dispose());
+                }
+            });
+        }
+        function updateSurvivorFx(dt) {
+            for (let i = surv.fx.length - 1; i >= 0; i--) {
+                const fx = surv.fx[i];
+                fx.t += dt;
+                const k = Math.min(1, fx.t / fx.life);
+                if (fx.update) fx.update(fx, dt, k);
+                if (fx.t >= fx.life) {
+                    survDisposeFxObject(fx);
+                    surv.fx.splice(i, 1);
+                }
+            }
+        }
+        function survGlowMat(color, opacity = 0.85) {
+            return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+        }
+        function survSpawnBurst(x, y, z, color, count = 8, speed = 6, size = 0.18) {
+            for (let i = 0; i < count; i++) {
+                const mesh = new THREE.Mesh(surv.gfx.boxGeo, survGlowMat(color, 0.95));
+                mesh.scale.setScalar(size * (0.6 + Math.random() * 0.8));
+                mesh.position.set(x, y, z);
+                const a = Math.random() * Math.PI * 2;
+                const v = new THREE.Vector3(Math.cos(a) * speed * (0.4 + Math.random()), 2 + Math.random() * speed * 0.6, Math.sin(a) * speed * (0.4 + Math.random()));
+                survAddFx(mesh, 0.35 + Math.random() * 0.25, (fx, d, k) => {
+                    v.y -= 18 * d;
+                    fx.obj.position.addScaledVector(v, d);
+                    fx.obj.rotation.x += d * 9;
+                    fx.obj.material.opacity = 0.95 * (1 - k);
+                });
+            }
+        }
+        function survSpawnRing(x, z, radius, color, life = 0.35, y = 0.15) {
+            const ring = new THREE.Mesh(surv.gfx.ringGeo, survGlowMat(color, 0.9));
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(x, y, z);
+            ring.scale.setScalar(0.2);
+            survAddFx(ring, life, (fx, d, k) => {
+                fx.obj.scale.setScalar(0.2 + radius * Math.sqrt(k));
+                fx.obj.material.opacity = 0.9 * (1 - k);
+            });
+        }
+        function survMakeBolt(from, to, color, thickness = 0.09, segments = 7, jitter = 0.7) {
+            const group = new THREE.Group();
+            const mat = survGlowMat(color, 1);
+            const pts = [from.clone()];
+            for (let i = 1; i < segments; i++) {
+                const p = from.clone().lerp(to, i / segments);
+                p.x += (Math.random() - 0.5) * jitter;
+                p.y += (Math.random() - 0.5) * jitter * 0.6;
+                p.z += (Math.random() - 0.5) * jitter;
+                pts.push(p);
+            }
+            pts.push(to.clone());
+            for (let i = 0; i < pts.length - 1; i++) {
+                const a = pts[i];
+                const b = pts[i + 1];
+                const len = a.distanceTo(b);
+                const seg = new THREE.Mesh(surv.gfx.cylGeo, mat);
+                seg.scale.set(thickness, len, thickness);
+                seg.position.copy(a).add(b).multiplyScalar(0.5);
+                seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+                group.add(seg);
+            }
+            return group;
+        }
+
+        // ---------- quái ----------
+        function survEnemyStats(typeKey) {
+            const t = SURV_ENEMY_TYPES[typeKey];
+            const w = surv.wave - 1;
+            const hpMul = surv.cfg.hpMul * (1 + 0.09 * w);
+            const dmgMul = surv.cfg.dmgMul * (1 + 0.04 * w);
+            return { hp: Math.round(t.hp * (t.boss ? surv.cfg.hpMul : hpMul)), dmg: t.dmg * dmgMul, speed: t.speed * surv.cfg.speedMul };
+        }
+
+        function survCreateEnemyMesh(typeKey) {
+            const g = surv.gfx;
+            const mat = g.enemyMat.clone();
+            mat.emissive = new THREE.Color(typeKey === 'exploder' ? 0xff3b1f : 0xffffff);
+            mat.emissiveIntensity = 0;
+            const root = new THREE.Group();
+            let body;
+            const segments = [];
+            if (typeKey === 'dragon' || typeKey === 'boss_dragon') {
+                const isBoss = typeKey === 'boss_dragon';
+                body = new THREE.Mesh(isBoss ? g.enemyGeo.bossDragonHead : g.enemyGeo.dragonHead, mat);
+                body.castShadow = true;
+                root.add(body);
+                const count = isBoss ? 10 : 7;
+                for (let i = 0; i < count; i++) {
+                    const seg = new THREE.Mesh(isBoss ? g.enemyGeo.bossDragonSeg : g.enemyGeo.dragonSeg, mat);
+                    const s = 1 - (i / count) * 0.6;
+                    seg.scale.setScalar(s);
+                    seg.castShadow = true;
+                    surv.group.add(seg);
+                    segments.push(seg);
+                }
+                if (isBoss) root.scale.setScalar(2.1);
+            } else {
+                body = new THREE.Mesh(g.enemyGeo[typeKey], mat);
+                body.castShadow = true;
+                root.add(body);
+                if (typeKey === 'boss_tiger') root.scale.setScalar(2.3);
+                if (typeKey === 'boss_demon') root.scale.setScalar(1.9);
+            }
+            return { root, body, mat, segments };
+        }
+
+        function survAddHpBar(enemy, width, height) {
+            const g = surv.gfx;
+            const bar = new THREE.Group();
+            const bg = new THREE.Mesh(g.barGeo, g.barBgMat);
+            bg.scale.set(width + 0.12, 0.28, 1);
+            bg.renderOrder = 25;
+            const fill = new THREE.Mesh(g.barGeo, g.barFillMat);
+            fill.scale.set(width, 0.18, 1);
+            fill.position.z = 0.01;
+            fill.renderOrder = 26;
+            bar.add(bg);
+            bar.add(fill);
+            bar.position.y = height;
+            surv.group.add(bar);
+            enemy.hpBar = { group: bar, fill, width, height };
+        }
+
+        function spawnSurvivorEnemy(typeKey, x, z, countsForWave = true) {
+            const t = SURV_ENEMY_TYPES[typeKey];
+            const stats = survEnemyStats(typeKey);
+            const mesh = survCreateEnemyMesh(typeKey);
+            const enemy = {
+                type: typeKey,
+                def: t,
+                x, z,
+                y: 0,
+                hp: stats.hp,
+                maxHp: stats.hp,
+                dmg: stats.dmg,
+                speed: stats.speed * (0.9 + Math.random() * 0.2),
+                radius: t.radius * (t.boss ? 1 : 1),
+                root: mesh.root,
+                body: mesh.body,
+                mat: mesh.mat,
+                segments: mesh.segments,
+                atkCd: 0.6,
+                fireTimer: (t.fireCd || 3) * (0.4 + Math.random() * 0.6),
+                slowTimer: 0,
+                stunTimer: 0,
+                burnTimer: 0,
+                burnDps: 0,
+                burnTick: 0,
+                kbx: 0, kbz: 0,
+                flash: 0,
+                squash: 0,
+                phase: Math.random() * 10,
+                fuse: -1,
+                dying: 0,
+                countsForWave,
+                orbHit: 0,
+                hitBy: new Map(),
+                bossState: 'chase',
+                bossTimer: 2.5,
+                bossDir: null,
+                bossTravel: 0,
+                volleyTimer: 2.8,
+                spreadTimer: 1.8,
+                summonTimer: 7,
+                telegraph: null,
+                facing: 0
+            };
+            enemy.root.position.set(x, 0, z);
+            if (t.flying) {
+                enemy.y = t.boss ? 5.2 : 3.4;
+                enemy.segments.forEach((seg, i) => seg.position.set(x, enemy.y, z + (i + 1) * 0.8));
+            }
+            surv.group.add(enemy.root);
+            if (t.hpBar) survAddHpBar(enemy, t.flying ? 2.2 : 2.0, t.flying ? enemy.y + 1.6 : 3.8);
+            surv.enemies.push(enemy);
+            if (countsForWave) surv.waveSpawned++;
+            return enemy;
+        }
+
+        function survSpawnPoint(dirIndex = Math.floor(Math.random() * 4), spread = 0.45) {
+            const base = [0, Math.PI / 2, Math.PI, -Math.PI / 2][dirIndex];
+            const a = base + (Math.random() - 0.5) * 2 * spread;
+            const rx = surv.viewHalfW + 5;
+            const rz = surv.viewHalfH + 5;
+            return { x: state.pos.x + Math.sin(a) * rx, z: state.pos.z - Math.cos(a) * rz };
+        }
+
+        function survPickEnemyType() {
+            const w = surv.wave;
+            const pool = [['walker', 5]];
+            if (w >= 2) pool.push(['runner', 3]);
+            if (w >= 3) pool.push(['archer', 2]);
+            if (w >= 6) pool.push(['dragon', 0.9 + w * 0.05]);
+            if (surv.cfg.extraTypes.includes('brute') && w >= 2) pool.push(['brute', 1 + w * 0.08]);
+            if (surv.cfg.extraTypes.includes('exploder') && w >= 3) pool.push(['exploder', 1.6]);
+            const total = pool.reduce((sum, [, wt]) => sum + wt, 0);
+            let r = Math.random() * total;
+            for (const [key, wt] of pool) {
+                r -= wt;
+                if (r <= 0) return key;
+            }
+            return 'walker';
+        }
+
+        function survWaveSize(wave) {
+            const base = 12 + wave * 4 + (surv.cfg.level - 1) * 4;
+            return SURV_BOSS_WAVES[wave] ? Math.round(base * 0.6) : base;
+        }
+
+        function startSurvivorWave(wave) {
+            surv.wave = wave;
+            surv.waveTotal = survWaveSize(wave);
+            surv.waveSpawned = 0;
+            surv.waveKilled = 0;
+            surv.spawnTimer = 0.8;
+            surv.inBreak = false;
+            surv.bossSpawnedThisWave = false;
+            const bossKey = SURV_BOSS_WAVES[wave];
+            showSurvivorBanner(bossKey ? `ẢI ${wave} • BOSS` : `ẢI ${wave}`, bossKey ? SURV_ENEMY_TYPES[bossKey].name : `${surv.waveTotal} quái từ tứ phương`);
+            if (bossKey) survSfx('warn', 0.2);
+            updateSurvivorHUD(true);
+        }
+
+        function updateSurvivorSpawning(dt) {
+            if (surv.inBreak) return;
+            const bossKey = SURV_BOSS_WAVES[surv.wave];
+            if (bossKey && !surv.bossSpawnedThisWave && surv.waveSpawned >= Math.floor(surv.waveTotal * 0.3)) {
+                const p = survSpawnPoint();
+                spawnSurvivorEnemy(bossKey, p.x, p.z, true);
+                surv.waveTotal += 1;
+                surv.bossSpawnedThisWave = true;
+                showToast(`👑 ${SURV_ENEMY_TYPES[bossKey].name} xuất hiện!`);
+                survSfx('warn', 0.2);
+            }
+            if (surv.waveSpawned >= surv.waveTotal) return;
+            const alive = surv.enemies.filter(e => !e.dying).length;
+            if (alive >= SURV_MAX_ALIVE) return;
+            surv.spawnTimer -= dt;
+            if (surv.spawnTimer > 0) return;
+            surv.spawnTimer = Math.max(0.35, 1.0 - surv.wave * 0.04);
+            const remaining = surv.waveTotal - surv.waveSpawned - (bossKey && !surv.bossSpawnedThisWave ? 1 : 0);
+            if (remaining <= 0) return;
+            // Nhóm quái đi chung: cả bầy xuất hiện từ cùng 1 hướng.
+            if (surv.wave >= 4 && Math.random() < 0.22 && remaining >= 5) {
+                const count = Math.min(remaining, 5 + Math.floor(Math.random() * 4));
+                const p = survSpawnPoint();
+                const packType = surv.wave >= 8 && Math.random() < 0.4 ? 'runner' : 'walker';
+                for (let i = 0; i < count; i++) {
+                    const a = (i / count) * Math.PI * 2;
+                    const r = 1.4 + (i % 3) * 0.9;
+                    spawnSurvivorEnemy(packType, p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
+                }
+                return;
+            }
+            const burst = Math.min(remaining, 2 + Math.floor(Math.random() * Math.min(4, 1 + surv.wave / 3)));
+            const dirIndex = Math.floor(Math.random() * 4);
+            for (let i = 0; i < burst; i++) {
+                const p = survSpawnPoint((dirIndex + i) % 4);
+                spawnSurvivorEnemy(survPickEnemyType(), p.x, p.z);
+            }
+        }
+
+        function survRemoveEnemyVisuals(enemy) {
+            if (enemy.root.parent) enemy.root.parent.remove(enemy.root);
+            enemy.segments.forEach(seg => seg.parent && seg.parent.remove(seg));
+            if (enemy.hpBar && enemy.hpBar.group.parent) enemy.hpBar.group.parent.remove(enemy.hpBar.group);
+            if (enemy.telegraph) {
+                survDisposeFxObject({ obj: enemy.telegraph, ownGeo: false, ownMat: true });
+                enemy.telegraph = null;
+            }
+            enemy.mat.dispose();
+        }
+
+        function survKillEnemy(enemy) {
+            if (enemy.dying) return;
+            enemy.dying = 0.28;
+            surv.kills++;
+            if (enemy.countsForWave) surv.waveKilled++;
+            const t = enemy.def;
+            survSpawnBurst(enemy.x, enemy.y + 1, enemy.z, t.boss ? 0xfacc15 : 0xf8fafc, t.boss ? 24 : 6, t.boss ? 10 : 5);
+            if (enemy.telegraph) {
+                survDisposeFxObject({ obj: enemy.telegraph, ownGeo: false, ownMat: true });
+                enemy.telegraph = null;
+            }
+            survDropOrb(enemy.x, enemy.z, t.exp);
+            if (t.boss) {
+                for (let i = 0; i < 10; i++) survDropOrb(enemy.x + (Math.random() - 0.5) * 6, enemy.z + (Math.random() - 0.5) * 6, 3);
+                survDropHeart(enemy.x + 1.5, enemy.z);
+                survSpawnRing(enemy.x, enemy.z, 10, 0xfacc15, 0.6);
+                survSfx('boom', 0.1);
+                showToast(`🏆 Đã hạ ${t.name}!`);
+            } else if (Math.random() < 0.018) {
+                survDropHeart(enemy.x, enemy.z);
+            }
+            survSfx('kill', 0.08);
+            if (enemy.def.explode) survExplode(enemy, false);
+        }
+
+        function survExplode(enemy, hurtPlayer) {
+            const radius = 3.4;
+            const ball = new THREE.Mesh(surv.gfx.sphereGeo, survGlowMat(0xf97316, 0.85));
+            ball.position.set(enemy.x, 1, enemy.z);
+            survAddFx(ball, 0.4, (fx, d, k) => {
+                fx.obj.scale.setScalar(0.5 + radius * k);
+                fx.obj.material.opacity = 0.85 * (1 - k);
+            });
+            survSpawnRing(enemy.x, enemy.z, radius, 0xfb923c, 0.4);
+            survSfx('boom', 0.12);
+            if (hurtPlayer && Math.hypot(state.pos.x - enemy.x, state.pos.z - enemy.z) < radius + 0.6) {
+                survHurtPlayer(enemy.dmg, '💥 Hỏa Dược Quỷ phát nổ!');
+            }
+        }
+
+        function survDamageEnemy(enemy, amount, opts = {}) {
+            if (enemy.dying || enemy.hp <= 0) return 0;
+            let dmg = amount * (1 + 0.12 * (surv.stats.dmg || 0));
+            let crit = false;
+            if (!opts.noCrit && Math.random() < 0.05 + 0.08 * (surv.stats.crit || 0)) {
+                dmg *= 2;
+                crit = true;
+            }
+            dmg = Math.max(1, Math.round(dmg));
+            enemy.hp -= dmg;
+            enemy.flash = 0.08;
+            enemy.squash = 0.18;
+            if (opts.kb && !enemy.def.boss) {
+                enemy.kbx += opts.kb.x;
+                enemy.kbz += opts.kb.z;
+            }
+            if (opts.slow) enemy.slowTimer = Math.max(enemy.slowTimer, opts.slow);
+            if (opts.stun && !enemy.def.boss) enemy.stunTimer = Math.max(enemy.stunTimer, opts.stun);
+            if (opts.burn) {
+                enemy.burnTimer = Math.max(enemy.burnTimer, opts.burn.time);
+                enemy.burnDps = Math.max(enemy.burnDps, opts.burn.dps);
+            }
+            if (!opts.silentPopup) {
+                const color = opts.color || (crit ? '#facc15' : '#ffffff');
+                survShowPopup(enemy.x, enemy.y + (enemy.def.boss ? 6 : 3), enemy.z, crit ? `${dmg}!` : `${dmg}`, color, crit);
+            }
+            if (!opts.noSound) survSfx('hit', 0.06);
+            if (enemy.hp <= 0) survKillEnemy(enemy);
+            return dmg;
+        }
+
+        function survHurtPlayer(amount, reason) {
+            if (state.matchEnded || surv.hurtTimer > 0) return;
+            const armor = state.survivorWeapon === 'sword' ? SURV_WEAPONS.sword.armor : 0;
+            const dmg = Math.max(1, Math.round(amount * (1 - armor)));
+            surv.hurtTimer = 0.15;
+            survShowPopup(state.pos.x, 4.4, state.pos.z, `−${dmg}`, '#fb7185', true);
+            const before = state.hp;
+            applyPlayerDamage(dmg, null);
+            if (state.hp < before) player.root.scale.setScalar(1.08);
+            if (reason && state.hp > 0 && state.hp < state.maxHp * 0.35) showToast(reason);
+        }
+
+        function updateSurvivorBoss(enemy, dt, dx, dz, dist) {
+            const t = enemy.def;
+            const abilities = t.abilities || [];
+            const pdx = dx / (dist || 1);
+            const pdz = dz / (dist || 1);
+            if (abilities.includes('volley')) {
+                enemy.volleyTimer -= dt;
+                if (enemy.volleyTimer <= 0) {
+                    enemy.volleyTimer = enemy.type === 'boss_demon' ? 4.2 : 3.4;
+                    const n = enemy.type === 'boss_demon' ? 16 : 12;
+                    const off = Math.random() * Math.PI;
+                    for (let i = 0; i < n; i++) {
+                        const a = off + (i / n) * Math.PI * 2;
+                        survSpawnEnemyShot(enemy, Math.cos(a), Math.sin(a), 8.5, enemy.dmg * 0.7, 0xf97316, 0.55);
+                    }
+                    survSfx('throw', 0.1);
+                }
+            }
+            if (abilities.includes('spread')) {
+                enemy.spreadTimer -= dt;
+                if (enemy.spreadTimer <= 0) {
+                    enemy.spreadTimer = 2.4;
+                    const base = Math.atan2(pdz, pdx);
+                    for (let i = -2; i <= 2; i++) {
+                        const a = base + i * 0.2;
+                        survSpawnEnemyShot(enemy, Math.cos(a), Math.sin(a), 12, enemy.dmg * 0.6, 0xef4444, 0.5);
+                    }
+                }
+            }
+            if (abilities.includes('summon')) {
+                enemy.summonTimer -= dt;
+                if (enemy.summonTimer <= 0) {
+                    enemy.summonTimer = 9;
+                    for (let i = 0; i < 5; i++) {
+                        const a = (i / 5) * Math.PI * 2;
+                        const e = spawnSurvivorEnemy(Math.random() < 0.5 ? 'walker' : 'runner', enemy.x + Math.cos(a) * 4, enemy.z + Math.sin(a) * 4, false);
+                        e.hp = e.maxHp = Math.round(e.maxHp * 0.8);
+                    }
+                    survSpawnRing(enemy.x, enemy.z, 6, 0xa855f7, 0.5);
+                    showToast('👹 Ma Vương triệu hồi thuộc hạ!');
+                }
+            }
+            if (abilities.includes('charge')) {
+                if (enemy.bossState === 'chase') {
+                    enemy.bossTimer -= dt;
+                    if (enemy.bossTimer <= 0 && dist < 28) {
+                        enemy.bossState = 'telegraph';
+                        enemy.bossTimer = 0.95;
+                        enemy.bossDir = { x: pdx, z: pdz };
+                        const len = 24;
+                        const tele = new THREE.Mesh(surv.gfx.barGeo, new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.35, depthWrite: false }));
+                        tele.rotation.x = -Math.PI / 2;
+                        tele.rotation.z = Math.atan2(pdx, pdz) + Math.PI;
+                        tele.scale.set(enemy.radius * 2, len, 1);
+                        tele.position.set(enemy.x + pdx * len / 2, 0.12, enemy.z + pdz * len / 2);
+                        surv.group.add(tele);
+                        enemy.telegraph = tele;
+                        survSfx('warn', 0.2);
+                        return 'hold';
+                    }
+                } else if (enemy.bossState === 'telegraph') {
+                    enemy.bossTimer -= dt;
+                    if (enemy.telegraph) enemy.telegraph.material.opacity = 0.25 + 0.25 * Math.abs(Math.sin(enemy.bossTimer * 18));
+                    if (enemy.bossTimer <= 0) {
+                        enemy.bossState = 'charging';
+                        enemy.bossTravel = 0;
+                        enemy.chargeHit = false;
+                        if (enemy.telegraph) {
+                            survDisposeFxObject({ obj: enemy.telegraph, ownGeo: false, ownMat: true });
+                            enemy.telegraph = null;
+                        }
+                    }
+                    return 'hold';
+                } else if (enemy.bossState === 'charging') {
+                    const step = 30 * dt;
+                    enemy.x += enemy.bossDir.x * step;
+                    enemy.z += enemy.bossDir.z * step;
+                    enemy.bossTravel += step;
+                    enemy.facing = Math.atan2(-enemy.bossDir.x, -enemy.bossDir.z);
+                    if (!enemy.chargeHit && Math.hypot(state.pos.x - enemy.x, state.pos.z - enemy.z) < enemy.radius + 1) {
+                        enemy.chargeHit = true;
+                        survHurtPlayer(enemy.dmg * 1.4, `🐯 ${t.name} lao tới!`);
+                    }
+                    if (Math.random() < 0.5) survSpawnBurst(enemy.x, 0.4, enemy.z, 0xd6d3d1, 1, 3, 0.3);
+                    if (enemy.bossTravel >= 24) {
+                        enemy.bossState = 'chase';
+                        enemy.bossTimer = enemy.type === 'boss_demon' ? 5 : 3.8;
+                    }
+                    return 'hold';
+                }
+            }
+            return null;
+        }
+
+        function survSpawnEnemyShot(enemy, dirX, dirZ, speed, dmg, color, size = 0.4) {
+            const mesh = new THREE.Mesh(surv.gfx.sphereGeo, survGlowMat(color, 0.95));
+            mesh.scale.setScalar(size);
+            const y = enemy.def.flying ? enemy.y : 1.4 * (enemy.def.boss ? 2 : 1);
+            mesh.position.set(enemy.x, y, enemy.z);
+            surv.group.add(mesh);
+            surv.enemyShots.push({ mesh, vx: dirX * speed, vz: dirZ * speed, dmg, life: 4, size });
+        }
+
+        function updateSurvivorEnemies(dt) {
+            const px = state.pos.x;
+            const pz = state.pos.z;
+            const list = surv.enemies;
+            const time = surv.elapsed;
+            for (let i = list.length - 1; i >= 0; i--) {
+                const e = list[i];
+                if (e.dying) {
+                    e.dying -= dt;
+                    const s = Math.max(0.01, e.dying / 0.28);
+                    e.root.scale.setScalar((e.def.boss ? (e.type === 'boss_tiger' ? 2.3 : e.type === 'boss_demon' ? 1.9 : 2.1) : 1) * s);
+                    e.root.position.y = e.y + (1 - s) * 0.8;
+                    e.segments.forEach(seg => seg.scale.multiplyScalar(0.9));
+                    if (e.dying <= 0) {
+                        survRemoveEnemyVisuals(e);
+                        list.splice(i, 1);
+                    }
+                    continue;
+                }
+                if (e.flash > 0) e.flash -= dt;
+                e.mat.emissiveIntensity = e.flash > 0 ? 0.25 : (e.fuse >= 0 ? (Math.sin(time * 30) > 0 ? 0.6 : 0) : 0);
+                if (e.atkCd > 0) e.atkCd -= dt;
+                if (e.slowTimer > 0) e.slowTimer -= dt;
+                if (e.burnTimer > 0) {
+                    e.burnTimer -= dt;
+                    e.burnTick -= dt;
+                    if (e.burnTick <= 0) {
+                        e.burnTick = 0.5;
+                        survDamageEnemy(e, e.burnDps * 0.5, { noCrit: true, color: '#fb923c', noSound: true });
+                        if (e.dying) continue;
+                        survSpawnBurst(e.x, e.y + 1.2, e.z, 0xf97316, 2, 2, 0.16);
+                    }
+                }
+                let dx = px - e.x;
+                let dz = pz - e.z;
+                let dist = Math.hypot(dx, dz);
+                // Quái tụt lại quá xa thì vòng lên phía trước người chơi để ải không bị kẹt.
+                if (dist > Math.max(surv.viewHalfW, surv.viewHalfH) + 30) {
+                    const p = survSpawnPoint();
+                    e.x = p.x;
+                    e.z = p.z;
+                    dx = px - e.x;
+                    dz = pz - e.z;
+                    dist = Math.hypot(dx, dz);
+                }
+                const nx = dx / (dist || 1);
+                const nz = dz / (dist || 1);
+                let mx = 0;
+                let mz = 0;
+                let hold = null;
+                if (e.def.boss) hold = updateSurvivorBoss(e, dt, dx, dz, dist);
+                if (e.stunTimer > 0) {
+                    e.stunTimer -= dt;
+                } else if (!hold) {
+                    if (e.def.ranged) {
+                        if (dist > e.def.keepDist + 1.5) { mx = nx; mz = nz; }
+                        else if (dist < e.def.keepDist - 2.5) { mx = -nx; mz = -nz; }
+                        else { mx = -nz * 0.6; mz = nx * 0.6; }
+                        e.fireTimer -= dt;
+                        if (e.fireTimer <= 0 && dist < e.def.keepDist + 7) {
+                            e.fireTimer = e.def.fireCd * (0.8 + Math.random() * 0.4);
+                            survSpawnEnemyShot(e, nx, nz, e.def.projSpeed, e.dmg, e.type === 'dragon' ? 0xf97316 : 0xc084fc, e.type === 'dragon' ? 0.5 : 0.32);
+                        }
+                    } else {
+                        mx = nx;
+                        mz = nz;
+                    }
+                    if (e.type === 'dragon') {
+                        const wobble = Math.sin(time * 2.2 + e.phase) * 0.7;
+                        mx += -nz * wobble;
+                        mz += nx * wobble;
+                    }
+                    if (e.def.explode) {
+                        if (e.fuse < 0 && dist < 2.6) e.fuse = 0.65;
+                        if (e.fuse >= 0) {
+                            mx *= 0.2;
+                            mz *= 0.2;
+                            e.fuse -= dt;
+                            if (e.fuse <= 0) {
+                                e.hp = 0;
+                                e.dying = 0.2;
+                                surv.kills++;
+                                if (e.countsForWave) surv.waveKilled++;
+                                survExplode(e, true);
+                                continue;
+                            }
+                        }
+                    }
+                }
+                let speed = e.speed * (e.slowTimer > 0 ? 0.45 : 1);
+                if (!e.def.flying && survInRiver(e.x, e.z)) speed *= 0.6;
+                const ml = Math.hypot(mx, mz);
+                if (ml > 0.001) {
+                    e.x += (mx / ml) * speed * dt * Math.min(1, ml);
+                    e.z += (mz / ml) * speed * dt * Math.min(1, ml);
+                    if (!hold) e.facing = Math.atan2(-nx, -nz);
+                }
+                e.x += e.kbx * dt;
+                e.z += e.kbz * dt;
+                const kbDecay = Math.exp(-dt * 7);
+                e.kbx *= kbDecay;
+                e.kbz *= kbDecay;
+                // Tách quái chồng nhau.
+                if (!e.def.flying) {
+                    for (let j = i - 1; j >= 0; j--) {
+                        const o = list[j];
+                        if (o.dying || o.def.flying) continue;
+                        const ox = e.x - o.x;
+                        const oz = e.z - o.z;
+                        const minD = e.radius + o.radius;
+                        const d2 = ox * ox + oz * oz;
+                        if (d2 < minD * minD && d2 > 0.0001) {
+                            const d = Math.sqrt(d2);
+                            const push = (minD - d) * 0.5;
+                            const wa = o.def.boss ? 1 : e.def.boss ? 0 : 0.5;
+                            e.x += (ox / d) * push * wa * 2;
+                            e.z += (oz / d) * push * wa * 2;
+                            o.x -= (ox / d) * push * (1 - wa) * 2;
+                            o.z -= (oz / d) * push * (1 - wa) * 2;
+                        }
+                    }
+                }
+                // Đánh cận chiến khi chạm người chơi.
+                const reach = e.radius + 0.9;
+                if (!e.def.explode && dist < reach && e.atkCd <= 0 && e.stunTimer <= 0) {
+                    e.atkCd = e.def.boss ? 1.0 : 0.9;
+                    survHurtPlayer(e.dmg, `⚠️ ${e.def.name} tấn công!`);
+                }
+                // Hoạt ảnh.
+                if (e.squash > 0) e.squash -= dt;
+                const sq = e.squash > 0 ? 1 + e.squash * 1.4 : 1;
+                const baseScale = e.def.boss ? (e.type === 'boss_tiger' ? 2.3 : e.type === 'boss_demon' ? 1.9 : 2.1) : 1;
+                if (e.def.flying) {
+                    const fy = e.y + Math.sin(time * 2.5 + e.phase) * 0.35;
+                    e.root.position.set(e.x, fy, e.z);
+                    e.root.rotation.set(0, e.facing, 0);
+                    e.root.scale.setScalar(baseScale * sq);
+                    let prevX = e.x;
+                    let prevY = fy;
+                    let prevZ = e.z;
+                    const spacing = (e.def.boss ? 1.5 : 0.78);
+                    e.segments.forEach((seg, si) => {
+                        const sx = seg.position.x - prevX;
+                        const sy = seg.position.y - prevY;
+                        const sz = seg.position.z - prevZ;
+                        const sl = Math.hypot(sx, sy, sz) || 1;
+                        const tx = prevX + (sx / sl) * spacing;
+                        const tz = prevZ + (sz / sl) * spacing;
+                        const ty = e.y + Math.sin(time * 3 - si * 0.6 + e.phase) * 0.45 * baseScale;
+                        seg.position.set(tx, ty, tz);
+                        seg.lookAt(prevX, prevY, prevZ);
+                        seg.scale.setScalar(baseScale * (1 - (si / e.segments.length) * 0.6));
+                        prevX = tx; prevY = ty; prevZ = tz;
+                    });
+                } else {
+                    const moving = ml > 0.001 && e.stunTimer <= 0;
+                    const hop = moving ? Math.abs(Math.sin(time * (e.type === 'runner' ? 14 : 9) + e.phase)) * (e.type === 'runner' ? 0.25 : 0.18) : 0;
+                    e.root.position.set(e.x, hop * baseScale, e.z);
+                    e.root.rotation.set(0, e.facing, moving ? Math.sin(time * 9 + e.phase) * 0.08 : 0);
+                    const fuseScale = e.fuse >= 0 ? 1 + (0.65 - e.fuse) * 0.6 : 1;
+                    e.root.scale.set(baseScale * sq * fuseScale, baseScale * (2 - sq) * fuseScale, baseScale * sq * fuseScale);
+                }
+                if (e.hpBar) {
+                    const ratio = Math.max(0, e.hp / e.maxHp);
+                    e.hpBar.group.visible = ratio < 0.999;
+                    e.hpBar.group.position.set(e.x, (e.def.flying ? e.root.position.y + 1.4 : e.hpBar.height), e.z);
+                    e.hpBar.group.quaternion.copy(camera.quaternion);
+                    e.hpBar.fill.scale.x = e.hpBar.width * ratio;
+                    e.hpBar.fill.position.x = -(e.hpBar.width * (1 - ratio)) / 2;
+                }
+            }
+        }
+
+        function updateSurvivorEnemyShots(dt) {
+            for (let i = surv.enemyShots.length - 1; i >= 0; i--) {
+                const s = surv.enemyShots[i];
+                s.life -= dt;
+                s.mesh.position.x += s.vx * dt;
+                s.mesh.position.z += s.vz * dt;
+                if (s.mesh.position.y > 1.5) s.mesh.position.y = Math.max(1.5, s.mesh.position.y - dt * 4);
+                const d = Math.hypot(s.mesh.position.x - state.pos.x, s.mesh.position.z - state.pos.z);
+                let remove = s.life <= 0;
+                if (!remove && d < 0.9 + s.size) {
+                    survHurtPlayer(s.dmg, '🏹 Trúng đạn tầm xa!');
+                    survSpawnBurst(s.mesh.position.x, 1.5, s.mesh.position.z, 0xf97316, 4, 3);
+                    remove = true;
+                }
+                if (remove) {
+                    surv.group.remove(s.mesh);
+                    s.mesh.material.dispose();
+                    surv.enemyShots.splice(i, 1);
+                }
+            }
+        }
+
+        // ---------- EXP & vật phẩm ----------
+        function survDropOrb(x, z, value) {
+            if (surv.orbs.length > 220) {
+                let best = null;
+                let bestD = Infinity;
+                surv.orbs.forEach(o => {
+                    if (o.heart) return;
+                    const d = (o.x - x) ** 2 + (o.z - z) ** 2;
+                    if (d < bestD) { bestD = d; best = o; }
+                });
+                if (best) { best.value += value; return; }
+            }
+            const matIndex = value >= 10 ? 2 : value >= 3 ? 1 : 0;
+            const mesh = new THREE.Mesh(surv.gfx.orbGeo, surv.gfx.orbMats[matIndex]);
+            mesh.scale.setScalar(matIndex === 2 ? 1.5 : matIndex === 1 ? 1.2 : 1);
+            mesh.position.set(x, 0.6, z);
+            surv.group.add(mesh);
+            surv.orbs.push({ mesh, x, z, value, magnet: false, heart: false, phase: Math.random() * 6 });
+        }
+        function survDropHeart(x, z) {
+            const mesh = new THREE.Mesh(surv.gfx.sphereGeo, surv.gfx.heartMat);
+            mesh.scale.setScalar(0.42);
+            mesh.position.set(x, 0.7, z);
+            surv.group.add(mesh);
+            surv.orbs.push({ mesh, x, z, value: 0, magnet: false, heart: true, phase: Math.random() * 6 });
+        }
+
+        function updateSurvivorOrbs(dt) {
+            const magnetR = 2.6 * (1 + 0.4 * (surv.stats.magnet || 0));
+            for (let i = surv.orbs.length - 1; i >= 0; i--) {
+                const o = surv.orbs[i];
+                const dx = state.pos.x - o.x;
+                const dz = state.pos.z - o.z;
+                const d = Math.hypot(dx, dz);
+                if (!o.magnet && d < magnetR) o.magnet = true;
+                if (o.magnet) {
+                    const sp = 14 + (magnetR - Math.min(d, magnetR)) * 6;
+                    o.x += (dx / (d || 1)) * Math.min(d, sp * dt);
+                    o.z += (dz / (d || 1)) * Math.min(d, sp * dt);
+                }
+                o.mesh.position.set(o.x, 0.6 + Math.sin(surv.elapsed * 4 + o.phase) * 0.15, o.z);
+                o.mesh.rotation.y += dt * 3;
+                if (d < 0.9) {
+                    surv.group.remove(o.mesh);
+                    surv.orbs.splice(i, 1);
+                    if (o.heart) {
+                        const heal = Math.round(state.maxHp * 0.25);
+                        state.hp = Math.min(state.maxHp, state.hp + heal);
+                        updateHealthHUD();
+                        survShowPopup(state.pos.x, 4.4, state.pos.z, `+${heal}`, '#4ade80', true);
+                        survSfx('gem', 0.1);
+                    } else {
+                        survGainExp(o.value);
+                    }
+                }
+            }
+        }
+
+        function survExpNeed(level) {
+            return Math.round(4 + (level - 1) * 3 + Math.pow(level - 1, 1.4));
+        }
+
+        function survGainExp(value) {
+            surv.exp += value;
+            while (surv.exp >= surv.expNeed) {
+                surv.exp -= surv.expNeed;
+                surv.level++;
+                surv.expNeed = survExpNeed(surv.level);
+                surv.pendingLevelUps++;
+            }
+            if (surv.pendingLevelUps > 0 && !surv.choosing) openSurvivorLevelUp();
+            surv.hudDirty = true;
+        }
+
+        // ---------- đánh thường ----------
+        function survFindTargets(count, maxDist) {
+            const px = state.pos.x;
+            const pz = state.pos.z;
+            const max2 = maxDist * maxDist;
+            const found = [];
+            surv.enemies.forEach(e => {
+                if (e.dying) return;
+                const d2 = (e.x - px) ** 2 + (e.z - pz) ** 2;
+                if (d2 <= max2) found.push({ e, d2 });
+            });
+            found.sort((a, b) => a.d2 - b.d2);
+            return found.slice(0, count).map(f => f.e);
+        }
+
+        function survBasicDamage() {
+            return SURV_WEAPONS[state.survivorWeapon].dmg * (1 + 0.25 * (surv.stats.atk_dmg || 0));
+        }
+
+        function updateSurvivorBasicAttack(dt) {
+            surv.atkTimer -= dt;
+            if (surv.atkTimer > 0) return;
+            const weapon = SURV_WEAPONS[state.survivorWeapon];
+            const rangeMul = 1 + 0.15 * (surv.stats.atk_range || 0);
+            const extra = surv.stats.atk_extra || 0;
+            const range = weapon.range * rangeMul;
+            const acquire = state.survivorWeapon === 'sword' ? range + 1.2 : range + 0.6;
+            const targets = survFindTargets(1 + (state.survivorWeapon === 'sword' ? 0 : extra), acquire);
+            if (!targets.length) {
+                surv.atkTimer = 0.05;
+                return;
+            }
+            surv.atkTimer = weapon.interval / (1 + 0.12 * (surv.stats.atkspd || 0));
+            const primary = targets[0];
+            const pdx = primary.x - state.pos.x;
+            const pdz = primary.z - state.pos.z;
+            state.rotationY = Math.atan2(-pdx, -pdz);
+            surv.faceLockTimer = 0.4;
+            player.triggerMeleeAttack();
+            const dmg = survBasicDamage();
+            if (state.survivorWeapon === 'spear') {
+                targets.forEach((t, idx) => survSpearThrust(t, range, idx === 0 ? dmg : dmg * 0.8, idx > 0));
+                survSfx('throw', 0.08);
+            } else if (state.survivorWeapon === 'bow') {
+                targets.forEach(t => survFireArrow(t, dmg, range));
+                survSfx('shoot', 0.08);
+            } else {
+                survSwordSlash(primary, range, dmg);
+                const waveTargets = survFindTargets(extra, 16);
+                for (let i = 0; i < extra; i++) {
+                    const t = waveTargets[i] || primary;
+                    survSwordWave(t, dmg * 0.7);
+                }
+                survSfx('throw', 0.08);
+            }
+        }
+
+        function survSpearThrust(target, length, dmg, phantom) {
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            let dx = target.x - ox;
+            let dz = target.z - oz;
+            const dl = Math.hypot(dx, dz) || 1;
+            dx /= dl;
+            dz /= dl;
+            surv.enemies.forEach(e => {
+                if (e.dying) return;
+                const rx = e.x - ox;
+                const rz = e.z - oz;
+                const along = rx * dx + rz * dz;
+                const perp = Math.abs(rx * dz - rz * dx);
+                if (along > -0.6 && along < length + e.radius && perp < 0.95 + e.radius * 0.8) {
+                    survDamageEnemy(e, dmg, { kb: { x: dx * 4, z: dz * 4 } });
+                }
+            });
+            // Hiệu ứng: vệt thương phát sáng + tia sét băng.
+            const streak = new THREE.Mesh(surv.gfx.coneGeo, survGlowMat(phantom ? 0xa5b4fc : 0x67e8f9, 0.75));
+            streak.scale.set(0.5, length, 0.5);
+            streak.position.set(ox + dx * length / 2, 2.0, oz + dz * length / 2);
+            streak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 0, dz));
+            survAddFx(streak, 0.22, (fx, d, k) => {
+                fx.obj.material.opacity = 0.75 * (1 - k);
+                const w = 0.5 * (1 - k * 0.6);
+                fx.obj.scale.x = w;
+                fx.obj.scale.z = w;
+            });
+            const from = new THREE.Vector3(ox + dx * 1.2, 2.0, oz + dz * 1.2);
+            const to = new THREE.Vector3(ox + dx * length, 2.0, oz + dz * length);
+            const bolt = survMakeBolt(from, to, 0xcffafe, 0.05, 6, 0.8);
+            survAddFx(bolt, 0.16, (fx, d, k) => {
+                fx.obj.children.forEach(c => { c.material.opacity = 1 - k; });
+            });
+        }
+
+        function survFireArrow(target, dmg, range) {
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            let dx = target.x - ox;
+            let dz = target.z - oz;
+            const dl = Math.hypot(dx, dz) || 1;
+            dx /= dl;
+            dz /= dl;
+            const group = new THREE.Group();
+            const shaft = new THREE.Mesh(surv.gfx.boxGeo, new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+            shaft.scale.set(0.08, 0.08, 1.3);
+            group.add(shaft);
+            const glow = new THREE.Mesh(surv.gfx.boxGeo, survGlowMat(0x67e8f9, 0.6));
+            glow.scale.set(0.22, 0.22, 1.9);
+            glow.position.z = 0.3;
+            group.add(glow);
+            group.position.set(ox + dx, 2.1, oz + dz);
+            group.rotation.y = Math.atan2(dx, dz);
+            surv.group.add(group);
+            surv.projectiles.push({ kind: 'arrow', obj: group, x: ox + dx, z: oz + dz, vx: dx * 38, vz: dz * 38, dist: range * 1.25, dmg, hit: new Set(), pierce: 0, radius: 0.5 });
+        }
+
+        function survSwordSlash(target, range, dmg) {
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            const dir = Math.atan2(target.z - oz, target.x - ox);
+            const halfArc = 1.3;
+            surv.enemies.forEach(e => {
+                if (e.dying) return;
+                const rx = e.x - ox;
+                const rz = e.z - oz;
+                const d = Math.hypot(rx, rz);
+                if (d > range + e.radius) return;
+                let diff = Math.atan2(rz, rx) - dir;
+                diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+                if (Math.abs(diff) <= halfArc || d < 1.2 + e.radius) {
+                    survDamageEnemy(e, dmg, { kb: { x: (rx / (d || 1)) * 6, z: (rz / (d || 1)) * 6 } });
+                }
+            });
+            const arc = new THREE.Mesh(
+                new THREE.RingGeometry(range * 0.45, range, 28, 1, -halfArc, halfArc * 2),
+                survGlowMat(0xfef9c3, 0.8)
+            );
+            arc.rotation.x = -Math.PI / 2;
+            arc.rotation.z = -dir;
+            arc.position.set(ox, 1.4, oz);
+            survAddFx(arc, 0.22, (fx, d, k) => {
+                fx.obj.material.opacity = 0.8 * (1 - k);
+                fx.obj.scale.setScalar(0.85 + k * 0.25);
+            }, { ownGeo: true });
+        }
+
+        function survSwordWave(target, dmg) {
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            let dx = target.x - ox;
+            let dz = target.z - oz;
+            const dl = Math.hypot(dx, dz) || 1;
+            dx /= dl;
+            dz /= dl;
+            const wave = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.6, 20, 1, -1.0, 2.0), survGlowMat(0x93c5fd, 0.85));
+            wave.rotation.x = -Math.PI / 2;
+            wave.rotation.z = -Math.atan2(dz, dx);
+            wave.position.set(ox, 1.3, oz);
+            surv.group.add(wave);
+            surv.projectiles.push({ kind: 'wave', obj: wave, x: ox, z: oz, vx: dx * 20, vz: dz * 20, dist: 14, dmg, hit: new Set(), pierce: 99, radius: 1.5, ownGeo: true });
+        }
+
+        function updateSurvivorProjectiles(dt) {
+            for (let i = surv.projectiles.length - 1; i >= 0; i--) {
+                const p = surv.projectiles[i];
+                const step = Math.hypot(p.vx, p.vz) * dt;
+                p.x += p.vx * dt;
+                p.z += p.vz * dt;
+                p.dist -= step;
+                p.obj.position.x = p.x;
+                p.obj.position.z = p.z;
+                let done = p.dist <= 0;
+                if (!done) {
+                    for (const e of surv.enemies) {
+                        if (e.dying || p.hit.has(e)) continue;
+                        if (Math.hypot(e.x - p.x, e.z - p.z) < e.radius + p.radius) {
+                            p.hit.add(e);
+                            const l = Math.hypot(p.vx, p.vz) || 1;
+                            survDamageEnemy(e, p.dmg, { kb: { x: (p.vx / l) * 3, z: (p.vz / l) * 3 } });
+                            if (p.kind === 'arrow') survSpawnBurst(p.x, 2, p.z, 0x67e8f9, 3, 3, 0.12);
+                            if (p.hit.size > p.pierce) { done = true; break; }
+                        }
+                    }
+                }
+                if (p.kind === 'wave') p.obj.material.opacity = 0.85 * Math.min(1, p.dist / 5);
+                if (done) {
+                    survDisposeFxObject({ obj: p.obj, ownGeo: Boolean(p.ownGeo), ownMat: true });
+                    surv.projectiles.splice(i, 1);
+                }
+            }
+        }
+
+        // ---------- chiêu thức ----------
+        function survSkillArea() { return 1 + 0.15 * (surv.stats.area || 0); }
+        function survSkillProj() { return surv.stats.proj || 0; }
+        function survSkillCd(base) { return base * (1 - 0.08 * (surv.stats.cdr || 0)); }
+
+        function survRandomTargets(count, maxDist) {
+            const near = survFindTargets(30, maxDist);
+            const out = [];
+            while (out.length < count && near.length) {
+                const idx = Math.floor(Math.random() * Math.min(near.length, 12));
+                out.push(near.splice(idx, 1)[0]);
+            }
+            return out;
+        }
+
+        function castSurvivorFire(lv) {
+            const count = 1 + Math.floor(lv / 2) + survSkillProj();
+            const targets = survRandomTargets(count, 20);
+            if (!targets.length) return false;
+            const radius = (2.3 + 0.2 * lv) * survSkillArea();
+            const dmg = 16 + 8 * lv;
+            targets.forEach((t, idx) => {
+                const start = new THREE.Vector3(state.pos.x, 3, state.pos.z);
+                const end = new THREE.Vector3(t.x, 0.4, t.z);
+                const ball = new THREE.Mesh(surv.gfx.sphereGeo, survGlowMat(0xfb923c, 0.95));
+                ball.scale.setScalar(0.55);
+                const core = new THREE.Mesh(surv.gfx.sphereGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                core.scale.setScalar(0.55);
+                ball.add(core);
+                ball.position.copy(start);
+                const delay = idx * 0.08;
+                survAddFx(ball, 0.55 + delay, (fx, d, k) => {
+                    const tt = Math.max(0, (fx.t - delay) / 0.55);
+                    fx.obj.position.lerpVectors(start, end, tt);
+                    fx.obj.position.y += Math.sin(tt * Math.PI) * 4;
+                    if (Math.random() < 0.6) survSpawnBurst(fx.obj.position.x, fx.obj.position.y, fx.obj.position.z, 0xf97316, 1, 1.5, 0.2);
+                    if (k >= 1 && !fx.data.exploded) {
+                        fx.data.exploded = true;
+                        survFireExplosion(end.x, end.z, radius, dmg, lv);
+                    }
+                });
+            });
+            survSfx('throw', 0.1);
+            return true;
+        }
+
+        function survFireExplosion(x, z, radius, dmg, lv) {
+            const ball = new THREE.Mesh(surv.gfx.sphereGeo, survGlowMat(0xf97316, 0.8));
+            ball.position.set(x, 0.6, z);
+            survAddFx(ball, 0.35, (fx, d, k) => {
+                fx.obj.scale.set(radius * (0.3 + k * 0.8), radius * 0.6 * (1 - k * 0.4), radius * (0.3 + k * 0.8));
+                fx.obj.material.opacity = 0.8 * (1 - k);
+            });
+            survSpawnRing(x, z, radius, 0xfde047, 0.35);
+            survSpawnBurst(x, 0.8, z, 0xfb923c, 8, 6, 0.25);
+            const burnDecal = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.8, 20), new THREE.MeshBasicMaterial({ color: 0x7c2d12, transparent: true, opacity: 0.55, depthWrite: false }));
+            burnDecal.rotation.x = -Math.PI / 2;
+            burnDecal.position.set(x, 0.09, z);
+            survAddFx(burnDecal, 1.6, (fx, d, k) => { fx.obj.material.opacity = 0.55 * (1 - k); }, { ownGeo: true });
+            surv.enemies.forEach(e => {
+                if (e.dying) return;
+                if (Math.hypot(e.x - x, e.z - z) < radius + e.radius * 0.6) {
+                    survDamageEnemy(e, dmg, { color: '#fdba74', burn: { time: 2.5, dps: 3 + 1.5 * lv }, noSound: true });
+                }
+            });
+            survSfx('boom', 0.15);
+        }
+
+        function castSurvivorIce(lv) {
+            const maxR = (5 + 0.8 * lv) * survSkillArea();
+            const dmg = 12 + 6 * lv;
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            const hit = new Set();
+            const ring = new THREE.Mesh(surv.gfx.ringGeo, survGlowMat(0x7dd3fc, 0.95));
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(ox, 0.5, oz);
+            const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, depthWrite: false }));
+            disc.rotation.x = -Math.PI / 2;
+            disc.position.set(ox, 0.1, oz);
+            survAddFx(disc, 0.6, (fx, d, k) => {
+                fx.obj.scale.setScalar(Math.max(0.1, maxR * Math.min(1, k * 1.25)));
+                fx.obj.material.opacity = 0.35 * (1 - k);
+            }, { ownGeo: true });
+            survAddFx(ring, 0.5, (fx, d, k) => {
+                const r = Math.max(0.2, maxR * k);
+                fx.obj.scale.set(r, r, 3);
+                fx.obj.material.opacity = 0.95 * (1 - k * 0.7);
+                surv.enemies.forEach(e => {
+                    if (e.dying || hit.has(e)) return;
+                    if (Math.hypot(e.x - ox, e.z - oz) <= r + e.radius) {
+                        hit.add(e);
+                        survDamageEnemy(e, dmg, { color: '#bae6fd', slow: 2.5, stun: lv >= 4 ? 0.6 : 0, noSound: true });
+                        survIceShard(e.x, e.z);
+                    }
+                });
+            });
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2;
+                survIceShard(ox + Math.cos(a) * maxR * 0.7, oz + Math.sin(a) * maxR * 0.7);
+            }
+            survSfx('zap', 0.12);
+            return true;
+        }
+
+        function survIceShard(x, z) {
+            const shard = new THREE.Mesh(surv.gfx.coneGeo, new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.8, transparent: true, opacity: 0.9, roughness: 0.1 }));
+            shard.position.set(x, 0, z);
+            shard.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * 6, (Math.random() - 0.5) * 0.6);
+            survAddFx(shard, 0.7, (fx, d, k) => {
+                const grow = k < 0.2 ? k / 0.2 : 1;
+                fx.obj.scale.set(0.8, 1.6 * grow, 0.8);
+                fx.obj.position.y = 0.8 * grow - (k > 0.6 ? (k - 0.6) * 3 : 0);
+                fx.obj.material.opacity = k > 0.6 ? 0.9 * (1 - (k - 0.6) / 0.4) : 0.9;
+            });
+        }
+
+        function castSurvivorWind(lv) {
+            const count = 1 + Math.floor((lv - 1) / 2) + survSkillProj();
+            const radius = 1.9 * survSkillArea();
+            const targets = survRandomTargets(count, 18);
+            for (let i = 0; i < count; i++) {
+                let dirA;
+                if (targets[i]) dirA = Math.atan2(targets[i].z - state.pos.z, targets[i].x - state.pos.x);
+                else dirA = Math.random() * Math.PI * 2;
+                const group = new THREE.Group();
+                for (let l = 0; l < 4; l++) {
+                    const cone = new THREE.Mesh(surv.gfx.cylGeo, survGlowMat(l % 2 ? 0xe0f2fe : 0x99f6e4, 0.35));
+                    const r = radius * (0.35 + l * 0.22);
+                    cone.scale.set(r, 0.9, r);
+                    cone.position.y = 0.5 + l * 0.85;
+                    group.add(cone);
+                }
+                group.position.set(state.pos.x, 0, state.pos.z);
+                surv.group.add(group);
+                surv.tornados.push({
+                    obj: group, x: state.pos.x, z: state.pos.z,
+                    vx: Math.cos(dirA) * 6.5, vz: Math.sin(dirA) * 6.5,
+                    life: 3 + 0.3 * lv, tick: 0, radius, dmg: 6 + 3 * lv, wobble: Math.random() * 6
+                });
+            }
+            survSfx('throw', 0.1);
+            return true;
+        }
+
+        function updateSurvivorTornados(dt) {
+            for (let i = surv.tornados.length - 1; i >= 0; i--) {
+                const t = surv.tornados[i];
+                t.life -= dt;
+                t.wobble += dt * 2;
+                t.x += (t.vx + Math.cos(t.wobble) * 2) * dt;
+                t.z += (t.vz + Math.sin(t.wobble) * 2) * dt;
+                t.obj.position.set(t.x, 0, t.z);
+                t.obj.children.forEach((c, idx) => {
+                    c.rotation.y += dt * (8 + idx * 3);
+                    c.position.x = Math.sin(surv.elapsed * 6 + idx) * 0.15;
+                    c.material.opacity = 0.35 * Math.min(1, t.life * 2);
+                });
+                t.tick -= dt;
+                surv.enemies.forEach(e => {
+                    if (e.dying) return;
+                    const dx = t.x - e.x;
+                    const dz = t.z - e.z;
+                    const d = Math.hypot(dx, dz);
+                    if (d < t.radius * 2.2 && !e.def.boss) {
+                        // hút nhẹ quái vào tâm lốc
+                        e.x += (dx / (d || 1)) * dt * 3;
+                        e.z += (dz / (d || 1)) * dt * 3;
+                    }
+                    if (t.tick <= 0 && d < t.radius + e.radius) {
+                        survDamageEnemy(e, t.dmg, { color: '#e2e8f0', noSound: true, noCrit: false });
+                    }
+                });
+                if (t.tick <= 0) t.tick = 0.35;
+                if (t.life <= 0) {
+                    survDisposeFxObject({ obj: t.obj, ownGeo: false, ownMat: true });
+                    surv.tornados.splice(i, 1);
+                }
+            }
+        }
+
+        function syncSurvivorWaterOrbs() {
+            const lv = surv.skills.water || 0;
+            const want = lv ? Math.min(8, 1 + lv + survSkillProj()) : 0;
+            while (surv.waterOrbs.length < want) {
+                const mesh = new THREE.Mesh(surv.gfx.sphereGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.88 }));
+                const shell = new THREE.Mesh(surv.gfx.sphereGeo, survGlowMat(0xbae6fd, 0.3));
+                shell.scale.setScalar(1.35);
+                mesh.add(shell);
+                surv.group.add(mesh);
+                surv.waterOrbs.push({ mesh });
+            }
+            while (surv.waterOrbs.length > want) {
+                const o = surv.waterOrbs.pop();
+                survDisposeFxObject({ obj: o.mesh, ownGeo: false, ownMat: true });
+            }
+        }
+
+        function updateSurvivorWaterOrbs(dt) {
+            const lv = surv.skills.water || 0;
+            if (!lv) return;
+            const n = surv.waterOrbs.length;
+            const radius = (2.9 + 0.15 * lv) * survSkillArea();
+            const size = 0.5 * Math.sqrt(survSkillArea());
+            const speed = 2.4 + 0.2 * lv;
+            const dmg = 9 + 5 * lv;
+            const now = surv.elapsed;
+            surv.waterOrbs.forEach((o, idx) => {
+                const a = now * speed + (idx / n) * Math.PI * 2;
+                const x = state.pos.x + Math.cos(a) * radius;
+                const z = state.pos.z + Math.sin(a) * radius;
+                o.mesh.position.set(x, 1.6 + Math.sin(now * 4 + idx) * 0.25, z);
+                o.mesh.scale.setScalar(size);
+                surv.enemies.forEach(e => {
+                    if (e.dying) return;
+                    const dx = e.x - x;
+                    const dz = e.z - z;
+                    const d = Math.hypot(dx, dz);
+                    if (d < size + e.radius) {
+                        const last = e.hitBy.get('water') || -10;
+                        if (now - last >= 0.45) {
+                            e.hitBy.set('water', now);
+                            survDamageEnemy(e, dmg, { color: '#7dd3fc', kb: { x: (dx / (d || 1)) * 7, z: (dz / (d || 1)) * 7 }, noSound: true });
+                            survSpawnBurst(x, 1.5, z, 0x7dd3fc, 3, 3, 0.14);
+                        }
+                    }
+                });
+            });
+        }
+
+        function castSurvivorThunder(lv) {
+            const count = 2 + Math.floor(lv / 2) + survSkillProj();
+            const targets = survRandomTargets(count, 22);
+            if (!targets.length) return false;
+            const radius = 1.7 * survSkillArea();
+            const dmg = 20 + 9 * lv;
+            targets.forEach((t, idx) => {
+                setTimeout(() => {
+                    if (!surv.active || state.matchEnded) return;
+                    survLightningStrike(t.x, t.z, radius, dmg);
+                    if (lv >= 3) {
+                        const next = surv.enemies.find(e => !e.dying && e !== t && Math.hypot(e.x - t.x, e.z - t.z) < 6);
+                        if (next) {
+                            const chain = survMakeBolt(new THREE.Vector3(t.x, 1.5, t.z), new THREE.Vector3(next.x, 1.5, next.z), 0xfde047, 0.07, 6, 0.9);
+                            survAddFx(chain, 0.2, (fx, d, k) => fx.obj.children.forEach(c => { c.material.opacity = 1 - k; }));
+                            survDamageEnemy(next, dmg * 0.6, { color: '#fde047', noSound: true });
+                        }
+                    }
+                }, idx * 90);
+            });
+            survSfx('zap', 0.12);
+            return true;
+        }
+
+        function survLightningStrike(x, z, radius, dmg) {
+            const bolt = survMakeBolt(new THREE.Vector3(x + (Math.random() - 0.5) * 2, 16, z + (Math.random() - 0.5) * 2), new THREE.Vector3(x, 0.2, z), 0xfef08a, 0.14, 9, 1.6);
+            survAddFx(bolt, 0.25, (fx, d, k) => fx.obj.children.forEach(c => { c.material.opacity = (Math.random() < 0.7 ? 1 : 0.3) * (1 - k); }));
+            survSpawnRing(x, z, radius * 1.4, 0xfde047, 0.3);
+            survSpawnBurst(x, 0.5, z, 0xfef08a, 6, 5, 0.16);
+            surv.enemies.forEach(e => {
+                if (e.dying) return;
+                if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) {
+                    survDamageEnemy(e, dmg, { color: '#fde047', noSound: true, stun: 0.2 });
+                }
+            });
+        }
+
+        function castSurvivorEarth(lv) {
+            const target = survFindTargets(1, 16)[0];
+            if (!target) return false;
+            const baseA = Math.atan2(target.z - state.pos.z, target.x - state.pos.x);
+            const lines = 1 + survSkillProj();
+            const spikes = 5 + lv;
+            const radius = 1.35 * survSkillArea();
+            const dmg = 18 + 8 * lv;
+            const ox = state.pos.x;
+            const oz = state.pos.z;
+            for (let l = 0; l < lines; l++) {
+                const a = baseA + (l === 0 ? 0 : (l % 2 ? 1 : -1) * Math.ceil(l / 2) * 0.45);
+                for (let s = 0; s < spikes; s++) {
+                    const x = ox + Math.cos(a) * (1.8 + s * 1.55);
+                    const z = oz + Math.sin(a) * (1.8 + s * 1.55);
+                    setTimeout(() => {
+                        if (!surv.active || state.matchEnded) return;
+                        survEarthSpike(x, z, radius, dmg);
+                    }, s * 55);
+                }
+            }
+            survSfx('boom', 0.15);
+            return true;
+        }
+
+        function survEarthSpike(x, z, radius, dmg) {
+            const spike = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.8, flatShading: true, transparent: true, opacity: 1 });
+            for (let i = 0; i < 3; i++) {
+                const c = new THREE.Mesh(surv.gfx.coneGeo, mat);
+                c.position.set((Math.random() - 0.5) * 0.8, 0, (Math.random() - 0.5) * 0.8);
+                c.rotation.set((Math.random() - 0.5) * 0.5, 0, (Math.random() - 0.5) * 0.5);
+                c.scale.set(0.9 + Math.random() * 0.5, 1, 0.9 + Math.random() * 0.5);
+                spike.add(c);
+            }
+            spike.position.set(x, 0, z);
+            survAddFx(spike, 0.75, (fx, d, k) => {
+                const grow = k < 0.15 ? k / 0.15 : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
+                fx.obj.children.forEach((c, idx) => {
+                    c.scale.y = 2.2 * grow * (0.8 + idx * 0.15);
+                    c.position.y = c.scale.y * 0.45 - 0.2;
+                });
+                mat.opacity = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
+            });
+            survSpawnRing(x, z, radius, 0xd6a35c, 0.3, 0.12);
+            survSpawnBurst(x, 0.4, z, 0x92400e, 3, 4, 0.2);
+            surv.enemies.forEach(e => {
+                if (e.dying || e.def.flying) return;
+                if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) {
+                    survDamageEnemy(e, dmg, { color: '#fcd34d', stun: 0.5, noSound: true });
+                }
+            });
+        }
+
+        const SURV_SKILL_CASTERS = {
+            fire: { cd: lv => 2.4 - 0.15 * lv, cast: castSurvivorFire },
+            ice: { cd: lv => 4.6 - 0.25 * lv, cast: castSurvivorIce },
+            wind: { cd: lv => 5.2 - 0.3 * lv, cast: castSurvivorWind },
+            thunder: { cd: lv => 3.0 - 0.15 * lv, cast: castSurvivorThunder },
+            earth: { cd: lv => 4.2 - 0.2 * lv, cast: castSurvivorEarth }
+        };
+
+        function updateSurvivorSkills(dt) {
+            Object.entries(surv.skills).forEach(([key, lv]) => {
+                const caster = SURV_SKILL_CASTERS[key];
+                if (!caster) return;
+                surv.skillTimers[key] = (surv.skillTimers[key] ?? 0.5) - dt;
+                if (surv.skillTimers[key] > 0) return;
+                const cast = caster.cast(lv);
+                surv.skillTimers[key] = cast ? survSkillCd(caster.cd(lv)) : 0.25;
+            });
+            updateSurvivorTornados(dt);
+            updateSurvivorWaterOrbs(dt);
+        }
+
+        // ---------- thẻ nâng cấp ----------
+        function survBuildCardPool() {
+            const pool = [];
+            const owned = Object.keys(surv.skills);
+            Object.entries(SURV_SKILLS).forEach(([key, def]) => {
+                const lv = surv.skills[key] || 0;
+                if (!lv && owned.length < SURV_MAX_SKILLS) {
+                    pool.push({ kind: 'skill', key, weight: owned.length < 3 ? 1.6 : 0.9, isNew: true, icon: def.icon, title: def.name, level: 1, desc: def.desc(1), color: def.color });
+                } else if (lv && lv < SURV_SKILL_MAX) {
+                    pool.push({ kind: 'skill', key, weight: 1.4, isNew: false, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(lv + 1), color: def.color });
+                }
+            });
+            Object.entries(SURV_STATS).forEach(([key, def]) => {
+                const lv = surv.stats[key] || 0;
+                if (lv >= def.max) return;
+                const isAtk = key.startsWith('atk_');
+                pool.push({ kind: 'stat', key, weight: isAtk ? 1.0 : 0.75, isNew: lv === 0, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(), color: isAtk ? '#fda4af' : '#a5b4fc' });
+            });
+            return pool;
+        }
+
+        function survPickCards() {
+            const pool = survBuildCardPool();
+            const picks = [];
+            if (!Object.keys(surv.skills).length) {
+                const skillCards = pool.filter(c => c.kind === 'skill');
+                if (skillCards.length) {
+                    const c = skillCards[Math.floor(Math.random() * skillCards.length)];
+                    picks.push(c);
+                    pool.splice(pool.indexOf(c), 1);
+                }
+            }
+            while (picks.length < 3 && pool.length) {
+                const total = pool.reduce((s, c) => s + c.weight, 0);
+                let r = Math.random() * total;
+                let idx = 0;
+                for (; idx < pool.length; idx++) {
+                    r -= pool[idx].weight;
+                    if (r <= 0) break;
+                }
+                idx = Math.min(idx, pool.length - 1);
+                picks.push(pool.splice(idx, 1)[0]);
+            }
+            if (!picks.length) picks.push({ kind: 'heal', key: 'heal', icon: '🍖', title: 'Hồi phục', level: 0, desc: 'Hồi 30% máu tối đa', color: '#86efac' });
+            return picks;
+        }
+
+        function openSurvivorLevelUp() {
+            if (state.matchEnded) return;
+            surv.choosing = true;
+            surv.cards = survPickCards();
+            state.joyVec = { x: 0, y: 0 };
+            const wrap = document.getElementById('survivor-cards');
+            wrap.innerHTML = '';
+            surv.cards.forEach((card, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'survivor-card group relative text-left rounded-2xl border-2 p-3 sm:p-4 flex sm:flex-col items-center sm:items-start gap-3 transition active:scale-95';
+                btn.style.borderColor = card.color;
+                const badge = card.kind === 'heal' ? '' : card.isNew ? 'MỚI' : `Lv ${card.level - 1} → ${card.level}`;
+                const kindLabel = card.kind === 'skill' ? 'Chiêu thức' : card.kind === 'heal' ? 'Vật phẩm' : card.key.startsWith('atk_') ? 'Đánh thường' : 'Chỉ số';
+                btn.innerHTML = `
+                    <span class="absolute top-2 right-2 text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/70" style="color:${card.color}">${badge}</span>
+                    <span class="survivor-card-icon shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-3xl sm:text-4xl" style="background:${card.color}33">${card.icon}</span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">${kindLabel} • phím ${idx + 1}</span>
+                        <span class="block text-sm sm:text-base font-black text-white leading-tight mt-0.5">${card.title}</span>
+                        <span class="block text-[11px] sm:text-xs text-slate-300 mt-1 leading-snug">${card.desc}</span>
+                    </span>`;
+                btn.addEventListener('click', () => chooseSurvivorCard(idx));
+                wrap.appendChild(btn);
+            });
+            document.getElementById('survivor-levelup-level').textContent = `Cấp ${surv.level - surv.pendingLevelUps + 1}`;
+            document.getElementById('survivor-levelup').classList.remove('hidden');
+            sound.playStarCollect();
+        }
+
+        function chooseSurvivorCard(idx) {
+            if (!surv.choosing) return;
+            const card = surv.cards[idx];
+            if (!card) return;
+            if (card.kind === 'skill') {
+                surv.skills[card.key] = (surv.skills[card.key] || 0) + 1;
+                if (card.key === 'water') syncSurvivorWaterOrbs();
+                if (surv.skillTimers[card.key] === undefined) surv.skillTimers[card.key] = 0.3;
+            } else if (card.kind === 'stat') {
+                surv.stats[card.key] = (surv.stats[card.key] || 0) + 1;
+                if (card.key === 'hp') {
+                    state.maxHp += 20;
+                    state.hp = Math.min(state.maxHp, state.hp + 20);
+                    updateHealthHUD();
+                }
+                if (card.key === 'proj') syncSurvivorWaterOrbs();
+            } else {
+                state.hp = Math.min(state.maxHp, state.hp + state.maxHp * 0.3);
+                updateHealthHUD();
+            }
+            surv.pendingLevelUps = Math.max(0, surv.pendingLevelUps - 1);
+            surv.choosing = false;
+            document.getElementById('survivor-levelup').classList.add('hidden');
+            survSpawnRing(state.pos.x, state.pos.z, 4, 0xa78bfa, 0.5);
+            showToast(`${card.icon} ${card.title}${card.kind === 'heal' ? '' : ` • Lv ${card.kind === 'skill' ? surv.skills[card.key] : surv.stats[card.key]}`}`);
+            updateSurvivorHUD(true);
+            if (surv.pendingLevelUps > 0) setTimeout(() => { if (surv.active && !state.matchEnded) openSurvivorLevelUp(); }, 160);
+        }
+
+        // ---------- HUD ----------
+        let survBannerTimeout = null;
+        function showSurvivorBanner(title, subtitle) {
+            const banner = document.getElementById('survivor-banner');
+            if (!banner) return;
+            document.getElementById('survivor-banner-title').textContent = title;
+            document.getElementById('survivor-banner-sub').textContent = subtitle || '';
+            banner.classList.remove('hidden', 'survivor-banner-active');
+            void banner.offsetWidth;
+            banner.classList.add('survivor-banner-active');
+            clearTimeout(survBannerTimeout);
+            survBannerTimeout = setTimeout(() => banner.classList.add('hidden'), 1900);
+        }
+
+        function updateSurvivorHUD(force = false) {
+            surv.hudTimer -= 1;
+            if (!force && !surv.hudDirty && surv.hudTimer > 0) return;
+            surv.hudTimer = 8;
+            surv.hudDirty = false;
+            const elapsed = Math.floor(surv.elapsed);
+            document.getElementById('surv-wave').textContent = `ẢI ${Math.min(surv.wave, SURV_WAVES)}/${SURV_WAVES}`;
+            document.getElementById('surv-wave-progress').textContent = surv.inBreak ? '✅ Hoàn thành' : `👾 ${surv.waveKilled}/${surv.waveTotal}`;
+            document.getElementById('surv-kills').textContent = `☠️ ${surv.kills}`;
+            document.getElementById('surv-gems').textContent = `💎 +${surv.gemsEarned}`;
+            document.getElementById('surv-time').textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+            document.getElementById('surv-level').textContent = `LV ${surv.level}`;
+            document.getElementById('surv-exp-bar').style.width = `${Math.min(100, (surv.exp / surv.expNeed) * 100)}%`;
+            const row = document.getElementById('surv-skill-row');
+            const weapon = SURV_WEAPONS[state.survivorWeapon];
+            const chips = [`<span class="surv-chip" title="${weapon.name}">${weapon.icon}<b>${1 + (surv.stats.atk_dmg || 0) + (surv.stats.atk_extra || 0) + (surv.stats.atk_range || 0)}</b></span>`];
+            Object.entries(surv.skills).forEach(([key, lv]) => {
+                chips.push(`<span class="surv-chip" style="border-color:${SURV_SKILLS[key].color}88" title="${SURV_SKILLS[key].name}">${SURV_SKILLS[key].icon}<b>${lv}</b></span>`);
+            });
+            const html = chips.join('');
+            if (row.dataset.html !== html) {
+                row.innerHTML = html;
+                row.dataset.html = html;
+            }
+            const boss = surv.enemies.find(e => e.def.boss && !e.dying);
+            const bossWrap = document.getElementById('surv-boss-wrap');
+            bossWrap.classList.toggle('hidden', !boss);
+            if (boss) {
+                document.getElementById('surv-boss-name').textContent = `👑 ${boss.def.name}`;
+                document.getElementById('surv-boss-hp-text').textContent = `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
+                document.getElementById('surv-boss-bar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+            }
+            updateObjectiveHUD();
+        }
+
+        // ---------- vòng đời trận ----------
+        function disposeSurvivorWorld() {
+            if (!surv.group && !surv.gfx) return;
+            surv.active = false;
+            surv.choosing = false;
+            const levelUp = document.getElementById('survivor-levelup');
+            if (levelUp) levelUp.classList.add('hidden');
+            const banner = document.getElementById('survivor-banner');
+            if (banner) banner.classList.add('hidden');
+            surv.chunks.forEach(chunk => disposeSurvivorChunk(chunk.group));
+            surv.chunks.clear();
+            surv.enemies.forEach(survRemoveEnemyVisuals);
+            surv.enemies.length = 0;
+            surv.fx.forEach(survDisposeFxObject);
+            surv.fx.length = 0;
+            surv.projectiles.forEach(p => survDisposeFxObject({ obj: p.obj, ownGeo: Boolean(p.ownGeo), ownMat: true }));
+            surv.projectiles.length = 0;
+            surv.enemyShots.forEach(s => s.mesh.material.dispose());
+            surv.enemyShots.length = 0;
+            surv.tornados.forEach(t => survDisposeFxObject({ obj: t.obj, ownGeo: false, ownMat: true }));
+            surv.tornados.length = 0;
+            surv.waterOrbs.forEach(o => survDisposeFxObject({ obj: o.mesh, ownGeo: false, ownMat: true }));
+            surv.waterOrbs.length = 0;
+            surv.orbs.length = 0;
+            surv.popups.forEach(p => { p.texture.dispose(); p.sprite.material.dispose(); });
+            surv.popups.length = 0;
+            if (surv.ground) {
+                surv.ground.geometry.dispose();
+                surv.ground.material.map.dispose();
+                surv.ground.material.dispose();
+                surv.ground = null;
+            }
+            if (surv.gfx) {
+                const g = surv.gfx;
+                Object.values(g.enemyGeo).forEach(geo => geo.dispose());
+                [g.trunkGeo, g.crownGeo, g.pineGeo, g.bushGeo, g.rockGeo, g.flowerGeo, g.orbGeo, g.sphereGeo, g.coneGeo, g.ringGeo, g.cylGeo, g.boxGeo, g.barGeo].forEach(geo => geo.dispose());
+                [g.enemyMat, g.plantMat, g.trunkMat, g.roadMat, g.roadEdgeMat, g.sandMat, g.waterMat, g.plankMat, g.railMat, g.heartMat, g.barBgMat, g.barFillMat, ...g.orbMats].forEach(mt => mt.dispose());
+                g.waterTex.dispose();
+                surv.gfx = null;
+            }
+            if (surv.group && surv.group.parent) surv.group.parent.remove(surv.group);
+            surv.group = null;
+            surv.lastChunkKey = '';
+            dirLight.position.set(40, 85, 35);
+            dirLight.target.position.set(0, 0, 0);
+            dirLight.target.updateMatrixWorld();
+            spaceBackdrop.group.position.set(0, 0, 0);
+        }
+
+        function startSurvivorGame(mapId) {
+            clearWorld();
+            surv.mapId = mapId === 'map2' ? 'map2' : 'map1';
+            surv.cfg = SURVIVOR_LEVELS[surv.mapId];
+            surv.gfx = createSurvivorGfx();
+            surv.group = new THREE.Group();
+            worldGroup.add(surv.group);
+            surv.ground = createSurvivorGround();
+            surv.group.add(surv.ground);
+            if (!dirLight.target.parent) scene.add(dirLight.target);
+            MAP_BOUNDS.halfSize = 60;
+
+            surv.active = true;
+            surv.skills = {};
+            surv.skillTimers = {};
+            surv.stats = {};
+            surv.level = 1;
+            surv.exp = 0;
+            surv.expNeed = survExpNeed(1);
+            surv.pendingLevelUps = 0;
+            surv.choosing = false;
+            surv.kills = 0;
+            surv.gemsEarned = 0;
+            surv.elapsed = 0;
+            surv.atkTimer = 0.4;
+            surv.hurtTimer = 0;
+            surv.regenAcc = 0;
+            surv.faceLockTimer = 0;
+            surv.lastChunkKey = '';
+            surv.hudDirty = true;
+
+            state.pos.set(0, 0, 0);
+            state.vel.set(0, 0, 0);
+            state.isGrounded = true;
+            state.rotationY = 0;
+            state.hp = 100;
+            state.maxHp = 100;
+            updateSurvivorCameraExtents();
+            updateSurvivorChunks(true);
+            updateSurvivorFollowers();
+            startSurvivorWave(1);
+        }
+
+        function updateSurvivorCameraExtents() {
+            const aspect = perspectiveCamera.aspect || 1;
+            const dist = survCameraDistance();
+            const tanHalf = Math.tan(THREE.MathUtils.degToRad(perspectiveCamera.fov / 2));
+            surv.viewHalfW = Math.max(12, dist * tanHalf * aspect * 1.05);
+            surv.viewHalfH = Math.max(14, dist * tanHalf * 1.35);
+        }
+
+        function survCameraDistance() {
+            const aspect = perspectiveCamera.aspect || 1;
+            return aspect < 0.8 ? 42 : aspect < 1.2 ? 34 : 26;
+        }
+
+        function updateSurvivorFollowers() {
+            const px = state.pos.x;
+            const pz = state.pos.z;
+            if (surv.ground) {
+                const snap = 10;
+                surv.ground.position.set(Math.round(px / snap) * snap, 0, Math.round(pz / snap) * snap);
+            }
+            dirLight.position.set(px + 40, 85, pz + 35);
+            dirLight.target.position.set(px, 0, pz);
+            dirLight.target.updateMatrixWorld();
+            spaceBackdrop.group.position.set(px, 0, pz);
+        }
+
+        function updateSurvivorPlayer(dt) {
+            if (!surv.active || surv.choosing) return 0;
+            const forwardInput = (state.keys.w ? 1 : 0) - (state.keys.s ? 1 : 0) - state.joyVec.y;
+            const strafeInput = (state.keys.d ? 1 : 0) - (state.keys.a ? 1 : 0) + state.joyVec.x;
+            let mx = strafeInput;
+            let mz = -forwardInput;
+            const ml = Math.hypot(mx, mz);
+            if (ml > 1) { mx /= ml; mz /= ml; }
+            let speed = SURV_PLAYER_SPEED * (1 + 0.08 * (surv.stats.speed || 0));
+            if (survInRiver(state.pos.x, state.pos.z)) speed *= 0.7;
+            const tvx = mx * speed;
+            const tvz = mz * speed;
+            state.vel.x = THREE.MathUtils.lerp(state.vel.x, tvx, Math.min(1, dt * 14));
+            state.vel.z = THREE.MathUtils.lerp(state.vel.z, tvz, Math.min(1, dt * 14));
+            state.pos.x += state.vel.x * dt;
+            state.pos.z += state.vel.z * dt;
+            state.pos.y = 0;
+            state.isGrounded = true;
+            const moving = Math.hypot(state.vel.x, state.vel.z);
+            if (surv.faceLockTimer > 0) surv.faceLockTimer -= dt;
+            if (moving > 0.6 && surv.faceLockTimer <= 0) {
+                const target = Math.atan2(-state.vel.x, -state.vel.z);
+                let diff = target - state.rotationY;
+                diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+                state.rotationY += diff * Math.min(1, dt * 12);
+            }
+            player.root.position.set(state.pos.x, 0, state.pos.z);
+            player.root.rotation.y = state.rotationY;
+            if (player.root.scale.x > 1) player.root.scale.setScalar(Math.max(1, player.root.scale.x - dt * 0.8));
+            return moving;
+        }
+
+        function updateSurvivorWorld(dt) {
+            if (state.screen !== 'playing' || state.gameMode !== 'survivor' || !surv.active) return;
+            updateSurvivorFollowers();
+            updateSurvivorPopups(dt);
+            if (surv.gfx) surv.gfx.waterTex.offset.x -= dt * 0.08;
+            if (surv.choosing) return;
+            if (state.matchEnded) {
+                updateSurvivorFx(dt);
+                return;
+            }
+            surv.elapsed += dt;
+            if (surv.hurtTimer > 0) surv.hurtTimer -= dt;
+            updateSurvivorCameraExtents();
+            updateSurvivorChunks();
+            const regen = 0.6 * (surv.stats.regen || 0);
+            if (regen > 0 && state.hp < state.maxHp) {
+                surv.regenAcc += regen * dt;
+                if (surv.regenAcc >= 1) {
+                    const heal = Math.floor(surv.regenAcc);
+                    surv.regenAcc -= heal;
+                    state.hp = Math.min(state.maxHp, state.hp + heal);
+                    updateHealthHUD();
+                }
+            }
+            updateSurvivorSpawning(dt);
+            updateSurvivorEnemies(dt);
+            if (state.matchEnded) return;
+            updateSurvivorBasicAttack(dt);
+            updateSurvivorSkills(dt);
+            updateSurvivorProjectiles(dt);
+            updateSurvivorEnemyShots(dt);
+            updateSurvivorOrbs(dt);
+            updateSurvivorFx(dt);
+            if (state.matchEnded) return;
+
+            if (!surv.inBreak && surv.waveSpawned >= surv.waveTotal && !surv.enemies.some(e => !e.dying && e.countsForWave)) {
+                completeSurvivorWave();
+            } else if (surv.inBreak) {
+                surv.breakTimer -= dt;
+                if (surv.breakTimer <= 0) startSurvivorWave(surv.wave + 1);
+            }
+            updateSurvivorHUD();
+        }
+
+        function completeSurvivorWave() {
+            surv.inBreak = true;
+            surv.breakTimer = 2.6;
+            const base = surv.wave >= 11 ? 3 : surv.wave >= 6 ? 2 : 1;
+            const gems = Math.min(3, base + surv.cfg.gemBonus + (Math.random() < 0.3 ? 1 : 0));
+            surv.gemsEarned += gems;
+            state.totalStarsAllTime += gems;
+            saveManager.scheduleSave();
+            const heal = Math.round(state.maxHp * 0.1);
+            state.hp = Math.min(state.maxHp, state.hp + heal);
+            updateHealthHUD();
+            // Hút toàn bộ EXP còn rơi trên map về người chơi.
+            surv.orbs.forEach(o => { if (!o.heart) o.magnet = true; });
+            sound.playStarCollect();
+            if (surv.wave >= SURV_WAVES) {
+                completeSurvivorMap();
+                return;
+            }
+            showSurvivorBanner(`ẢI ${surv.wave} HOÀN THÀNH`, `+${gems} 💎 • +${heal} HP`);
+            updateSurvivorHUD(true);
+        }
+
+        function completeSurvivorMap() {
+            if (state.matchEnded) return;
+            state.matchEnded = true;
+            const bonus = surv.cfg.winGems;
+            surv.gemsEarned += bonus;
+            state.totalStarsAllTime += bonus;
+            const wins = state.survivorWins[surv.mapId] || 0;
+            state.survivorWins[surv.mapId] = wins + 1;
+            saveManager.saveNow(true);
+            updateMenuStatsUI();
+            updateSurvivorHUD(true);
+            const elapsed = Math.floor(surv.elapsed);
+            const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            const secs = String(elapsed % 60).padStart(2, '0');
+            const unlockMsg = surv.mapId === 'map1' && wins === 0 ? ' Đã mở khóa Level 2: Rừng Phong Huyết Lang!' : '';
+            document.getElementById('result-emoji').textContent = '⚔️';
+            document.getElementById('result-title').textContent = 'VƯỢT 15 ẢI!';
+            document.getElementById('result-title').className = 'text-2xl font-black text-amber-300 tracking-tight';
+            document.getElementById('result-desc').textContent = `Hiệp khách đã chinh phục Level ${surv.cfg.level}: ${surv.cfg.name}. Thưởng thêm ${bonus} 💎.${unlockMsg}`;
+            document.getElementById('result-stats').textContent = `Thời gian: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎 (Kho: ${state.totalStarsAllTime})`;
+            beginResultPresentation('victory', 3000);
+        }
+
         function buildClimbMap1() {
             clearWorld();
             MAP_BOUNDS.halfSize = 48;
@@ -7460,7 +10266,10 @@
         // ==========================================
         const state = {
             screen: 'menu', // 'menu' | 'playing'
-            gameMode: 'climb', // 'climb' | 'hunt' | 'runner'
+            gameMode: 'climb', // 'climb' | 'hunt' | 'runner' | 'bomber' | 'survivor'
+            survivorWeapon: 'spear',
+            survivorMapId: 'map1',
+            survivorWins: { map1: 0, map2: 0 },
             runnerLane: 1,
             runnerDistance: 0,
             runnerCoinsCollected: 0,
@@ -7520,7 +10329,7 @@
             huntGoal: 15,
             totalStarsAllTime: 0,
             totalTargetsAllTime: 0,
-            unlockedSkins: ['chrome', 'cyber', 'maczt'],
+            unlockedSkins: ['chrome', 'cyber', 'maczt', 'hiepkhach'],
             completedMaps: {
                 climb_map1: false,
                 climb_map2: false,
@@ -7736,6 +10545,10 @@
                 if (state.runnerRamTime > 0) runnerPowers.push(`<span class="text-orange-300 font-bold">💥 Tông ${state.runnerRamTime.toFixed(1)}s</span>`);
                 if (state.runnerBridgeTime > 0) runnerPowers.push(`<span class="text-cyan-300 font-bold">🌉 Ủi hố ${state.runnerBridgeTime.toFixed(1)}s</span>`);
                 sub.innerHTML = `<span>Làn ${state.runnerLane + 1}/3</span><span>🪙 ${state.runnerCoinBank}/${RUNNER_COINS_PER_GEM}</span><span>Tốc độ ${state.runnerSpeed.toFixed(0)}</span>${runnerPowers.join('')}`;
+            } else if (state.gameMode === 'survivor') {
+                prim.textContent = `💎 +${surv.gemsEarned}`;
+                sec.textContent = `Ải ${surv.wave}/${SURV_WAVES}`;
+                sub.innerHTML = `<span>Cấp ${surv.level}</span>`;
             } else if (state.gameMode === 'bomber') {
                 updateBomberStageHUD();
                 if (state.bomberStage === 1) {
@@ -7764,7 +10577,8 @@
             document.getElementById('menu-total-targets').textContent = state.totalTargetsAllTime;
             const totalDifficultyStars = state.climbMapLevels.map1 + state.climbMapLevels.map2 +
                 state.huntMapLevels.map1 + state.huntMapLevels.map2 +
-                Math.max(0, state.bomberMapLevels.map1 - 1) + Math.max(0, state.bomberMapLevels.map2 - 1);
+                Math.max(0, state.bomberMapLevels.map1 - 1) + Math.max(0, state.bomberMapLevels.map2 - 1) +
+                (state.survivorWins.map1 > 0 ? 1 : 0) + (state.survivorWins.map2 > 0 ? 1 : 0);
             document.getElementById('menu-maps-cleared').textContent = `${totalDifficultyStars}⭐`;
 
             const climbMap1Level = Math.max(1, state.climbMapLevels.map1);
@@ -7788,7 +10602,16 @@
                     `Level ${level}⭐ • ${level + 1} phút/màn • Hạ ${enemyCount} quái → ${bossCount} Boss (${bossHp} HP mỗi con)`;
                 document.getElementById(`bomber-${mapId}-summary`).textContent = `Level ${level}⭐ • 2 màn`;
             });
+            ['map1', 'map2'].forEach(mapId => {
+                const wins = state.survivorWins[mapId] || 0;
+                const locked = mapId === 'map2' && (state.survivorWins.map1 || 0) < 1;
+                const cfg = SURVIVOR_LEVELS[mapId];
+                document.getElementById(`survivor-${mapId}-progress`).textContent = locked
+                    ? '🔒 Thắng Level 1 để mở khóa'
+                    : `15 ải • Máu quái x${cfg.hpMul} • ${wins > 0 ? `Đã thắng ${wins} lần ✅` : 'Chưa chinh phục'}`;
+            });
             renderSkinShopUI();
+            renderSurvivorWeaponPicker();
         }
 
         function applyPlayerDamage(amount, reasonMsg) {
@@ -7846,6 +10669,14 @@
             document.getElementById('result-stats').textContent = bomberTimedOut
                 ? `Hết giờ màn ${state.bomberStage} • Quái đã hạ: ${state.bomberKills}/${state.bomberEnemiesTotal} • HP còn lại: ${Math.ceil(state.hp)}`
                 : `Thời gian sinh tồn: ${mins}:${secs}`;
+            if (state.gameMode === 'survivor') {
+                surv.choosing = false;
+                document.getElementById('survivor-levelup').classList.add('hidden');
+                document.getElementById('result-desc').textContent = `Hiệp khách đã gục ở ải ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Gem các ải đã qua vẫn được giữ lại — nâng cấp chiêu thức và thử lại nhé!`;
+                document.getElementById('result-stats').textContent = `Sinh tồn: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎`;
+                beginResultPresentation('lose', 2000);
+                return;
+            }
             if (state.gameMode === 'bomber') {
                 if (state.hp <= 0) startBomberPlayerDeathAnimation();
                 bomberGameOverModalTimer = 0;
@@ -7890,6 +10721,7 @@
         }
 
         function respawnPlayer(customMsg = '🐻 Đã hồi sinh tại điểm xuất phát!') {
+            if (state.gameMode === 'survivor') return;
             if (state.gameMode === 'runner') {
                 startGameMode('runner');
                 return;
@@ -8020,6 +10852,29 @@
                     ctx.lineTo(60, 39 + offset * 0.35);
                     ctx.stroke();
                 }
+            }
+
+            if (skinKey === 'hiepkhach') {
+                roundedRect(19, 20, 42, 9, 6, '#111827');
+                ctx.fillStyle = '#111827';
+                ctx.beginPath();
+                ctx.arc(40, 14, 7, 0, Math.PI * 2);
+                ctx.fill();
+                roundedRect(26, 11, 28, 3, 1.5, '#facc15');
+                roundedRect(19, 28, 42, 5, 2, '#7c3aed');
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(64, 76);
+                ctx.lineTo(74, 8);
+                ctx.stroke();
+                ctx.fillStyle = '#cffafe';
+                ctx.beginPath();
+                ctx.moveTo(74, 2);
+                ctx.lineTo(77, 12);
+                ctx.lineTo(71, 12);
+                ctx.closePath();
+                ctx.fill();
             }
 
             if (skinKey === 'maczt') {
@@ -8153,6 +11008,24 @@
         let bomberPreviewModel = null;
         let bomberPreviewWeapon = null;
 
+        function renderSurvivorWeaponPicker() {
+            ['spear', 'bow', 'sword'].forEach(weapon => {
+                const button = document.getElementById(`survivor-weapon-${weapon}`);
+                if (button) button.setAttribute('aria-pressed', String(state.survivorWeapon === weapon));
+            });
+            const desc = document.getElementById('survivor-weapon-desc');
+            if (desc) desc.textContent = SURV_WEAPONS[state.survivorWeapon].desc;
+        }
+
+        function setSurvivorWeapon(weapon) {
+            if (!SURV_WEAPONS[weapon]) return;
+            state.survivorWeapon = weapon;
+            renderSurvivorWeaponPicker();
+            syncShowcaseWeapons();
+            saveManager.scheduleSave();
+            showToast(`${SURV_WEAPONS[weapon].icon} Hiệp khách dùng ${SURV_WEAPONS[weapon].name}`);
+        }
+
         function renderBomberWeaponShop() {
             ['bomb', 'electric'].forEach(weapon => {
                 const button = document.getElementById(`bomber-weapon-${weapon}`);
@@ -8202,7 +11075,7 @@
         // ==========================================
         // LOCAL SAVE MANAGER (LocalStorage + JSON File Export/Import)
         // ==========================================
-        const DEFAULT_UNLOCKED_SKINS = ['chrome', 'cyber', 'maczt'];
+        const DEFAULT_UNLOCKED_SKINS = ['chrome', 'cyber', 'maczt', 'hiepkhach'];
 
         class LocalSaveManager {
             constructor() {
@@ -8213,7 +11086,7 @@
 
             buildPayload() {
                 return {
-                    version: 10,
+                    version: 11,
                     game: 'Roblox Bearbrick 3D World',
                     savedAt: new Date().toISOString(),
                     backgroundTheme: state.backgroundTheme,
@@ -8222,6 +11095,8 @@
                     bomberMapLevel: state.bomberMapLevels.map1,
                     bomberMapLevels: { ...state.bomberMapLevels },
                     bomberWeapon: state.bomberWeapon,
+                    survivorWeapon: state.survivorWeapon,
+                    survivorWins: { ...state.survivorWins },
                     skin: state.skin || 'chrome',
                     unlockedSkins: Array.isArray(state.unlockedSkins) ? [...state.unlockedSkins] : [...DEFAULT_UNLOCKED_SKINS],
                     weaponMode: state.weaponMode || 'plasma',
@@ -8303,10 +11178,15 @@
                 state.bomberMapId = 'map1';
                 state.bomberMapLevel = state.bomberMapLevels.map1;
                 state.bomberWeapon = data.bomberWeapon === 'electric' ? 'electric' : 'bomb';
+                state.survivorWeapon = ['spear', 'bow', 'sword'].includes(data.survivorWeapon) ? data.survivorWeapon : 'spear';
+                const normalizeWins = value => Math.max(0, Math.floor(Number(value) || 0));
+                state.survivorWins = data.survivorWins && typeof data.survivorWins === 'object'
+                    ? { map1: normalizeWins(data.survivorWins.map1), map2: normalizeWins(data.survivorWins.map2) }
+                    : { map1: 0, map2: 0 };
 
                 const hasPaidVipUnlocks = Number(data.version) >= 5;
                 const savedUnlockedSkins = Array.isArray(data.unlockedSkins)
-                    ? data.unlockedSkins.filter(key => SKINS[key] && (!SKINS[key].vip || key === 'maczt' || hasPaidVipUnlocks))
+                    ? data.unlockedSkins.filter(key => SKINS[key] && (!SKINS[key].vip || DEFAULT_UNLOCKED_SKINS.includes(key) || hasPaidVipUnlocks))
                     : [];
                 state.unlockedSkins = Array.from(new Set([...DEFAULT_UNLOCKED_SKINS, ...savedUnlockedSkins]));
 
@@ -8407,6 +11287,8 @@
                 state.bomberMapId = 'map1';
                 state.bomberMapLevels = { map1: 1, map2: 1 };
                 state.bomberWeapon = 'bomb';
+                state.survivorWeapon = 'spear';
+                state.survivorWins = { map1: 0, map2: 0 };
                 state.unlockedSkins = [...DEFAULT_UNLOCKED_SKINS];
                 state.completedMaps = { climb_map1: false, climb_map2: false, hunt_mode: false, bomber_map1: false, bomber_map2: false };
                 applySkinSelection('chrome', true);
@@ -8573,9 +11455,11 @@
             const xrayLayer = document.getElementById('xray-markers-layer');
             if (xrayLayer) xrayLayer.innerHTML = '';
 
-            player.setWeaponsEquipped(true);
+            syncShowcaseWeapons();
             player.root.visible = true;
 
+            document.getElementById('survivor-hud').classList.add('hidden');
+            document.getElementById('btn-reset').classList.remove('hidden');
             document.getElementById('result-modal').classList.add('hidden');
             document.getElementById('exit-confirm-modal').classList.add('hidden');
             document.getElementById('gameplay-hud').classList.add('hidden');
@@ -8594,6 +11478,14 @@
             saveManager.saveNow(true);
         }
 
+        // Skin Hiệp Khách cầm vũ khí sinh tồn đang chọn ngay ở sảnh; skin khác giữ súng + bom dầu gội.
+        function syncShowcaseWeapons() {
+            if (state.screen !== 'menu') return;
+            const hero = state.skin === 'hiepkhach';
+            player.setWeaponsEquipped(!hero);
+            player.setMeleeWeapon(hero ? state.survivorWeapon : null);
+        }
+
         function setCombatUIVisible(visible) {
             const idsToToggle = ['btn-fire', 'btn-bomb', 'btn-switch-ammo', 'crosshair', 'drawer-weapon-section'];
             idsToToggle.forEach(id => {
@@ -8608,18 +11500,18 @@
             const bomberHint = document.getElementById('bomber-controls-hint');
             if (bomberHint) bomberHint.classList.toggle('hidden', state.gameMode !== 'bomber');
             const jumpButton = document.getElementById('touch-jump');
-            if (jumpButton) jumpButton.classList.toggle('hidden', state.gameMode === 'bomber' || state.gameMode === 'runner');
+            if (jumpButton) jumpButton.classList.toggle('hidden', state.gameMode === 'bomber' || state.gameMode === 'runner' || state.gameMode === 'survivor');
             const joystickEl = document.getElementById('joystick-zone');
             if (joystickEl) joystickEl.classList.toggle('hidden', state.gameMode === 'runner');
             const jumpHint = document.getElementById('jump-controls-hint');
-            if (jumpHint) jumpHint.classList.toggle('hidden', state.gameMode === 'bomber');
+            if (jumpHint) jumpHint.classList.toggle('hidden', state.gameMode === 'bomber' || state.gameMode === 'survivor');
         }
 
         function startGameMode(mode, mapId = 'map1') {
             clearResultPresentation();
             sound.syncBackgroundMusic(state.backgroundTheme, mode === 'bomber' ? 'bomber' : 'playing');
             sound.init();
-            if (mode === 'bomber' || mode === 'runner') {
+            if (mode === 'bomber' || mode === 'runner' || mode === 'survivor') {
                 if (document.pointerLockElement) document.exitPointerLock?.();
             } else {
                 domElem.requestPointerLock?.();
@@ -8629,7 +11521,12 @@
             camera = mode === 'bomber' ? bomberCamera : perspectiveCamera;
             const pointerLockButton = document.getElementById('btn-pointer-lock');
             pointerLockButton.classList.add('hidden');
-            pointerLockButton.classList.toggle('md:flex', mode !== 'bomber' && mode !== 'runner');
+            pointerLockButton.classList.toggle('md:flex', mode !== 'bomber' && mode !== 'runner' && mode !== 'survivor');
+            player.setMeleeWeapon(mode === 'survivor' ? state.survivorWeapon : null);
+            document.getElementById('survivor-hud').classList.toggle('hidden', mode !== 'survivor');
+            document.getElementById('btn-reset').classList.toggle('hidden', mode === 'survivor');
+            document.getElementById('respawn-controls-hint').classList.toggle('hidden', mode === 'survivor');
+            document.querySelectorAll('.survivor-controls-hint').forEach(el => el.classList.toggle('hidden', mode !== 'survivor'));
             if (mode !== 'bomber') {
                 player.root.scale.setScalar(1);
                 if (bomberShieldAura) {
@@ -8650,6 +11547,8 @@
             } else if (mode === 'bomber') {
                 state.bomberMapId = mapId === 'map2' ? 'map2' : 'map1';
                 state.bomberMapLevel = state.bomberMapLevels[state.bomberMapId];
+            } else if (mode === 'survivor') {
+                state.survivorMapId = mapId === 'map2' ? 'map2' : 'map1';
             }
             state.matchEnded = false;
             state.isPaused = false;
@@ -8685,7 +11584,7 @@
             if (mode !== 'bomber') document.getElementById('bomber-boss-health-wrap').classList.add('hidden');
 
             const titleEl = document.getElementById('hud-mode-title');
-            document.getElementById('minimap-wrapper').classList.toggle('hidden', mode === 'runner' || mode === 'bomber');
+            document.getElementById('minimap-wrapper').classList.toggle('hidden', mode === 'runner' || mode === 'bomber' || mode === 'survivor');
             if (mode === 'climb') {
                 player.setWeaponsEquipped(false);
                 setCombatUIVisible(false);
@@ -8713,6 +11612,14 @@
                 state.rotationY = 0;
                 document.getElementById('minimap-wrapper').classList.add('hidden');
                 showToast('🏃 Vuốt ↑↓ đổi làn • Chạm bất kỳ đâu để nhảy • 💥 tông phá • 🌉 ủi qua hố • 20 🪙 = 1 💎');
+            } else if (mode === 'survivor') {
+                player.setWeaponsEquipped(false);
+                setCombatUIVisible(false);
+                const levelCfg = SURVIVOR_LEVELS[state.survivorMapId];
+                titleEl.textContent = `SINH TỒN • LEVEL ${levelCfg.level}`;
+                startSurvivorGame(state.survivorMapId);
+                state.camYaw = 0;
+                showToast(`${SURV_WEAPONS[state.survivorWeapon].icon} ${SURV_WEAPONS[state.survivorWeapon].name} • Chỉ cần di chuyển, tự động đánh & ra chiêu!`);
             } else if (mode === 'bomber') {
                 player.setWeaponsEquipped(false);
                 setCombatUIVisible(false);
@@ -8745,6 +11652,10 @@
             state.highestGroundedY = state.pos.y;
             if (mode === 'bomber') {
                 player.root.position.set(state.pos.x, state.pos.y, state.pos.z + BOMBER_PLAYER_RENDER_OFFSET_Z);
+            } else if (mode === 'survivor') {
+                state.vel.set(0, 0, 0);
+                state.isGrounded = true;
+                player.root.position.copy(state.pos);
             } else {
                 player.root.position.copy(state.pos);
             }
@@ -8822,6 +11733,12 @@
                 }
                 return;
             }
+            if (state.gameMode === 'survivor' && surv.choosing) {
+                if (!e.repeat && (code === 'Digit1' || code === 'Numpad1')) chooseSurvivorCard(0);
+                if (!e.repeat && (code === 'Digit2' || code === 'Numpad2')) chooseSurvivorCard(1);
+                if (!e.repeat && (code === 'Digit3' || code === 'Numpad3')) chooseSurvivorCard(2);
+                return;
+            }
             if (code === 'KeyW' || code === 'ArrowUp') state.keys.w = true;
             if (code === 'KeyS' || code === 'ArrowDown') state.keys.s = true;
             if (code === 'KeyA' || code === 'ArrowLeft') state.keys.a = true;
@@ -8834,6 +11751,8 @@
                 state.keys.space = true;
                 if (state.gameMode === 'bomber') {
                     if (!e.repeat) placeBomberBomb();
+                } else if (state.gameMode === 'survivor') {
+                    // Sinh tồn không nhảy.
                 } else if (state.isGrounded) {
                     state.vel.y = JUMP_FORCE;
                     state.isGrounded = false;
@@ -9139,7 +12058,7 @@
         joystickZone.addEventListener('touchcancel', resetJoystick);
 
         // Menu & HUD Button Bindings
-        const modeTabs = ['climb', 'hunt', 'runner', 'bomber'];
+        const modeTabs = ['climb', 'hunt', 'runner', 'bomber', 'survivor'];
         function selectModeTab(mode, focus = false) {
             modeTabs.forEach(id => {
                 const selected = id === mode;
@@ -9171,7 +12090,8 @@
                 climb: ['#172554', '#312e81'],
                 hunt: ['#1e1b4b', '#4c1d3c'],
                 runner: ['#042f2e', '#164e63'],
-                bomber: ['#431407', '#713f12']
+                bomber: ['#431407', '#713f12'],
+                survivor: ['#14532d', '#3b0764']
             };
             const gradient = ctx.createLinearGradient(0, 0, 600, 180);
             gradient.addColorStop(0, colors[mode][0]);
@@ -9217,6 +12137,36 @@
                     ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
                 }
                 ctx.fillStyle = '#fb7185'; ctx.fillRect(150, 100, 22, 30);
+            } else if (mode === 'survivor') {
+                // Đồng cỏ, sông, hiệp khách ở giữa, quái kéo tới từ 4 phía.
+                ctx.fillStyle = '#166534'; ctx.fillRect(0, 0, 600, 180);
+                ctx.fillStyle = '#b08452'; ctx.fillRect(282, 0, 36, 180);
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath(); ctx.moveTo(0, 128);
+                for (let x = 0; x <= 600; x += 20) ctx.lineTo(x, 132 + Math.sin(x / 40) * 10);
+                for (let x = 600; x >= 0; x -= 20) ctx.lineTo(x, 150 + Math.sin(x / 40) * 10);
+                ctx.fill();
+                ctx.fillStyle = '#92400e'; ctx.fillRect(276, 122, 48, 36);
+                for (const [tx, ty, c] of [[60, 50, '#22c55e'], [130, 30, '#f9a8d4'], [470, 40, '#22c55e'], [540, 70, '#f9a8d4'], [420, 100, '#15803d']]) {
+                    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tx, ty, 20, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.strokeStyle = 'rgba(103,232,249,0.5)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(300, 82, 46, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = '#f1f5f9'; ctx.fillRect(288, 66, 24, 30);
+                ctx.fillStyle = '#fef3c7'; ctx.fillRect(286, 46, 28, 22);
+                ctx.fillStyle = '#7c3aed'; ctx.fillRect(286, 50, 28, 5);
+                ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(300, 42, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(306, 92); ctx.lineTo(352, 40); ctx.stroke();
+                ctx.fillStyle = '#ef4444';
+                for (const [ex, ey] of [[200, 80], [400, 84], [300, 12], [175, 120], [430, 30], [240, 30]]) {
+                    ctx.fillRect(ex - 9, ey - 9, 18, 18);
+                    ctx.fillStyle = '#fde047'; ctx.fillRect(ex - 6, ey - 4, 12, 3); ctx.fillStyle = '#ef4444';
+                }
+                ctx.fillStyle = '#16a34a';
+                ctx.beginPath(); ctx.arc(520, 140, 9, 0, Math.PI * 2); ctx.arc(538, 136, 8, 0, Math.PI * 2); ctx.arc(554, 140, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(360, 60, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(245, 85, 8, 0, Math.PI * 2); ctx.fill();
             } else {
                 for (let row = 0; row < 3; row++) {
                     for (let col = 0; col < 7; col++) {
@@ -9242,7 +12192,9 @@
             { button: 'btn-start-hunt-map2', mode: 'hunt', map: 'map2', modeName: 'Săn bia', title: 'Map 2: Mê Cung Chuyển Động', progress: 'hunt-map2-progress', description: 'Săn các bia di chuyển chậm trong mê cung. Hạ đủ bia trước khi chúng phát nổ.' },
             { button: 'btn-start-runner', mode: 'runner', map: 'map1', modeName: 'Chạy vô tận', title: 'Đường Chạy Vô Tận', description: 'Chạy ngang 3 làn, vuốt đổi làn, chạm để nhảy qua hố chông và leo bục, dốc. 20 vòng tròn = 1 Gem.', details: 'Vuốt lên/xuống đổi làn • Chạm bất kỳ đâu để nhảy • Nhặt 💥 để tông phá, 🌉 để ủi qua hố' },
             { button: 'btn-start-bomber-map1', mode: 'bomber', map: 'map1', modeName: 'Bomber Adventure', title: 'Map 1: Đảo Bomber', progress: 'bomber-map1-progress', description: 'Đặt bom hạ quái, tìm nâng cấp và đối đầu Boss. Bom nổ theo bốn hướng: hãy chạy khỏi vùng nổ!' },
-            { button: 'btn-start-bomber-map2', mode: 'bomber', map: 'map2', modeName: 'Bomber Adventure', title: 'Map 2: Đảo Nước', progress: 'bomber-map2-progress', description: 'Vũng nước chặn đường đi nhưng bom và tia điện có thể nổ xuyên qua.' }
+            { button: 'btn-start-bomber-map2', mode: 'bomber', map: 'map2', modeName: 'Bomber Adventure', title: 'Map 2: Đảo Nước', progress: 'bomber-map2-progress', description: 'Vũng nước chặn đường đi nhưng bom và tia điện có thể nổ xuyên qua.' },
+            { button: 'btn-start-survivor-map1', mode: 'survivor', map: 'map1', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 1: Thảo Nguyên Giang Hồ', progress: 'survivor-map1-progress', description: 'Đứng giữa đồng cỏ vô tận, quái kéo tới từ tứ phương. Chỉ cần di chuyển: hiệp khách tự đánh thường và ra chiêu. Hạ quái nhặt EXP, lên cấp chọn 1/3 thẻ: Hỏa, Băng, Phong, Thủy, Lôi, Thổ hoặc nâng sát thương, tốc đánh, tầm, phạm vi... Vượt 15 ải (Boss ở ải 5, 10, 15) để thắng. Mỗi ải +1~3 💎.' },
+            { button: 'btn-start-survivor-map2', mode: 'survivor', map: 'map2', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 2: Rừng Phong Huyết Lang', progress: 'survivor-map2-progress', description: 'Rừng phong đỏ: quái nhiều máu hơn (x1.8), đánh đau hơn (x1.5), chạy nhanh hơn và có thêm Man Tướng khổng lồ cùng Hỏa Dược Quỷ tự nổ. Mỗi ải +2~3 💎.' }
         ];
         const mapInfoModal = document.getElementById('map-info-modal');
         let selectedMap = null;
@@ -9285,15 +12237,24 @@
         document.getElementById('map-info-play').addEventListener('click', () => {
             if (!selectedMap) return;
             const { mode, map } = selectedMap;
+            if (mode === 'survivor' && map === 'map2' && (state.survivorWins.map1 || 0) < 1) {
+                showToast('🔒 Hãy vượt 15 ải Level 1 để mở khóa Level 2!');
+                return;
+            }
             closeMapInfo(false);
             startGameMode(mode, map);
         });
+        ['spear', 'bow', 'sword'].forEach(weapon => {
+            document.getElementById(`survivor-weapon-${weapon}`).addEventListener('click', () => setSurvivorWeapon(weapon));
+        });
+        renderSurvivorWeaponPicker();
         document.getElementById('btn-back-menu').addEventListener('click', pauseForExitConfirmation);
         document.getElementById('btn-exit-cancel').addEventListener('click', resumeFromExitConfirmation);
         document.getElementById('btn-exit-confirm').addEventListener('click', enterMainMenu);
         document.getElementById('btn-result-menu').addEventListener('click', enterMainMenu);
         document.getElementById('btn-result-replay').addEventListener('click', () => {
-            const mapId = state.gameMode === 'hunt' ? state.huntMapId : state.gameMode === 'bomber' ? state.bomberMapId : state.climbMapId;
+            const mapId = state.gameMode === 'hunt' ? state.huntMapId : state.gameMode === 'bomber' ? state.bomberMapId
+                : state.gameMode === 'survivor' ? state.survivorMapId : state.climbMapId;
             startGameMode(state.gameMode, mapId);
         });
 
@@ -9405,6 +12366,7 @@
             const skinInfo = SKINS[skinKey] || SKINS.chrome;
             state.skin = skinKey;
             player.applySkin(skinKey);
+            syncShowcaseWeapons();
 
             const badgeRing = document.getElementById('avatar-badge-ring');
             if (badgeRing && skinInfo.gradient) {
@@ -9581,6 +12543,7 @@
             }
             if (state.gameMode === 'runner') return updateRunnerPhysics(dt);
             if (state.gameMode === 'bomber') return updateBomberPlayerPhysics(dt);
+            if (state.gameMode === 'survivor') return updateSurvivorPlayer(dt);
 
             if (state.isGrounded && state.standingOnBox && (state.standingOnBox.deltaX || state.standingOnBox.deltaZ)) {
                 state.pos.x += state.standingOnBox.deltaX || 0;
@@ -9859,6 +12822,18 @@
                 return;
             }
 
+            if (state.gameMode === 'survivor') {
+                // Góc nhìn chéo từ trên xuống, lùi xa hơn khi màn hình dọc để thấy quái từ 4 phía.
+                camera = perspectiveCamera;
+                camera.up.set(0, 1, 0);
+                const dist = survCameraDistance();
+                const desired = new THREE.Vector3(state.pos.x, dist * 0.82, state.pos.z + dist * 0.58);
+                if (camera.position.distanceTo(desired) > 30) camera.position.copy(desired);
+                else camera.position.lerp(desired, 0.2);
+                camera.lookAt(state.pos.x, 1.0, state.pos.z - 1.0);
+                return;
+            }
+
             camera = perspectiveCamera;
             camera.up.set(0, 1, 0);
             const shoulderSide = (state.camDistance < 1.2 || state.gameMode === 'climb') ? 0 : Math.min(1.2, state.camDistance * 0.14);
@@ -10130,6 +13105,7 @@
                 updateDynamicObstacles(dt, elapsedTime);
                 const speed = updatePhysics(dt);
                 updateBomberVisuals(dt);
+                updateSurvivorWorld(dt);
                 updateResultPresentation();
                 player.animate(
                     dt,

@@ -60,7 +60,7 @@ Roblox_bearbrick/
 - `worldGroup`: nhóm mesh của world hiện tại; `clearWorld()` dọn world và các registry trước khi dựng map khác.
 - `addPlatformBlock(...)`: tạo platform/tường, mesh và AABB collider. Với tường maze cần `recordMiniMapWall = true` để đăng ký radar và camera occlusion.
 - Registry chính: `colliders`, `platformMeshes`, `stars`, `targets`, `rollingRails`, `sweeperSpinners`, `miniMapWalls`, `cameraOccluders`, `huntSpawnPoints`, `healingPools`.
-- Builders: `buildMenuShowcaseWorld()`, `buildClimbMap1()`, `buildClimbMap2()`, `buildHuntArenaMap()`, `buildRunnerWorld()`.
+- Builders: `buildMenuShowcaseWorld()`, `buildClimbMap1()`, `buildClimbMap2()`, `buildHuntArenaMap()`, `buildRunnerWorld()`, `startSurvivorGame()`.
 - `addClimbDifficultyExtension()` mở rộng tháp theo độ khó bằng platform trượt/vòng xoay xen kẽ; Map 2 giữ ray dẫn ngang, chỉ mặt trượt nghiêng 15° và collider tạo lực trượt xuống dốc.
 - `buildChristmasMapDecorations()` thêm cây thông, mảng tuyết và tuần lộc chuyển động cho hai map climb khi theme Noel được chọn.
 - `buildLobbyThemeDecorations()` thêm UFO/người ngoài hành tinh cho Galaxy hoặc cây thông, tuần lộc, quà, gậy kẹo và tất chân cho Noel.
@@ -68,7 +68,9 @@ Roblox_bearbrick/
 
 ### Gameplay và input
 
-- `state.gameMode`: `climb` | `hunt` | `runner` | `bomber`; `state.climbMapId`: `map1`/`map2`.
+- `state.gameMode`: `climb` | `hunt` | `runner` | `bomber` | `survivor`; `state.climbMapId`: `map1`/`map2`.
+- Survivor (section *5c* trong source): toàn bộ trạng thái trận nằm trong object `surv`. `SURVIVOR_LEVELS` (cấu hình level map + theme), `SURV_ENEMY_TYPES`, `SURV_WEAPONS`, `SURV_SKILLS`, `SURV_STATS`. Map vô tận: `updateSurvivorChunks()` / `buildSurvivorChunk()` (InstancedMesh cây cối, sông `survRiverZ()`, đường mỗi 150 đơn vị). Vòng lặp: `updateSurvivorWorld()` (spawn ải, quái, đánh thường, chiêu, đạn, EXP, fx). Thẻ nâng cấp: `openSurvivorLevelUp()` / `chooseSurvivorCard()`. Dọn dẹp: `disposeSurvivorWorld()` được gọi từ `clearWorld()`; ánh sáng/backdrop đi theo nhân vật khi ở mode này và được đặt lại khi rời mode.
+- Vũ khí cận chiến của nhân vật: `BearbrickCharacter.setMeleeWeapon('spear' | 'bow' | 'sword' | null)`, `triggerMeleeAttack()`, `animateMelee()`. Ở sảnh, skin `hiepkhach` cầm vũ khí sinh tồn đang chọn (`syncShowcaseWeapons()`).
 - Climb: `updatePhysics()`, `updateDynamicObstacles()`, `updateCollectibles()`.
 - Hunt: `spawnRandomHuntTarget()`, `getCrosshairWorldTarget()`, `shootLaser()`, `throwShampooBomb()`, `updateProjectiles()`.
 - Runner: `buildRunnerWorld()`, điều khiển đổi làn (A/D/joystick) và nhảy (Space).
@@ -85,8 +87,8 @@ Roblox_bearbrick/
 
 - `SKINS` là catalog; `drawSkinAvatarIcon()` vẽ icon skin trên HTML canvas.
 - `getSkinCostLabel()`, `canAffordSkin()`, `handleSkinClick()` quản lý giá/mở khóa; `renderSkinShopUI()` dựng danh sách icon ở sảnh và avatar drawer.
-- Có 12 skin: 7 standard (`chrome`, `cyber`, `gold`, `pastel`, `lava`, `samurai`, `galaxy`) và 5 VIP 3D (`batman`, `thor`, `captain`, `spiderman`, `maczt`).
-- Skin mặc định mở khóa: `chrome`, `cyber`, `maczt`. Các skin VIP khác cần đồng thời `36 💎 + 50 🎯` (trừ `maczt` miễn phí).
+- Có 13 skin: 7 standard (`chrome`, `cyber`, `gold`, `pastel`, `lava`, `samurai`, `galaxy`) và 6 VIP 3D (`batman`, `thor`, `captain`, `spiderman`, `maczt`, `hiepkhach`).
+- Skin mặc định mở khóa: `chrome`, `cyber`, `maczt`, `hiepkhach`. Các skin VIP khác cần đồng thời `36 💎 + 50 🎯` (trừ `maczt` miễn phí).
 - Cửa hàng sảnh có tab skin, phụ kiện và skin vũ khí; hai tab sau hiện là placeholder.
 - `spawnRandomHuntTarget()` dựng bia kẹo khi `state.backgroundTheme === 'noel'`.
 

@@ -10,7 +10,7 @@ by thuc.hoang MACZT
 
 **Roblox Bearbrick 3D World** là trò chơi webphinsh kiểu ô-bê (obby / climb) với nhân vật phong cách Bearbrick (khối gỗ/vitse verein bloc có nút bumpy trên bề mặt). Người chơi điều khiển nhân vật di chuyển, nhảy, bắn laser, ném bom champir, thu thập gem, leo thang tránh chướng ngại vật, và săn mục tiêu trong mê cung.
 
-Game có nhiều chế độ chơi, nhiều bản đồ, hệ thống skin sưu tập (12 skin), cửa hàng skin, lưu tiến trình cục bộ (`localStorage`), và hỗ trợ cả máy tính (PC) lẫn thiết bị di động (touch).
+Game có nhiều chế độ chơi, nhiều bản đồ, hệ thống skin sưu tập (13 skin), cửa hàng skin, lưu tiến trình cục bộ (`localStorage`), và hỗ trợ cả máy tính (PC) lẫn thiết bị di động (touch).
 
 ---
 
@@ -23,6 +23,7 @@ Game có nhiều chế độ chơi, nhiều bản đồ, hệ thống skin sưu 
 | `hunt` | Săn bia | Map 1: Mê Cung Cổ Điển | Bia đứng yên, bắn hạ số lượng mục tiêu quy định |
 | `hunt` | Săn bia | Map 2: Mê Cung Chuyển Động | Bia di chuyển chậm, bố cục tường khác |
 | `runner` | Chạy ngang 3 làn | — | Chạy ngang kiểu Zombie Tsunami: vuốt lên/xuống đổi làn, chạm bất kỳ đâu để nhảy; hố gai, bục, dốc, bậc thang; nhặt 💥 tông phá và 🌉 ủi qua hố; 20 vòng tròn = 1 gem |
+| `survivor` | Sinh tồn (Hiệp Khách) | Level 1: Thảo Nguyên Giang Hồ; Level 2: Rừng Phong Huyết Lang | Đứng giữa map vô tận, quái kéo tới từ 4 phía; tự đánh & ra chiêu, chỉ cần di chuyển; lên cấp chọn 1/3 thẻ nâng cấp; vượt 15 ải để thắng, mỗi ải +1~3 💎 |
 | `bomber` | Đặt bom | Map 1: Đảo Bomber; Map 2: Đảo Nước | Đặt bom, phá thùng, hạ quái và Boss; map 2 có nước chặn đường nhưng không chặn vụ nổ |
 
 Mỗi bản đồ climb bắt đầu ở **độ khó 1⭐**. Thắng map sẽ lưu độ khó kế tiếp riêng cho map đó và thêm **4 tầng** vào đường leo, xen kẽ ray trượt và vòng xoay.
@@ -39,6 +40,18 @@ Thanh máu quái và Boss chia theo sát thương bom hiện tại và cập nh�
 
 Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom thường** hoặc **Máy chích điện** cho Bomber. Bom thường tạo khói; máy chích điện phóng tia sét, với cùng phạm vi và sát thương. Lựa chọn được lưu cùng tiến trình.
 
+### ⚔️ Chế độ Sinh tồn — Hiệp Khách Giang Hồ
+
+- **Lối chơi:** nhân vật đứng giữa map gần như vô tận (đồng cỏ, đường đất, sông uốn lượn có cầu gỗ, cây cối sinh theo chunk). Quái kéo tới từ **tứ phương**. Nhân vật **tự đánh thường và tự ra chiêu**, người chơi chỉ di chuyển (WASD / mũi tên / joystick). Đi qua sông bị chậm 30%.
+- **Vũ khí (chọn ở tab ⚔️ Sinh tồn):** 🔱 **Thương** đâm xuyên cả hàng quái kèm tia sét băng; 🏹 **Cung** bắn tên tầm xa; 🛡️ **Kiếm & Khiên** chém vòng cung, khiên giảm 25% sát thương nhận vào. Đánh thường ưu tiên quái gần nhất rồi tới quái xa hơn.
+- **Lên cấp:** quái rơi EXP; đủ EXP thì game dừng và hiện **3 thẻ ngẫu nhiên** (chuột/chạm hoặc phím `1` `2` `3`):
+  - 6 chiêu, mỗi chiêu tối đa Lv 5, mỗi chiêu một hiệu ứng riêng: 🔥 Hỏa Cầu (nổ lan + thiêu đốt), ❄️ Hàn Băng Trận (vòng băng làm chậm/đóng băng), 🌪️ Phong Quyển (lốc xoáy cuốn quái), 💧 Thủy Cầu Hộ Thân (cầu nước xoay quanh người, đẩy lùi), ⚡ Thiên Lôi (sét đánh, lan sang quái cạnh bên), 🪨 Địa Chấn Thạch Thương (hàng gai đá, gây choáng).
+  - Nâng đánh thường: sát thương, ✨ đa kích (+1 bóng thương / +1 mũi tên / +1 luồng kiếm khí), tầm đánh.
+  - Chỉ số: sát thương, tốc đánh, phạm vi chiêu, tia chiêu (+1 đạn cho mọi chiêu), hồi chiêu, máu tối đa, hồi máu, tốc chạy, hút EXP, chí mạng.
+- **Quái:** Thảo Khấu (đi bộ), Huyết Lang (chạy nhanh), Cung Thủ Tặc (bắn xa, giữ khoảng cách), Thanh Long (rồng bay, phun lửa), bầy quái đi chung từ một hướng. Boss ở ải 5 (Hổ Vương — lao húc có cảnh báo), ải 10 (Hỏa Long Vương — vòng cầu lửa + bắn quạt), ải 15 (Minh Hồn Ma Vương — lao húc, vòng cầu lửa, triệu hồi).
+- **Ải:** vượt **15 ải liên tiếp** là thắng map. Hết mỗi ải: **+1~3 💎** cộng thẳng vào kho (giữ lại cả khi thua), hồi 10% máu, hút hết EXP còn rơi.
+- **Level map:** Level 1 *Thảo Nguyên Giang Hồ*; thắng Level 1 mở **Level 2 *Rừng Phong Huyết Lang*** (máu quái x1.8, sát thương x1.5, nhanh hơn, thêm Man Tướng khổng lồ và Hỏa Dược Quỷ tự nổ, gem mỗi ải cao hơn). Thêm level mới: thêm phần tử vào `SURVIVOR_LEVELS` trong `index.html`.
+
 ### Chỉnh bố cục map
 
 Trong `index.html`, sửa `BOMBER_MAP_1`, `BOMBER_MAP_2` hoặc `HUNT_MAPS.map1` / `HUNT_MAPS.map2`: mỗi chuỗi là một hàng, `0` là đường đi và `1` là tường; riêng Bomber còn có `2` là nước chặn di chuyển nhưng không chặn vụ nổ. Có thể đặt cả tường và nước trong một map Bomber. Hàng đi từ bắc xuống nam, cột từ tây sang đông. Bomber có 11×11 ô bên trong viền nước, mỗi ô 4 đơn vị, dùng `0`/`1`/`2`; Săn bia có 49×49 ô bên trong tường viền, mỗi ô 2 đơn vị, chỉ dùng `0`/`1`.
@@ -49,7 +62,7 @@ Viền nước/tường, thùng Bomber, vị trí nhân vật, Boss, bia và cá
 
 ## 👤 Skin & Cửa hàng
 
-Có **12 skin** trong catalog:
+Có **13 skin** trong catalog:
 
 | Skin | Tên | Loại | Giá (💎 Gem / 🎯 Mục tiêu) |
 |------|-----|------|---------------------------|
@@ -65,8 +78,9 @@ Có **12 skin** trong catalog:
 | `captain` | VIP Captain | VIP 3D | 36 / 50 |
 | `spiderman` | VIP Spider-Man | VIP 3D | 36 / 50 |
 | `maczt` | VIP Nhân Viên Maczt | VIP 3D | 0 / 0 |
+| `hiepkhach` | VIP Hiệp Khách | VIP 3D (búi tóc, khăn trán, áo choàng; cầm vũ khí sinh tồn ở sảnh) | 0 / 0 |
 
-Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `maczt` mặc định mở). Skin mặc định: `chrome`, `cyber`, `maczt`.
+Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `maczt`, `hiepkhach` mặc định mở). Skin mặc định: `chrome`, `cyber`, `maczt`, `hiepkhach`.
 
 ---
 
@@ -84,6 +98,7 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 | Đổi loại đạn | `G` hoặc `Q` (`plasma` ↔ `lightning`) |
 | Ném bom champir | Chuột phải giữ–ngắm, thả–ném |
 | Đặt bom (bomber) | `E` hoặc `Space` |
+| Chọn thẻ nâng cấp (sinh tồn) | `1` / `2` / `3` hoặc click |
 | Developer Mode | Giữ `Ctrl` + `Shift`, nhấn `H` rồi `P` (trong 1,2 giây) |
 
 ### Trên thiết bị di động (Touch)
@@ -97,10 +112,10 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 
 ## 💾 Lưu tiến trình
 
-- Dữ liệu lưu trong `localStorage` dưới key `roblox_bearbrick_3d_save_v4` (phiên bản 10)
+- Dữ liệu lưu trong `localStorage` dưới key `roblox_bearbrick_3d_save_v4` (phiên bản 11)
 - Tự động lưu (debounce) khi thay đổi tiến trình
 - Có nút **Lưu ngay**, **Xuất JSON**, **Nhập JSON**, **Đặt lại dữ liệu**
-- Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia và Boom, âm thanh, tổng gem/mục tiêu, completed maps
+- Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia, Boom và Sinh tồn, số lần thắng từng level Sinh tồn, âm thanh, tổng gem/mục tiêu, completed maps
 
 ---
 
