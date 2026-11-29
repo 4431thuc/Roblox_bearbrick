@@ -1,3 +1,9 @@
+## 01.12.2026
+ - thanh máu quái và boss: máu trắng trên nền xám đậm để dễ nhìn
+ - mỗi nút chiêu (và vũ khí) có số sát thương đã gây trong ải; sang ải mới số này reset, chiêu cao nhất được tô vàng; kết trận hiện tổng sát thương cả trận theo từng chiêu
+ - quái và boss rung lắc khi nhận sát thương (boss rung mạnh hơn)
+ - hết máu trong sinh tồn: nút 💎 Hồi sinh (5 gem) để chơi tiếp ngay tại ải hiện tại, giữ nguyên chiêu thức và chỉ số
+
 ## 30.11.2026
  - sinh tồn, màn hình điện thoại: bảng thông tin gọn lại thành một khối nhỏ phía trên; radar góc phải hiện chấm đỏ quái, boss (luôn ở rìa) và chấm màu vật phẩm
  - cột kỹ năng bên phải: viền quanh icon chạy theo thời gian hồi chiêu, viền buff chạy theo thời gian còn lại

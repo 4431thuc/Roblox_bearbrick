@@ -50,6 +50,7 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
   - Chỉ số: sát thương, tốc đánh, phạm vi chiêu, tia chiêu (+1 đạn cho mọi chiêu), hồi chiêu, máu tối đa, hồi máu, tốc chạy, hút EXP, chí mạng.
 - **Quái:** Thảo Khấu (đi bộ), Huyết Lang (chạy nhanh), Cung Thủ Tặc (bắn xa, giữ khoảng cách), Thanh Long (rồng bay, phun lửa), bầy quái đi chung từ một hướng. Boss ở ải 5 (Hổ Vương — lao húc có cảnh báo), ải 10 (Hỏa Long Vương — vòng cầu lửa + bắn quạt), ải 15 (Minh Hồn Ma Vương — lao húc, vòng cầu lửa, triệu hồi).
 - **Thông tin trên màn hình:** bảng ải/EXP nhỏ gọn phía trên, radar góc phải (quái đỏ, boss, vật phẩm), cột kỹ năng bên phải có viền hồi chiêu. Thanh máu nhân vật và quái nằm trên đầu; giáp ảo hiện thành vòng khiên quanh người.
+- **Sát thương theo chiêu:** nút chiêu hiện số sát thương trong ải (reset mỗi ải), kết trận hiện tổng cả trận. Hết máu có thể trả 5 💎 để hồi sinh tại ải đang chơi.
 - **Zoom:** lăn chuột (PC) hoặc hai ngón tay (điện thoại).
 - **Skin vũ khí:** tab Vũ khí trong shop có 3 skin cho mỗi nhóm thương, cung, kiếm.
 - **Vật phẩm rơi:** cứ hạ đủ **20 quái** (đếm 🎁 trên HUD) sẽ rơi 1 vật phẩm có cột sáng, đi qua để nhặt (tồn tại 35 giây, nhấp nháy khi sắp mất). Boss rơi thêm 🍗 và 1 bom. Máu dưới 50% thì dễ rơi đồ hồi máu hơn.

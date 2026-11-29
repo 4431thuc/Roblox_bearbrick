@@ -268,6 +268,32 @@
             text-align: center;
             line-height: 15px;
         }
+        .surv-skill-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            width: 118px;
+        }
+        .surv-dmg {
+            min-width: 50px;
+            text-align: right;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: rgba(2, 6, 23, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 11px;
+            font-weight: 900;
+            color: #f8fafc;
+            font-variant-numeric: tabular-nums;
+        }
+        .surv-dmg-top {
+            color: #fde047;
+            border-color: rgba(253, 224, 71, 0.6);
+        }
+        .surv-dmg-empty {
+            visibility: hidden;
+        }
         .surv-skill-buff {
             box-shadow: 0 0 12px var(--c, #ffffff);
         }
@@ -840,6 +866,8 @@
             <div id="result-stats" class="mt-4 bg-slate-900/75 rounded-2xl p-3 border border-white/10 text-xs font-bold text-cyan-200">
                 Thời gian: 00:00
             </div>
+            <div id="result-skill-dmg" class="hidden mt-3 bg-slate-900/75 rounded-2xl p-3 border border-white/10 text-left text-xs font-bold text-slate-200"></div>
+            <button id="btn-result-revive" type="button" class="hidden w-full mt-4 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm py-3 px-4 rounded-xl shadow-lg transition active:scale-95 disabled:opacity-50"></button>
             <div class="mt-5 grid grid-cols-2 gap-2.5">
                 <button id="btn-result-replay" type="button" class="bg-slate-800 hover:bg-slate-700 border border-white/20 text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl transition active:scale-95">
                     🔄 Chơi Lại Map
@@ -7036,6 +7064,8 @@
             buffs: {},
             buffVisuals: {},
             itemKillCounter: 0,
+            skillDmgWave: {},
+            skillDmgTotal: {},
             armor: 0,
             lifeAcc: 0,
             zoom: 1,
@@ -7295,8 +7325,8 @@
                 ringGeo: new THREE.TorusGeometry(1, 0.08, 6, 40),
                 cylGeo: new THREE.CylinderGeometry(1, 1, 1, 8, 1, true),
                 boxGeo: new THREE.BoxGeometry(1, 1, 1),
-                barBgMat: new THREE.MeshBasicMaterial({ color: 0x0f172a, depthTest: false, transparent: true, opacity: 0.8 }),
-                barFillMat: new THREE.MeshBasicMaterial({ color: 0xef4444, depthTest: false }),
+                barBgMat: new THREE.MeshBasicMaterial({ color: 0x3f3f46, depthTest: false }),
+                barFillMat: new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
                 barGeo: new THREE.PlaneGeometry(1, 1)
             };
             const waterCanvas = document.createElement('canvas');
@@ -7851,6 +7881,7 @@
 
         function startSurvivorWave(wave) {
             surv.wave = wave;
+            surv.skillDmgWave = {};
             surv.waveTotal = survWaveSize(wave);
             surv.waveSpawned = 0;
             surv.waveKilled = 0;
@@ -7964,6 +7995,9 @@
             dmg = Math.max(1, Math.round(dmg));
             const dealt = Math.min(dmg, Math.max(0, enemy.hp));
             enemy.hp -= dmg;
+            if (opts.src) survRecordSkillDamage(opts.src, dealt);
+            enemy.shakeT = 0.24;
+            enemy.shakeAmp = enemy.def.boss ? 0.34 : 0.14;
             if (!opts.raw && surv.stats.lifesteal) survLifesteal(dealt);
             enemy.flash = 0.08;
             enemy.squash = 0.18;
@@ -7976,6 +8010,7 @@
             if (opts.burn) {
                 enemy.burnTimer = Math.max(enemy.burnTimer, opts.burn.time);
                 enemy.burnDps = Math.max(enemy.burnDps, opts.burn.dps);
+                enemy.burnSrc = opts.src || enemy.burnSrc;
             }
             if (!opts.silentPopup) {
                 const color = opts.color || (crit ? '#facc15' : '#ffffff');
@@ -8133,6 +8168,7 @@
                     continue;
                 }
                 if (e.flash > 0) e.flash -= dt;
+                if (e.shakeT > 0) e.shakeT -= dt;
                 e.mat.emissiveIntensity = e.flash > 0 ? 0.25 : (e.fuse >= 0 ? (Math.sin(time * 30) > 0 ? 0.6 : 0) : 0);
                 if (e.atkCd > 0) e.atkCd -= dt;
                 if (e.slowTimer > 0) e.slowTimer -= dt;
@@ -8141,7 +8177,7 @@
                     e.burnTick -= dt;
                     if (e.burnTick <= 0) {
                         e.burnTick = 0.5;
-                        survDamageEnemy(e, e.burnDps * 0.5, { noCrit: true, color: '#fb923c', noSound: true });
+                        survDamageEnemy(e, e.burnDps * 0.5, { noCrit: true, color: '#fb923c', noSound: true, src: e.burnSrc });
                         if (e.dying) continue;
                         survSpawnBurst(e.x, e.y + 1.2, e.z, 0xf97316, 2, 2, 0.16);
                     }
@@ -8245,10 +8281,11 @@
                 // Hoạt ảnh.
                 if (e.squash > 0) e.squash -= dt;
                 const sq = e.squash > 0 ? 1 + e.squash * 1.4 : 1;
+                const jit = e.shakeT > 0 ? Math.sin(time * 75 + e.phase) * e.shakeAmp * (e.shakeT / 0.24) : 0;
                 const baseScale = e.def.boss ? (e.type === 'boss_tiger' ? 2.3 : e.type === 'boss_demon' ? 1.9 : 2.1) : 1;
                 if (e.def.flying) {
                     const fy = e.y + Math.sin(time * 2.5 + e.phase) * 0.35;
-                    e.root.position.set(e.x, fy, e.z);
+                    e.root.position.set(e.x + jit, fy, e.z + jit * 0.6);
                     e.root.rotation.set(0, e.facing, 0);
                     e.root.scale.setScalar(baseScale * sq);
                     let prevX = e.x;
@@ -8271,7 +8308,7 @@
                 } else {
                     const moving = ml > 0.001 && e.stunTimer <= 0;
                     const hop = moving ? Math.abs(Math.sin(time * (e.type === 'runner' ? 14 : 9) + e.phase)) * (e.type === 'runner' ? 0.25 : 0.18) : 0;
-                    e.root.position.set(e.x, hop * baseScale, e.z);
+                    e.root.position.set(e.x + jit, hop * baseScale, e.z + jit * 0.6);
                     e.root.rotation.set(0, e.facing, moving ? Math.sin(time * 9 + e.phase) * 0.08 : 0);
                     const fuseScale = e.fuse >= 0 ? 1 + (0.65 - e.fuse) * 0.6 : 1;
                     e.root.scale.set(baseScale * sq * fuseScale, baseScale * (2 - sq) * fuseScale, baseScale * sq * fuseScale);
@@ -8796,27 +8833,120 @@
         }
 
         // Cột bên phải: vũ khí, chiêu thức và buff. Viền quanh icon là thời gian hồi chiêu / thời gian buff còn lại.
+        // ---------- v4: thống kê sát thương theo chiêu, hồi sinh bằng gem ----------
+        const SURV_REVIVE_COST = 5;
+
+        function survFmtDmg(n) {
+            const v = Math.round(n || 0);
+            if (v >= 10000) return `${(v / 1000).toFixed(1)}k`;
+            return `${v}`;
+        }
+
+        // Ghi sát thương của một nguồn (thương/cung/kiếm hoặc từng chiêu): số ải dùng để hiện trên nút, số trận dùng cho kết quả.
+        function survRecordSkillDamage(src, amount) {
+            if (!amount || amount <= 0) return;
+            surv.skillDmgWave[src] = (surv.skillDmgWave[src] || 0) + amount;
+            surv.skillDmgTotal[src] = (surv.skillDmgTotal[src] || 0) + amount;
+        }
+
+        // Cột bên phải: sát thương của ải hiện tại (vàng = cao nhất), vũ khí, chiêu và buff.
         function updateSurvivorSkillColumn() {
             const col = document.getElementById('surv-skill-col');
             if (!col) return;
-            const weaponLv = 1 + (surv.stats.atk_dmg || 0) + (surv.stats.atk_extra || 0) + (surv.stats.atk_range || 0);
+            const wave = surv.skillDmgWave || {};
+            const maxWave = Math.max(0, ...Object.values(wave));
+            const dmgLabel = (key) => {
+                if (!key) return '<span class="surv-dmg surv-dmg-empty"></span>';
+                const v = wave[key] || 0;
+                const top = v > 0 && v === maxWave;
+                return `<span class="surv-dmg${top ? ' surv-dmg-top' : ''}">${survFmtDmg(v)}</span>`;
+            };
+            const card = (ringId, dmgKey, title, color, icon, lvText, extraClass = '') =>
+                `<div class="surv-skill-wrap">${dmgLabel(dmgKey)}<div class="surv-skill${extraClass}" data-ring="${ringId}" style="--c:${color}" title="${title}"><span>${icon}</span><b class="surv-skill-lv">${lvText}</b></div></div>`;
+
             const weapon = SURV_WEAPONS[state.survivorWeapon];
-            const items = [`<div class="surv-skill" data-ring="weapon" style="--c:#67e8f9" title="${weapon.name}"><span>${weapon.icon}</span><b class="surv-skill-lv">${weaponLv}</b></div>`];
+            const weaponLv = 1 + (surv.stats.atk_dmg || 0) + (surv.stats.atk_extra || 0) + (surv.stats.atk_range || 0);
+            const items = [card('weapon', 'weapon', weapon.name, '#67e8f9', weapon.icon, weaponLv)];
             Object.entries(surv.skills).forEach(([key, lv]) => {
                 const d = SURV_SKILLS[key];
-                items.push(`<div class="surv-skill" data-ring="skill:${key}" style="--c:${d.color}" title="${d.name}"><span>${d.icon}</span><b class="surv-skill-lv">${lv}</b></div>`);
+                items.push(card(`skill:${key}`, key, d.name, d.color, d.icon, lv));
             });
             Object.entries(surv.buffs).forEach(([key, t]) => {
                 if (t <= 0) return;
                 const d = SURV_ITEMS[key];
                 const hex = '#' + d.color.toString(16).padStart(6, '0');
-                items.push(`<div class="surv-skill surv-skill-buff" data-ring="buff:${key}" style="--c:${hex}" title="${d.name}"><span>${d.icon}</span><b class="surv-skill-lv">${Math.ceil(t)}s</b></div>`);
+                items.push(card(`buff:${key}`, null, d.name, hex, d.icon, `${Math.ceil(t)}s`, ' surv-skill-buff'));
             });
             const html = items.join('');
             if (col.dataset.html !== html) {
                 col.innerHTML = html;
                 col.dataset.html = html;
             }
+        }
+
+        // Kết quả cuối trận: tổng sát thương của từng chiêu trong cả trận, sắp xếp từ cao xuống thấp.
+        function renderSurvivorMatchDamage() {
+            const box = document.getElementById('result-skill-dmg');
+            if (!box) return;
+            const entries = Object.entries(surv.skillDmgTotal || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+            const nameOf = key => key === 'weapon'
+                ? `${SURV_WEAPONS[state.survivorWeapon].icon} ${SURV_WEAPONS[state.survivorWeapon].name}`
+                : `${SURV_SKILLS[key].icon} ${SURV_SKILLS[key].name}`;
+            const total = entries.reduce((sum, [, v]) => sum + v, 0);
+            box.innerHTML = entries.length
+                ? `<div class="font-extrabold text-amber-200 mb-1.5">⚔️ Sát thương cả trận • ${survFmtDmg(total)}</div>` +
+                  entries.map(([k, v]) => `<div class="flex items-center justify-between gap-2 py-0.5"><span class="truncate">${nameOf(k)}</span><b class="tabular-nums text-white whitespace-nowrap">${survFmtDmg(v)} • ${Math.round((v / total) * 100)}%</b></div>`).join('')
+                : '<div class="text-slate-400">Chưa có sát thương từ vũ khí hay chiêu.</div>';
+            box.classList.remove('hidden');
+        }
+
+        function hideSurvivorResultExtras() {
+            ['result-skill-dmg', 'btn-result-revive'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function showSurvivorReviveButton() {
+            const btn = document.getElementById('btn-result-revive');
+            if (!btn) return;
+            btn.textContent = `💎 Hồi sinh tại ải ${surv.wave} (${SURV_REVIVE_COST} 💎)`;
+            btn.classList.toggle('opacity-50', state.totalStarsAllTime < SURV_REVIVE_COST);
+            btn.classList.remove('hidden');
+        }
+
+        // Hồi sinh: trả 5 gem, đầy máu, dọn quái và đạn cũ, rồi đánh lại ải hiện tại với toàn bộ chiêu và chỉ số đã có.
+        function reviveSurvivor() {
+            if (state.gameMode !== 'survivor' || !surv.active || !state.matchEnded) return;
+            if (state.totalStarsAllTime < SURV_REVIVE_COST) {
+                sound.playDamage();
+                showToast(`🔒 Cần ${SURV_REVIVE_COST} 💎 để hồi sinh`);
+                return;
+            }
+            state.totalStarsAllTime -= SURV_REVIVE_COST;
+            clearResultPresentation();
+            hideSurvivorResultExtras();
+            document.getElementById('result-modal').classList.add('hidden');
+            surv.enemies.forEach(survRemoveEnemyVisuals);
+            surv.enemies.length = 0;
+            surv.enemyShots.forEach(s => { surv.group.remove(s.mesh); s.mesh.material.dispose(); });
+            surv.enemyShots.length = 0;
+            surv.projectiles.forEach(p => survDisposeFxObject({ obj: p.obj, ownGeo: Boolean(p.ownGeo), ownMat: true }));
+            surv.projectiles.length = 0;
+            surv.fx.forEach(survDisposeFxObject);
+            surv.fx.length = 0;
+            state.matchEnded = false;
+            state.hp = state.maxHp;
+            state.vel.set(0, 0, 0);
+            surv.hurtTimer = 0;
+            surv.choosing = false;
+            surv.inBreak = false;
+            player.root.scale.setScalar(1);
+            player.root.visible = true;
+            updateHealthHUD();
+            startSurvivorWave(surv.wave);
+            saveManager.saveNow(true);
+            showToast(`💎 Đã hồi sinh! Chiến tiếp ải ${surv.wave}`);
         }
 
         function updateSurvivorRings() {
@@ -9054,7 +9184,7 @@
                 const along = rx * dx + rz * dz;
                 const perp = Math.abs(rx * dz - rz * dx);
                 if (along > -0.6 && along < length + e.radius && perp < 0.95 + e.radius * 0.8) {
-                    survDamageEnemy(e, dmg, { kb: { x: dx * 4, z: dz * 4 } });
+                    survDamageEnemy(e, dmg, { src: 'weapon', kb: { x: dx * 4, z: dz * 4 } });
                 }
             });
             // Hiệu ứng: vệt thương phát sáng + tia sét băng.
@@ -9095,7 +9225,7 @@
             group.position.set(ox + dx, 2.1, oz + dz);
             group.rotation.y = Math.atan2(dx, dz);
             surv.group.add(group);
-            surv.projectiles.push({ kind: 'arrow', obj: group, x: ox + dx, z: oz + dz, vx: dx * 38, vz: dz * 38, dist: range * 1.25, dmg, hit: new Set(), pierce: 0, radius: 0.5 });
+            surv.projectiles.push({ kind: 'arrow', obj: group, x: ox + dx, z: oz + dz, vx: dx * 38, vz: dz * 38, dist: range * 1.25, dmg, src: 'weapon', hit: new Set(), pierce: 0, radius: 0.5 });
         }
 
         function survSwordSlash(target, range, dmg) {
@@ -9112,7 +9242,7 @@
                 let diff = Math.atan2(rz, rx) - dir;
                 diff = Math.atan2(Math.sin(diff), Math.cos(diff));
                 if (Math.abs(diff) <= halfArc || d < 1.2 + e.radius) {
-                    survDamageEnemy(e, dmg, { kb: { x: (rx / (d || 1)) * 6, z: (rz / (d || 1)) * 6 } });
+                    survDamageEnemy(e, dmg, { src: 'weapon', kb: { x: (rx / (d || 1)) * 6, z: (rz / (d || 1)) * 6 } });
                 }
             });
             const arc = new THREE.Mesh(
@@ -9141,7 +9271,7 @@
             wave.rotation.z = -Math.atan2(dz, dx);
             wave.position.set(ox, 1.3, oz);
             surv.group.add(wave);
-            surv.projectiles.push({ kind: 'wave', obj: wave, x: ox, z: oz, vx: dx * 20, vz: dz * 20, dist: 14, dmg, hit: new Set(), pierce: 99, radius: 1.5, ownGeo: true });
+            surv.projectiles.push({ kind: 'wave', obj: wave, x: ox, z: oz, vx: dx * 20, vz: dz * 20, dist: 14, dmg, src: 'weapon', hit: new Set(), pierce: 99, radius: 1.5, ownGeo: true });
         }
 
         function updateSurvivorProjectiles(dt) {
@@ -9160,7 +9290,7 @@
                         if (Math.hypot(e.x - p.x, e.z - p.z) < e.radius + p.radius) {
                             p.hit.add(e);
                             const l = Math.hypot(p.vx, p.vz) || 1;
-                            survDamageEnemy(e, p.dmg, { kb: { x: (p.vx / l) * 3, z: (p.vz / l) * 3 } });
+                            survDamageEnemy(e, p.dmg, { src: p.src, kb: { x: (p.vx / l) * 3, z: (p.vz / l) * 3 } });
                             if (p.kind === 'arrow') survSpawnBurst(p.x, 2, p.z, 0x67e8f9, 3, 3, 0.12);
                             if (p.hit.size > p.pierce) { done = true; break; }
                         }
@@ -9236,7 +9366,7 @@
             surv.enemies.forEach(e => {
                 if (e.dying) return;
                 if (Math.hypot(e.x - x, e.z - z) < radius + e.radius * 0.6) {
-                    survDamageEnemy(e, dmg, { color: '#fdba74', burn: { time: 2.5, dps: 3 + 1.5 * lv }, noSound: true });
+                    survDamageEnemy(e, dmg, { color: '#fdba74', src: 'fire', burn: { time: 2.5, dps: 3 + 1.5 * lv }, noSound: true });
                 }
             });
             survSfx('boom', 0.15);
@@ -9266,7 +9396,7 @@
                     if (e.dying || hit.has(e)) return;
                     if (Math.hypot(e.x - ox, e.z - oz) <= r + e.radius) {
                         hit.add(e);
-                        survDamageEnemy(e, dmg, { color: '#bae6fd', slow: 2.5, stun: lv >= 4 ? 0.6 : 0, noSound: true });
+                        survDamageEnemy(e, dmg, { color: '#bae6fd', src: 'ice', slow: 2.5, stun: lv >= 4 ? 0.6 : 0, noSound: true });
                         survIceShard(e.x, e.z);
                     }
                 });
@@ -9344,7 +9474,7 @@
                         e.z += (dz / (d || 1)) * dt * 3;
                     }
                     if (t.tick <= 0 && d < t.radius + e.radius) {
-                        survDamageEnemy(e, t.dmg, { color: '#e2e8f0', noSound: true, noCrit: false });
+                        survDamageEnemy(e, t.dmg, { color: '#e2e8f0', src: 'wind', noSound: true, noCrit: false });
                     }
                 });
                 if (t.tick <= 0) t.tick = 0.35;
@@ -9396,7 +9526,7 @@
                         const last = e.hitBy.get('water') || -10;
                         if (now - last >= 0.45) {
                             e.hitBy.set('water', now);
-                            survDamageEnemy(e, dmg, { color: '#7dd3fc', kb: { x: (dx / (d || 1)) * 7, z: (dz / (d || 1)) * 7 }, noSound: true });
+                            survDamageEnemy(e, dmg, { color: '#7dd3fc', src: 'water', kb: { x: (dx / (d || 1)) * 7, z: (dz / (d || 1)) * 7 }, noSound: true });
                             survSpawnBurst(x, 1.5, z, 0x7dd3fc, 3, 3, 0.14);
                         }
                     }
@@ -9419,7 +9549,7 @@
                         if (next) {
                             const chain = survMakeBolt(new THREE.Vector3(t.x, 1.5, t.z), new THREE.Vector3(next.x, 1.5, next.z), 0xfde047, 0.07, 6, 0.9);
                             survAddFx(chain, 0.2, (fx, d, k) => fx.obj.children.forEach(c => { c.material.opacity = 1 - k; }));
-                            survDamageEnemy(next, dmg * 0.6, { color: '#fde047', noSound: true });
+                            survDamageEnemy(next, dmg * 0.6, { color: '#fde047', src: 'thunder', noSound: true });
                         }
                     }
                 }, idx * 90);
@@ -9436,7 +9566,7 @@
             surv.enemies.forEach(e => {
                 if (e.dying) return;
                 if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) {
-                    survDamageEnemy(e, dmg, { color: '#fde047', noSound: true, stun: 0.2 });
+                    survDamageEnemy(e, dmg, { color: '#fde047', src: 'thunder', noSound: true, stun: 0.2 });
                 }
             });
         }
@@ -9490,7 +9620,7 @@
             surv.enemies.forEach(e => {
                 if (e.dying || e.def.flying) return;
                 if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) {
-                    survDamageEnemy(e, dmg, { color: '#fcd34d', stun: 0.5, noSound: true });
+                    survDamageEnemy(e, dmg, { color: '#fcd34d', src: 'earth', stun: 0.5, noSound: true });
                 }
             });
         }
@@ -9755,6 +9885,8 @@
             surv.buffs = {};
             surv.armor = 0;
             surv.lifeAcc = 0;
+            surv.skillDmgTotal = {};
+            surv.skillDmgWave = {};
             surv.zoom = 1;
             surv.skillCd = {};
             surv.atkTotal = 1;
@@ -9908,6 +10040,7 @@
         function completeSurvivorMap() {
             if (state.matchEnded) return;
             state.matchEnded = true;
+            hideSurvivorResultExtras();
             const bonus = surv.cfg.winGems;
             surv.gemsEarned += bonus;
             state.totalStarsAllTime += bonus;
@@ -9925,6 +10058,7 @@
             document.getElementById('result-title').className = 'text-2xl font-black text-amber-300 tracking-tight';
             document.getElementById('result-desc').textContent = `Hiệp khách đã chinh phục Level ${surv.cfg.level}: ${surv.cfg.name}. Thưởng thêm ${bonus} 💎.${unlockMsg}`;
             document.getElementById('result-stats').textContent = `Thời gian: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎 (Kho: ${state.totalStarsAllTime})`;
+            renderSurvivorMatchDamage();
             beginResultPresentation('victory', 3000);
         }
 
@@ -11363,6 +11497,7 @@
 
         function triggerGameOver() {
             state.matchEnded = true;
+            hideSurvivorResultExtras();
             const bomberHud = document.getElementById('bomber-stage-hud');
             if (bomberHud) bomberHud.classList.add('hidden');
             document.getElementById('bomber-time-progress-wrap').classList.add('hidden');
@@ -11392,8 +11527,10 @@
             if (state.gameMode === 'survivor') {
                 surv.choosing = false;
                 document.getElementById('survivor-levelup').classList.add('hidden');
-                document.getElementById('result-desc').textContent = `Hiệp khách đã gục ở ải ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Gem các ải đã qua vẫn được giữ lại — nâng cấp chiêu thức và thử lại nhé!`;
+                document.getElementById('result-desc').textContent = `Hiệp khách đã gục ở ải ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Dùng ${SURV_REVIVE_COST} 💎 để hồi sinh ngay tại ải này, hoặc chơi lại từ đầu.`;
                 document.getElementById('result-stats').textContent = `Sinh tồn: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎`;
+                renderSurvivorMatchDamage();
+                showSurvivorReviveButton();
                 beginResultPresentation('lose', 2000);
                 return;
             }
@@ -11411,6 +11548,7 @@
         function completeCurrentMap() {
             if (state.matchEnded) return;
             state.matchEnded = true;
+            hideSurvivorResultExtras();
             if (document.pointerLockElement) document.exitPointerLock?.();
             const xrayLayer = document.getElementById('xray-markers-layer');
             if (xrayLayer) xrayLayer.innerHTML = '';
@@ -12158,6 +12296,7 @@
         }
 
         function enterMainMenu() {
+            hideSurvivorResultExtras();
             clearTimeout(gameStartOverlayTimeout);
             gameStartOverlayTimeout = null;
             clearResultPresentation();
@@ -12245,6 +12384,7 @@
 
         function startGameMode(mode, mapId = 'map1') {
             clearResultPresentation();
+            hideSurvivorResultExtras();
             sound.syncBackgroundMusic(state.backgroundTheme, mode === 'bomber' ? 'bomber' : 'playing');
             sound.init();
             if (mode === 'bomber' || mode === 'runner' || mode === 'survivor') {
@@ -13011,6 +13151,7 @@
         document.getElementById('btn-exit-cancel').addEventListener('click', resumeFromExitConfirmation);
         document.getElementById('btn-exit-confirm').addEventListener('click', enterMainMenu);
         document.getElementById('btn-result-menu').addEventListener('click', enterMainMenu);
+        document.getElementById('btn-result-revive').addEventListener('click', reviveSurvivor);
         document.getElementById('btn-result-replay').addEventListener('click', () => {
             const mapId = state.gameMode === 'hunt' ? state.huntMapId : state.gameMode === 'bomber' ? state.bomberMapId
                 : state.gameMode === 'survivor' ? state.survivorMapId : state.climbMapId;
