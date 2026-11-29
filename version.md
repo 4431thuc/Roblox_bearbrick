@@ -7,6 +7,8 @@
  - quái: đi bộ, chạy nhanh, bắn xa, rồng bay, bầy quái đi chung; Boss ở ải 5, 10, 15
  - 15 ải liên tiếp là thắng map, mỗi ải +1~3 gem tích lũy
  - 2 level map: thắng Level 1 mở Level 2 (máu, sát thương quái tăng, thêm Man Tướng và Hỏa Dược Quỷ)
+ - sinh tồn: cứ hạ 20 quái rơi 1 vật phẩm: hồi 10% / 20% máu, bom băng đóng băng rồi đập vỡ quái xung quanh, bom lửa, lôi bạo trận đánh mọi quái trên màn hình, nam châm hút EXP
+ - buff tạm thời: cuồng nộ (x2 tốc đánh), vòng lửa hộ thể gây sát thương xung quanh, sát khí (+60% sát thương), khinh công (+50% tốc chạy), kim cang thuẫn (bất tử)
 
 ## 19.11.2026
  - chế độ Chạy: chuyển sang chạy ngang kiểu Zombie Tsunami, 3 làn (vuốt lên/xuống hoặc W/S đổi làn, chạm/Space để nhảy)

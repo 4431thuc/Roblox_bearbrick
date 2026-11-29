@@ -49,6 +49,11 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
   - Nâng đánh thường: sát thương, ✨ đa kích (+1 bóng thương / +1 mũi tên / +1 luồng kiếm khí), tầm đánh.
   - Chỉ số: sát thương, tốc đánh, phạm vi chiêu, tia chiêu (+1 đạn cho mọi chiêu), hồi chiêu, máu tối đa, hồi máu, tốc chạy, hút EXP, chí mạng.
 - **Quái:** Thảo Khấu (đi bộ), Huyết Lang (chạy nhanh), Cung Thủ Tặc (bắn xa, giữ khoảng cách), Thanh Long (rồng bay, phun lửa), bầy quái đi chung từ một hướng. Boss ở ải 5 (Hổ Vương — lao húc có cảnh báo), ải 10 (Hỏa Long Vương — vòng cầu lửa + bắn quạt), ải 15 (Minh Hồn Ma Vương — lao húc, vòng cầu lửa, triệu hồi).
+- **Vật phẩm rơi:** cứ hạ đủ **20 quái** (đếm 🎁 trên HUD) sẽ rơi 1 vật phẩm có cột sáng, đi qua để nhặt (tồn tại 35 giây, nhấp nháy khi sắp mất). Boss rơi thêm 🍗 và 1 bom. Máu dưới 50% thì dễ rơi đồ hồi máu hơn.
+  - Hồi máu: 🍵 Trà Sâm (+10%), 🍗 Đùi Gà Nướng (+20%).
+  - Tiêu diệt: 🧊 **Bom Băng** (vòng băng tỏa ra bán kính 13, đóng băng rồi đập vỡ mọi quái thường; Boss mất 12% máu), 💣 Hỏa Lôi Đạn (nổ lửa bán kính 11, quái thường chết, Boss −10%), 🌩️ Lôi Bạo Trận (sét giáng xuống mọi quái trên màn hình, Boss −8%).
+  - Tiện ích: 🧲 Nam Châm Thần (hút toàn bộ EXP trên map).
+  - Buff tạm thời: ⚡ Cuồng Nộ (x2 tốc đánh, hồi chiêu nhanh 50%, 10s), 🔥 Hỏa Vòng Hộ Thể (vòng lửa quanh người gây sát thương liên tục, 10s), 💢 Sát Khí (+60% sát thương, 10s), 👟 Khinh Công Phù (+50% tốc chạy, 8s), 🛡️ Kim Cang Thuẫn (bất tử 6s). Thời gian còn lại hiện trên HUD.
 - **Ải:** vượt **15 ải liên tiếp** là thắng map. Hết mỗi ải: **+1~3 💎** cộng thẳng vào kho (giữ lại cả khi thua), hồi 10% máu, hút hết EXP còn rơi.
 - **Level map:** Level 1 *Thảo Nguyên Giang Hồ*; thắng Level 1 mở **Level 2 *Rừng Phong Huyết Lang*** (máu quái x1.8, sát thương x1.5, nhanh hơn, thêm Man Tướng khổng lồ và Hỏa Dược Quỷ tự nổ, gem mỗi ải cao hơn). Thêm level mới: thêm phần tử vào `SURVIVOR_LEVELS` trong `index.html`.
 
