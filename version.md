@@ -1,3 +1,12 @@
+## 30.11.2026
+ - sinh tồn, màn hình điện thoại: bảng thông tin gọn lại thành một khối nhỏ phía trên; radar góc phải hiện chấm đỏ quái, boss (luôn ở rìa) và chấm màu vật phẩm
+ - cột kỹ năng bên phải: viền quanh icon chạy theo thời gian hồi chiêu, viền buff chạy theo thời gian còn lại
+ - mọi quái có thanh máu nhỏ trên đầu, nhân vật có thanh máu riêng (xanh) và giáp ảo (xanh nhạt)
+ - thẻ nâng cấp mới Hút máu (Lv1-4: hồi 5/10/20/30% sát thương đã gây)
+ - vật phẩm mới Giáp Ảo Phù: thêm 20% máu tối đa thành giáp ảo, hấp thụ sát thương trước máu, có vòng khiên quay quanh nhân vật
+ - skin cho 3 nhóm vũ khí (thương, cung, kiếm) trong tab Vũ khí của shop: mỗi nhóm 3 skin, 1 miễn phí
+ - zoom: lăn chuột (PC) hoặc hai ngón tay (điện thoại), phạm vi 0.6x đến 1.35x; nhân vật nằm thấp hơn để thấy quái từ phía trên
+
 ## 29.11.2026
  - thêm nhân vật VIP Hiệp Khách (búi tóc, khăn trán tím, áo choàng cổ chéo, đai lưng), mở sẵn miễn phí
  - 3 loại vũ khí cho hiệp khách: thương (mũi phát sáng, tia sét băng), cung, kiếm & khiên (giảm 25% sát thương)
