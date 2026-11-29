@@ -316,6 +316,7 @@ function updateObjectiveHUD() {
 
 function updateMenuStatsUI() {
     document.getElementById('menu-total-stars').textContent = state.totalStarsAllTime;
+    document.getElementById('office-progress').textContent = officeProgressText(); // modes/office/game/profile.js
     document.getElementById('menu-total-targets').textContent = state.totalTargetsAllTime;
     const totalDifficultyStars = state.climbMapLevels.map1 + state.climbMapLevels.map2 +
         state.huntMapLevels.map1 + state.huntMapLevels.map2 +

@@ -46,6 +46,7 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
 - **Vào chơi:** sảnh → 🎮 Chế độ chơi → tab **♟️ Cờ công sở** → **▶ Vào chơi**. Chế độ có sảnh riêng (Sảnh / Cửa hàng / Thành tích); bấm **Vào trận** (hoặc **Tiếp tục vòng X** / **Ván mới** nếu có ván dở). Nút 🏠 trong trận về sảnh cờ, nút **◀ Sảnh chính** về sảnh Bearbrick.
 - **Lối chơi:** giống game mẫu Cờ Công Sở: 52 tướng thuộc 7 ngành và 6 vai trò, mua từ 5 thẻ CV, xếp lên nửa sàn 7×4, ghế chờ 10 ô; 3 bản giống nhau gộp lên ★★ rồi ★★★; tộc hệ mở mốc Đồng/Bạc/Vàng, có chiêu kết hợp; vòng 1–3 đánh quái PvE, sau đó đấu 7 doanh nghiệp bot. Uy tín về 0 là phá sản; hạ hết bot là **Tập đoàn số 1** (chữ VICTORY bay lên).
 - **Nhân vật:** mỗi tướng là một Bearbrick thu nhỏ: màu đồng phục + logo ngành trên ngực, món đồ theo vai trò (khiên Bảo Kê, cuốc Cày Cuốc, laptop Remote, khăn cổ + dao Đâm Lén, balo Hậu Cần, cà vạt vàng Sếp), mũ và phụ kiện riêng. Vòng dưới chân xanh là phe ta, đỏ là phe địch. Bearbrick của bạn (skin đang mặc) đứng cạnh sân, nhảy mừng khi thắng vòng.
+- **Thưởng:** huy chương dùng trong sảnh cờ (cửa hàng giao diện sân, skin tướng, thành tích). Hết ván còn nhận **gem** cho ví chung theo hạng: #1 **+5 💎**, #2–#4 **+2 💎**, #5–#8 **+1 💎**.
 - **Phím tắt:** `D` lọc CV mới, `F` mở rộng VP, `E` cho nghỉ tướng đang chọn, `Esc` bỏ chọn. Âm thanh dùng chung nút bật/tắt của game chính.
 
 ### ⚔️ Chế độ Sinh tồn — Hiệp Khách Giang Hồ
@@ -130,10 +131,10 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 
 ## 💾 Lưu tiến trình
 
-- Dữ liệu lưu trong `localStorage` dưới key `roblox_bearbrick_3d_save_v4` (phiên bản 11)
+- Dữ liệu lưu trong `localStorage` dưới key `roblox_bearbrick_3d_save_v4` (phiên bản 13)
 - Tự động lưu (debounce) khi thay đổi tiến trình
 - Có nút **Lưu ngay**, **Xuất JSON**, **Nhập JSON**, **Đặt lại dữ liệu**
-- Cờ công sở lưu riêng trong `bb-office-profile` (huy chương, skin, thành tích) và `bb-office-game` (ván đang dở)
+- Cờ công sở lưu riêng trong `bb-office-profile` (huy chương, skin, thành tích) và `bb-office-game` (ván đang dở); file JSON xuất ra có thêm mục `officeChess`, nạp file sẽ khôi phục cả dữ liệu cờ, Đặt lại dữ liệu xóa luôn dữ liệu cờ
 - Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia, Boom và Sinh tồn, số lần thắng từng level Sinh tồn, âm thanh, tổng gem/mục tiêu, completed maps
 
 ---

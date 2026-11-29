@@ -3,7 +3,7 @@
 
 // Menu & HUD Button Bindings
 // Thứ tự tab ở sảnh (cũng là thứ tự di chuyển bằng phím mũi tên). Tab đầu tiên được chọn sẵn.
-const modeTabs = ['survivor', 'climb', 'bomber', 'hunt', 'runner', 'office'];
+const modeTabs = ['survivor', 'office', 'climb', 'bomber', 'hunt', 'runner'];
 function selectModeTab(mode, focus = false) {
     modeTabs.forEach(id => {
         const selected = id === mode;

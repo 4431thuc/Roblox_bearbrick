@@ -15,7 +15,7 @@ class LocalSaveManager {
 
     buildPayload() {
         return {
-            version: 12,
+            version: 13,
             game: 'Roblox Bearbrick 3D World',
             savedAt: new Date().toISOString(),
             backgroundTheme: state.backgroundTheme,
@@ -178,6 +178,8 @@ class LocalSaveManager {
         try {
             const payload = this.buildPayload();
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+            // Cờ công sở lưu ở key riêng (bb-office-*); chỉ gộp vào file JSON xuất ra
+            payload.officeChess = officeSaveData();
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -200,6 +202,8 @@ class LocalSaveManager {
             try {
                 const parsed = JSON.parse(e.target.result);
                 if (this.applyLoadedData(parsed)) {
+                    if (parsed.officeChess) officeLoadSaveData(parsed.officeChess);
+                    updateMenuStatsUI();
                     this.saveNow(true);
                     showToast('⬆️ Đã nạp dữ liệu JSON thành công!');
                 } else {
@@ -214,6 +218,7 @@ class LocalSaveManager {
 
     resetAllData() {
         try { localStorage.removeItem(this.STORAGE_KEY); } catch {}
+        officeResetData(); // Cờ công sở: huy chương, skin, thành tích, ván dở
         setBackgroundTheme('galaxy', false, true);
         state.totalStarsAllTime = 0;
         state.totalTargetsAllTime = 0;

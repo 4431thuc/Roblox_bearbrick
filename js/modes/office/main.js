@@ -22,12 +22,8 @@ $('#exitBtn').onclick = () => {
   sfx('click');
   officeExit();
 };
-function officeBoot() {
-  OFFICE.booted = true;
-  applyLang();
-  $('#dmgBtn').setAttribute('aria-pressed', SET.dmg);
-  if (window.R3D) R3D.init();
-  drawBG();
+/* nạp ván đang dở từ localStorage (hoặc ván mới) */
+function officeLoadGame() {
   const g = loadGame();
   if (g && g.board && !g.over) {
     G = g;
@@ -39,6 +35,15 @@ function officeBoot() {
   } else {
     newGame();
   }
+}
+function officeBoot() {
+  OFFICE.booted = true;
+  applyLang();
+  $('#dmgBtn').setAttribute('aria-pressed', SET.dmg);
+  if (window.R3D) R3D.init();
+  drawBG();
+  officeLoadGame();
+  OFFICE.reload = false;
   renderUI();
   renderStats();
   requestAnimationFrame(t => {
@@ -56,6 +61,16 @@ function officeEnter() {
   setAudio();
   $('#sndBtn').setAttribute('aria-pressed', !sound.muted);
   if (!OFFICE.booted) officeBoot();
+  else if (OFFICE.reload) {
+    // dữ liệu vừa được nạp từ JSON / xóa ở sảnh chính (game/save.js): nạp lại ván, giao diện sân, ảnh tướng
+    OFFICE.reload = false;
+    C = null;
+    officeLoadGame();
+    PR3.cache = {};
+    drawBG();
+    renderUI();
+    renderStats();
+  }
   OP.sync();
   toLobby();
   last = performance.now();
@@ -73,4 +88,5 @@ function officeExit() {
   OFFICE_ROOT.classList.remove('openL', 'openR');
   document.body.classList.remove('office-on');
   enterMainMenu();
+  updateMenuStatsUI();
 }

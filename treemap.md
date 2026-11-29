@@ -99,7 +99,8 @@ Khác biệt so với bản gốc:
 | render/board.js | `frame()` chỉ chạy khi `OFFICE.active` |
 | audio/audio.js | `setAudio()` theo `sound.muted` của game chính; `ainit()` chỉ khi đang mở |
 | ui/input.js | Bỏ nút ngôn ngữ/nhạc/tiếng; `#sndBtn` gọi `sound.toggleMute()`; phím D/F/E/Esc chỉ khi `OFFICE.active` |
-| game/profile.js | Key `bb-office-profile`, `bb-office-game` |
+| game/profile.js | Key `bb-office-profile`, `bb-office-game`; `officeGemReward(place)`, `officeSaveData()` / `officeLoadSaveData(d)` / `officeResetData()` (saveManager gọi khi xuất/nạp JSON, xóa dữ liệu; đặt `OFFICE.reload`), `officeProgressText()` (dòng tiến độ ở thẻ map, gọi trong `updateMenuStatsUI`) |
+| ui/lobby.js | `finishGame` cộng gem vào `state.totalStarsAllTime` + dòng 💎 trong bảng kết quả |
 | i18n/i18n.js | `applyLang()` chỉ dịch trong `#office-root`, không đổi `document.title` |
 | render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò. `CHIBI.style = 'bear'` |
 | render3d/chibi.js | `CHIBI.build` rẽ sang `buildBear`; `CHIBI.instance` dán decal logo ngực |
@@ -126,7 +127,7 @@ Khác biệt so với bản gốc:
 
 ## 6. Checklist mở rộng
 
-- **Thứ tự tab chế độ ở sảnh:** mảng `modeTabs` (menu.js) và thứ tự nút `mode-tab-*` / panel `mode-panel-*` trong `index.html` phải khớp. Tab đầu tiên là mặc định: nút có `aria-selected="true"`, panel không có class `hidden`. Hiện tại: survivor → climb → bomber → hunt → runner → office.
+- **Thứ tự tab chế độ ở sảnh:** mảng `modeTabs` (menu.js) và thứ tự nút `mode-tab-*` / panel `mode-panel-*` trong `index.html` phải khớp. Tab đầu tiên là mặc định: nút có `aria-selected="true"`, panel không có class `hidden`. Hiện tại: survivor → office → climb → bomber → hunt → runner.
 - **Thêm chế độ chơi**: tạo `js/modes/<ten>.js` (game lớn thì thư mục `js/modes/<ten>/` như survivor) (builder + update), thêm thẻ script cùng nhóm `modes`; `index.html`: tab `mode-tab-<ten>`, panel, nút map; `menu.js`: `modeTabs`, `drawModeArt`, `mapChoices`; `flow.js`: nhánh trong `startGameMode` và ẩn/hiện HUD; `physics.js`: nhánh `updatePhysics`, `updateCamera`; `main.js`: gọi update mỗi frame nếu cần; `state.js`: `updateObjectiveHUD`, `triggerGameOver`, `updateMenuStatsUI`; `save.js` nếu có tiến trình; cập nhật README/rulegame/version/treemap.
 - **Thêm skin nhân vật:** `skins.js` (entry), `bearbrick.js` `buildVipAccessories`, `shop.js` `drawSkinAvatarIcon`; skin miễn phí thì thêm vào `DEFAULT_UNLOCKED_SKINS` (save.js).
 - **Thêm skin vũ khí Sinh tồn:** `SURV_WEAPON_SKINS` trong survivor/extras.js (bảng màu `shaft/gold/glow/aura/tassel/wood/steel/plate`).
@@ -134,7 +135,7 @@ Khác biệt so với bản gốc:
 - **Thêm quái Sinh tồn:** `SURV_ENEMY_TYPES` (config.js), geometry trong `buildSurvivorEnemyGeometries` (world.js), `SURV_BAR_HEIGHT` (extras.js), tỉ lệ trong `survPickEnemyType` (enemies.js).
 - **Thêm vật phẩm Sinh tồn:** `SURV_ITEMS` + nhánh trong `applySurvivorItem` (items.js).
 - **Thêm level map Sinh tồn:** phần tử mới trong `SURVIVOR_LEVELS` + nút map trong `index.html` + `mapChoices`.
-- **Thêm dữ liệu lưu:** `buildPayload` / `applyLoadedData` / `resetAllData` trong save.js, tăng `version`.
+- **Thêm dữ liệu lưu:** `buildPayload` / `applyLoadedData` / `resetAllData` trong save.js, tăng `version` (hiện 13). Dữ liệu Cờ công sở không nằm trong payload localStorage; chỉ gộp vào file JSON (`officeChess`) ở `exportToJsonFile` / `importFromJsonFile`.
 - **Sửa map Bomber/Săn bia:** ma trận `BOMBER_MAP_1/2` (world/world-core.js), `HUNT_MAPS` (modes/hunt.js).
 
 ## 7. Kiểm tra

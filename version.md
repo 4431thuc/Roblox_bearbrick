@@ -1,3 +1,8 @@
+## 29.11.2026 (5)
+ - cờ công sở: hết ván nhận gem cho ví chung theo hạng (#1 +5, #2–4 +2, #5–8 +1), hiện trong bảng kết quả; thẻ map ở sảnh chính hiện số huy chương, số ván, hạng cao nhất
+ - cờ công sở: Xuất/Nhập JSON ở sảnh chính mang theo dữ liệu cờ (huy chương, skin, giao diện, thành tích, ván dở); Đặt lại dữ liệu xóa luôn dữ liệu cờ
+ - sảnh: tab ♟️ Cờ công sở chuyển lên thứ 2, sau ⚔️ Sinh tồn
+
 ## 29.11.2026 (4)
  - chế độ mới ♟️ **Cờ công sở** (auto chess, chép từ repo Game_2_office_chess): tab cuối ở sảnh → sảnh riêng (Sảnh / Cửa hàng / Thành tích) → Vào trận; giữ nguyên 52 tướng, kỹ năng, thoại, kinh tế, tộc hệ, chiêu kết hợp, vật phẩm, 7 bot
  - tướng dựng theo khuôn Bearbrick: tai gấu, mõm, logo ngành trên ngực, món đồ theo vai trò, mũ và phụ kiện riêng; vòng chân xanh/đỏ theo phe

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Roblox Bearbrick 3D World</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/office.css?v=20261129c">
+    <link rel="stylesheet" href="css/office.css?v=20261129d">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         html, body {
@@ -593,11 +593,11 @@
                     </div>
                     <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-2">
                         <button id="mode-tab-survivor" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-survivor">⚔️ Sinh tồn</button>
+                        <button id="mode-tab-office" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-office" tabindex="-1">♟️ Cờ công sở</button>
                         <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-climb" tabindex="-1">🏔️ Leo map</button>
                         <button id="mode-tab-bomber" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-bomber" tabindex="-1">💣 Boom</button>
                         <button id="mode-tab-hunt" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-hunt" tabindex="-1">🎯 Săn bia</button>
                         <button id="mode-tab-runner" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-runner" tabindex="-1">🏃 Chạy</button>
-                        <button id="mode-tab-office" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-office" tabindex="-1">♟️ Cờ công sở</button>
                     </div>
                     <div id="mode-panel-survivor" role="tabpanel" aria-labelledby="mode-tab-survivor">
                         <canvas id="mode-art-survivor" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa hiệp khách đứng giữa, quái kéo tới từ bốn phía"></canvas>
@@ -616,6 +616,10 @@
                             <button id="btn-start-survivor-map1" type="button" class="mode-map-button">🌿 Level 1: Thảo Nguyên Giang Hồ<span id="survivor-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">15 ải • Chưa chinh phục</span></button>
                             <button id="btn-start-survivor-map2" type="button" class="mode-map-button">🍁 Level 2: Rừng Phong Huyết Lang<span id="survivor-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">🔒 Thắng Level 1 để mở</span></button>
                         </div>
+                    </div>
+                    <div id="mode-panel-office" class="hidden" role="tabpanel" aria-labelledby="mode-tab-office">
+                        <canvas id="mode-art-office" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa bàn cờ văn phòng với các Bearbrick nhân viên"></canvas>
+                        <div class="mt-2"><button id="btn-start-office" type="button" class="mode-map-button">♟️ Cờ Công Sở: Đấu 7 doanh nghiệp<span id="office-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Tuyển nhân sự, ghép sao, trụ lại cuối cùng</span></button></div>
                     </div>
                     <div id="mode-panel-climb" class="hidden" role="tabpanel" aria-labelledby="mode-tab-climb">
                         <canvas id="mode-art-climb" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa leo qua các bậc và nhặt gem"></canvas>
@@ -642,10 +646,6 @@
                     <div id="mode-panel-runner" class="hidden" role="tabpanel" aria-labelledby="mode-tab-runner">
                         <canvas id="mode-art-runner" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa chạy trên ba làn đường"></canvas>
                         <div class="mt-2"><button id="btn-start-runner" type="button" class="mode-map-button">🚄 Đường Chạy Vô Tận<span class="block text-[10px] font-medium text-slate-300 mt-1">Chạy, né chướng ngại và nhặt gem</span></button></div>
-                    </div>
-                    <div id="mode-panel-office" class="hidden" role="tabpanel" aria-labelledby="mode-tab-office">
-                        <canvas id="mode-art-office" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa bàn cờ văn phòng với các Bearbrick nhân viên"></canvas>
-                        <div class="mt-2"><button id="btn-start-office" type="button" class="mode-map-button">♟️ Cờ Công Sở: Đấu 7 doanh nghiệp<span id="office-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Tuyển nhân sự, ghép sao, trụ lại cuối cùng</span></button></div>
                     </div>
                 </div>
             </div>
@@ -1170,83 +1170,83 @@
         window.RoundedBoxGeometry = RoundedBoxGeometry;
     </script>
     <!-- Mã game: chạy theo đúng thứ tự dưới đây (defer giữ thứ tự, chạy sau module Three.js). Đổi ?v= khi deploy để điện thoại không dùng bản cũ. -->
-    <script defer src="js/core/audio.js?v=20261129c"></script>
-    <script defer src="js/core/scene.js?v=20261129c"></script>
-    <script defer src="js/core/textures.js?v=20261129c"></script>
-    <script defer src="js/characters/skins.js?v=20261129c"></script>
-    <script defer src="js/characters/bearbrick.js?v=20261129c"></script>
-    <script defer src="js/world/world-core.js?v=20261129c"></script>
-    <script defer src="js/modes/runner.js?v=20261129c"></script>
-    <script defer src="js/modes/bomber.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/config.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/world.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/effects.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/enemies.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/items.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/extras.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/combat.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/cards.js?v=20261129c"></script>
-    <script defer src="js/modes/survivor/game.js?v=20261129c"></script>
-    <script defer src="js/modes/climb.js?v=20261129c"></script>
-    <script defer src="js/modes/hunt.js?v=20261129c"></script>
-    <script defer src="js/modes/hunt-weapons.js?v=20261129c"></script>
+    <script defer src="js/core/audio.js?v=20261129d"></script>
+    <script defer src="js/core/scene.js?v=20261129d"></script>
+    <script defer src="js/core/textures.js?v=20261129d"></script>
+    <script defer src="js/characters/skins.js?v=20261129d"></script>
+    <script defer src="js/characters/bearbrick.js?v=20261129d"></script>
+    <script defer src="js/world/world-core.js?v=20261129d"></script>
+    <script defer src="js/modes/runner.js?v=20261129d"></script>
+    <script defer src="js/modes/bomber.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/config.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/world.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/effects.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/enemies.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/items.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/extras.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/combat.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/cards.js?v=20261129d"></script>
+    <script defer src="js/modes/survivor/game.js?v=20261129d"></script>
+    <script defer src="js/modes/climb.js?v=20261129d"></script>
+    <script defer src="js/modes/hunt.js?v=20261129d"></script>
+    <script defer src="js/modes/hunt-weapons.js?v=20261129d"></script>
     <!-- Cờ công sở: thứ tự giống repo Game_2_office_chess (xem js/modes/office/main.js) -->
-    <script defer src="js/modes/office/core/config.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/traits.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/registry.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/xd.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/yt.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/at.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/kd.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/it.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/gd.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/vp.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/units/index.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/rules.js?v=20261129c"></script>
-    <script defer src="js/modes/office/ui/helpers.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/stats.js?v=20261129c"></script>
-    <script defer src="js/modes/office/audio/audio.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render/sprites.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/meta.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/profile.js?v=20261129c"></script>
-    <script defer src="js/modes/office/i18n/i18n.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/state.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/combat-setup.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render/effects.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/skill-vis.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/combat.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render/board.js?v=20261129c"></script>
-    <script defer src="js/modes/office/ui/panels.js?v=20261129c"></script>
-    <script defer src="js/modes/office/ui/input.js?v=20261129c"></script>
-    <script defer src="js/modes/office/ui/modal.js?v=20261129c"></script>
-    <script defer src="js/modes/office/ui/lobby.js?v=20261129c"></script>
-    <script defer src="js/modes/office/data/chatter.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render/chatter.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/items.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/combos.js?v=20261129c"></script>
-    <script defer src="js/modes/office/game/power.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/core.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/textures.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/board3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/props3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/chibi.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/chibi-block.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/bear.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/player3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/portrait3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/units3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/fx3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/combo3d.js?v=20261129c"></script>
-    <script defer src="js/modes/office/render3d/hud.js?v=20261129c"></script>
-    <script defer src="js/modes/office/main.js?v=20261129c"></script>
-    <script defer src="js/game/state.js?v=20261129c"></script>
-    <script defer src="js/game/shop.js?v=20261129c"></script>
-    <script defer src="js/game/save.js?v=20261129c"></script>
-    <script defer src="js/game/flow.js?v=20261129c"></script>
-    <script defer src="js/game/input.js?v=20261129c"></script>
-    <script defer src="js/game/menu.js?v=20261129c"></script>
-    <script defer src="js/game/physics.js?v=20261129c"></script>
-    <script defer src="js/game/minimap.js?v=20261129c"></script>
-    <script defer src="js/main.js?v=20261129c"></script>
+    <script defer src="js/modes/office/core/config.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/traits.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/registry.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/xd.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/yt.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/at.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/kd.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/it.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/gd.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/vp.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/units/index.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/rules.js?v=20261129d"></script>
+    <script defer src="js/modes/office/ui/helpers.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/stats.js?v=20261129d"></script>
+    <script defer src="js/modes/office/audio/audio.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render/sprites.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/meta.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/profile.js?v=20261129d"></script>
+    <script defer src="js/modes/office/i18n/i18n.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/state.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/combat-setup.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render/effects.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/skill-vis.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/combat.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render/board.js?v=20261129d"></script>
+    <script defer src="js/modes/office/ui/panels.js?v=20261129d"></script>
+    <script defer src="js/modes/office/ui/input.js?v=20261129d"></script>
+    <script defer src="js/modes/office/ui/modal.js?v=20261129d"></script>
+    <script defer src="js/modes/office/ui/lobby.js?v=20261129d"></script>
+    <script defer src="js/modes/office/data/chatter.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render/chatter.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/items.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/combos.js?v=20261129d"></script>
+    <script defer src="js/modes/office/game/power.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/core.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/textures.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/board3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/props3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/chibi.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/chibi-block.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/bear.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/player3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/portrait3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/units3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/fx3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/combo3d.js?v=20261129d"></script>
+    <script defer src="js/modes/office/render3d/hud.js?v=20261129d"></script>
+    <script defer src="js/modes/office/main.js?v=20261129d"></script>
+    <script defer src="js/game/state.js?v=20261129d"></script>
+    <script defer src="js/game/shop.js?v=20261129d"></script>
+    <script defer src="js/game/save.js?v=20261129d"></script>
+    <script defer src="js/game/flow.js?v=20261129d"></script>
+    <script defer src="js/game/input.js?v=20261129d"></script>
+    <script defer src="js/game/menu.js?v=20261129d"></script>
+    <script defer src="js/game/physics.js?v=20261129d"></script>
+    <script defer src="js/game/minimap.js?v=20261129d"></script>
+    <script defer src="js/main.js?v=20261129d"></script>
 </body>
 </html>

@@ -160,11 +160,39 @@ const done = code => {
   );
   await snap(opt('--shot'));
   // hết ván: chữ VICTORY bay lên (overlay của game chính) rồi mới hiện bảng kết quả
+  o.gemsBefore = await ev('state.totalStarsAllTime');
   o.result = await ev(`(()=>{if(C){C.over=true;C=null;} gameOver(true); const ov=document.querySelector('#result-sequence-overlay');
     return {overlay: !ov.classList.contains('hidden'), label: document.querySelector('#result-sequence-label').textContent, modalBefore: !document.querySelector('#modal').hidden}})()`);
   await sleep(3600);
   o.result.modalAfter = await ev(`!document.querySelector('#modal').hidden && document.querySelector('#modal h2').textContent`);
+  o.result.gemRow = await ev(`!!document.querySelector('#modal .reward .gem')`);
+  o.result.gemsAfter = await ev('state.totalStarsAllTime');
   await ev('closeModal()');
+  // meta: mua giao diện + skin bằng huy chương, nhận thành tích, xuất → xóa → nạp lại save
+  o.meta = await ev(`(()=>{const r={}; toLobby(); P.medals += 2000; renderLobby();
+    document.querySelector('#ltabs [data-t=shop]').click(); document.querySelector('#stabs [data-s=theme]').click();
+    const bt=document.querySelector('#shopBody [data-buytheme]'); const tk=bt&&bt.dataset.buytheme; bt&&bt.click();
+    r.boughtTheme = tk && P.own.themes.includes(tk);
+    document.querySelector('#stabs [data-s=skin]').click();
+    const bs=document.querySelector('#shopBody [data-buyskin]'); const sk=bs&&bs.dataset.buyskin; bs&&bs.click();
+    r.boughtSkin = sk && P.own.skins.includes(sk.replace('|','|'));
+    document.querySelector('#ltabs [data-t=ach]').click();
+    const cl=document.querySelector('#achList [data-claim]'); const before=P.medals; cl&&cl.click(); r.claimed = cl ? P.medals > before : 'none ready';
+    document.querySelector('#ltabs [data-t=home]').click();
+    const snap = officeSaveData(); r.medals = P.medals;
+    saveManager.resetAllData(); r.afterReset = P.medals + '/' + P.own.themes.length + '/' + state.totalStarsAllTime;
+    officeLoadSaveData(snap); r.afterLoad = P.medals === snap.profile.medals && P.own.themes.length === snap.profile.own.themes.length;
+    return r})()`);
+  // file JSON thật: payload như exportToJsonFile → xóa dữ liệu → importFromJsonFile
+  o.meta.jsonFile = await ev(`(async()=>{const p=saveManager.buildPayload(); p.officeChess=officeSaveData(); const want=[P.medals,state.totalStarsAllTime];
+    saveManager.resetAllData(); saveManager.importFromJsonFile(new File([JSON.stringify(p)],'save.json'));
+    await new Promise(r=>setTimeout(r,500)); return P.medals===want[0] && state.totalStarsAllTime===want[1] && p.officeChess.profile.medals===want[0]})()`);
+  // ra sảnh chính rồi vào lại: OFFICE.reload nạp lại ván, sảnh hiện số huy chương mới
+  await ev(`officeExit()`);
+  o.meta.menuText = await ev(`document.querySelector('#office-progress').textContent`);
+  await ev(`officeEnter()`);
+  await sleep(600);
+  o.meta.reenter = await ev(`({reload: OFFICE.reload, medalsShown: document.querySelector('#medv').textContent, round: G.round})`);
   // về sảnh cờ rồi về sảnh chính
   o.exit = await ev(`(()=>{if(C){C.over=true;C=null;} toLobby(); document.querySelector('#exitBtn').click();
     return {screen: state.screen, rootHidden: document.querySelector('#office-root').hidden, auOn: AU.on.m}})()`);
