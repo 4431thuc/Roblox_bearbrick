@@ -54,8 +54,6 @@
  - 
 ## Sắp làm
 
-⭐ chỉnh view chế độ temple run sang thành chạy ngang
-
 ⭐ thêm chế độ Cờ công sở (clone từ game cờ công sở ở repo khác)
 ⭐ thêm chế độ thủ thành
 ⭐ thêm chế độ mario
