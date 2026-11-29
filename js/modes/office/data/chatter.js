@@ -39,6 +39,29 @@ const TALK = [
   ['Họp này lẽ ra là email 📨', 'Suỵt, sếp nghe thấy 🤫', 'This meeting could be an email 📨', 'Shh, the boss can hear 🤫'],
   ['Mật khẩu Wifi là gì? 🔑', 'Hỏi IT. IT cũng quên 🤷', "What's the Wifi password? 🔑", 'Ask IT. IT forgot too 🤷'],
 ];
+// Bản Bearbrick: thoại buôn chuyện mua sắm của ngành Văn phòng (người rắn); render/chatter.js talkLine() chọn ~70% khi có tướng Văn phòng
+const TALK_VP = [
+  ['Thấy túi nhỏ đó chưa? 👜', 'Fake loại 1 đó bà ơi 🤭', 'Seen her new bag? 👜', 'Top-tier fake, girl 🤭'],
+  ['Sale 11.11 chốt chưa? 🛒', 'Giỏ hàng 47 món rồi 💸', 'Got your 11.11 haul? 🛒', '47 items in my cart 💸'],
+  ['Đầm này order Taobao 👗', 'Về tới chắc hết mùa 🥲', 'Ordered this dress online 👗', 'It will arrive next season 🥲'],
+  ['Son màu này hợp không? 💄', 'Hợp… đèn phòng họp 😌', 'Does this lipstick suit me? 💄', 'Under meeting lights, sure 😌'],
+  ['Nhỏ kế toán mới nối mi 👀', 'Rụng vô ly cà phê rồi ☕', 'Accounting girl got lashes 👀', 'One fell in her coffee ☕'],
+  ['Lương về là chốt đơn 💳', 'Đơn về trước lương rồi 📦', 'Payday = checkout day 💳', 'The parcel beat payday 📦'],
+  ['Giày hiệu đó real không? 👠', 'Real… real rẻ đó 🤫', 'Are those heels real? 👠', 'Really cheap, yes 🤫'],
+  ['Nghe gì chưa? Sếp có bồ 🤐', 'Kể đi, tui đóng cửa 🚪', 'Heard? The boss is dating 🤐', "Spill, I'll shut the door 🚪"],
+  ['Livestream xả kho 9h tối 📱', 'Tui canh từ 8h rồi 🔥', 'Clearance live at 9pm 📱', 'Been waiting since 8 🔥'],
+  ['Bà mặc trùng đồ tui! 😤', 'Ai đẹp hơn người đó thắng 💅', 'You copied my outfit! 😤', 'Whoever wears it best wins 💅'],
+  ['Nhỏ đó khoe hàng xách tay 🛍️', 'Xách tay từ chợ đêm 😏', 'She says it was imported 🛍️', 'From the night market 😏'],
+  ['Bộ móng mới 3 triệu 💅', 'Còn gõ phím được không? ⌨️', 'New nails, 3 million 💅', 'Can you still type? ⌨️'],
+  ['Còn mã freeship không? 🎟️', 'Hết từ 0h01 rồi 😭', 'Any free-shipping codes? 🎟️', 'Gone at 12:01 😭'],
+  ['Túi này 3 tháng lương 👛', 'Rồi ăn mì 3 tháng hả? 🍜', 'This bag cost 3 months pay 👛', 'And 3 months of noodles? 🍜'],
+  ['Tối nay đi mall không? 🛍️', 'Đi ngắm thôi, hứa đó 🙈', 'Mall tonight? 🛍️', 'Just looking. Promise 🙈'],
+  ['Nước hoa này 2 triệu đó 🌸', 'Thơm lây sang deadline ✨', 'This perfume was 2 million 🌸', 'Even the deadline smells nice ✨'],
+  ['Shipper gọi tui 5 lần rồi 📞', 'Cả công ty biết bà order 📦', 'The courier called 5 times 📞', 'The whole office knows 📦'],
+  ['Chị Hằng mới đi spa về 🧖', 'Da căng như KPI quý 4 😮', 'Hang just got back from the spa 🧖', 'Skin tight as Q4 KPIs 😮'],
+  ['Kính mát hàng hiệu nè 🕶️', 'Trong văn phòng mà đeo? ☀️', 'Designer sunglasses! 🕶️', 'Indoors, though? ☀️'],
+  ['Váy này mặc đi họp được không? 👗', 'Họp thì không, đi date thì có 💋', 'Can I wear this to a meeting? 👗', 'To a date, yes. Meeting, no 💋'],
+];
 const FIGHT = [
   ['Tôi xử lý ticket này! 🎫', 'Ticket đó của tôi! 😤', 'I got this ticket! 🎫', 'That ticket is mine! 😤'],
   ['Ăn chiêu này đi! 💥', 'Báo cáo sếp ngay! 📢', 'Take this! 💥', "I'm telling the boss! 📢"],

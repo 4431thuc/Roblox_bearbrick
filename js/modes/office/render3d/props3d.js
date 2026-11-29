@@ -448,20 +448,41 @@ const PROPS_BY_THEME = {
   kinh: [['tower', 2.4], 'lamp', ['tower', 1.7], 'planter', 'bench', 'tree', ['tower', 2.9]],
   tet: ['lanterns', 'mai', 'banhchung', 'dao', 'firecracker', 'gift', 'mai'],
 };
-/* đặt đồ vật vào các khoảng trống quanh sân: hàng sau lưng đối thủ + hai bên mép */
+/* đặt đồ vật vào các khoảng trống quanh sân: hàng sau lưng đối thủ + hai bên mép.
+   Bản Bearbrick, canvas 3D toàn màn (R3D.full): đồ vật to gấp đôi, xếp thành vòng rộng lấp đất nền hai bên và phía dưới */
+const PROP_SLOTS_FULL = [
+  ...[-7.6, -3.8, 0, 3.8, 7.6].map(x => [x, -6.4, 0, 1.9]), // sau lưng đối thủ
+  ...[-3.6, -0.4, 2.8, 5.8].flatMap(z => [
+    [-6.4, z, PI2, 1.8],
+    [6.4, z, -PI2, 1.8],
+  ]), // sát hai bên sân
+  ...[-6.2, -2, 2.2, 6.4].flatMap(z => [
+    [-10.4, z, PI2, 2],
+    [10.4, z, -PI2, 2],
+  ]), // vòng ngoài
+  ...[-14, 14].flatMap(x => [
+    [x, -3, x < 0 ? PI2 : -PI2, 2],
+    [x, 4.5, x < 0 ? PI2 : -PI2, 2],
+  ]), // mép đảo (màn rất rộng)
+  ...[-5.4, -1.8, 1.8, 5.4].map(x => [x, 7.9, 0, 1.7]), // phía dưới ghế chờ (đủ xa để không che ghế)
+  [-9.6, 9.6, 0, 2],
+  [9.6, 9.6, 0, 2],
+];
 B3.placeProps = function (root, k) {
   const list = PROPS_BY_THEME[k] || PROPS_BY_THEME.go,
     R = seeded(11),
-    slots = [
-      ...[-3.3, -1.65, 0, 1.65, 3.3].map(x => [x, -5.15, 0, 1]),
-      ...[-3.3, -1.1, 1.1, 3.3].flatMap(z => [
-        [-4.75, z, PI2, 0.9],
-        [4.75, z, -PI2, 0.9],
-      ]),
-    ];
+    slots = R3D.full
+      ? PROP_SLOTS_FULL
+      : [
+          ...[-3.3, -1.65, 0, 1.65, 3.3].map(x => [x, -5.15, 0, 1]),
+          ...[-3.3, -1.1, 1.1, 3.3].flatMap(z => [
+            [-4.75, z, PI2, 0.9],
+            [4.75, z, -PI2, 0.9],
+          ]),
+        ];
   B3.ticks = [];
   slots.forEach(([x, z, ry, s], i) => {
-    if (x > 4 && z > 0) return; // Bearbrick: mép phải nửa sân nhà dành cho nhân vật người chơi (player3d.js)
+    if (x > 4 && x < 5.5 && z > 0) return; // Bearbrick: mép phải nửa sân nhà dành cho nhân vật người chơi (player3d.js)
     const spec = list[i % list.length],
       [name, ...args] = Array.isArray(spec) ? spec : [spec],
       o = PROPS[name](...args);

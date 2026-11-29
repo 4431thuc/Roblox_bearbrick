@@ -1,3 +1,16 @@
+## 29.11.2026 (10)
+ - cờ công sở, màn rộng: Tộc hệ và Thống kê trận chung một khung (bấm tab để chuyển), Bảng xếp hạng + Nhật ký sang cột trái; khay tuyển tướng sát mép phải, Hồ sơ nhân sự ngay bên dưới; hai cột bằng nhau nên sân nằm giữa màn hình
+ - cờ công sở: nút Mở rộng nằm gọn trong thẻ Quy mô; nút Lọc CV thành nút tròn ↻ ở ô trống cuối lưới thẻ (phím D vẫn dùng được)
+
+## 29.11.2026 (9)
+ - cờ công sở: tướng mỗi ngành là một loài riêng trên khuôn Bearbrick, vẫn giữ đồng phục, đồ vai trò, mũ, phụ kiện: Xây dựng gấu, Y tế thỏ cái (tai dài một tai cụp, nơ hồng), Ẩm thực hổ (lông cam sọc), Kinh doanh cáo cái (tai nhọn, đuôi xù, son), IT chuột (tai tròn to, đuôi mảnh), Giáo dục mèo đen (mắt xanh, râu), Văn phòng người rắn (đuôi cuộn thay chân, mắt vàng, phấn mắt, son, móng sơn, bông tai, túi hiệu, kính mát cài đầu); tai thú xuyên qua mũ
+ - cờ công sở: 20 câu thoại buôn chuyện mua sắm cho ngành Văn phòng (túi fake, sale 11.11, nối mi...), có bản tiếng Anh
+ - cờ công sở: bong bóng thoại không còn bị cắt ở mép sân, chữ không bị ép méo, nét hơn (canvas HUD theo đúng độ phân giải màn hình); hai người đứng gần thì câu đáp xếp lên trên
+
+## 29.11.2026 (8)
+ - cờ công sở: trên máy tính / máy tính bảng (màn rộng từ 900px) sân 3D phủ toàn màn, bàn cờ vẫn ở giữa; bảng tộc hệ, thống kê, xếp hạng, hồ sơ và khay shop nổi đè lên với nền mờ 50%, thẻ CV và nút giữ nguyên
+ - cờ công sở: đảo stud mở rộng hai bên và phía dưới; đồ vật trang trí to gấp đôi, xếp vòng quanh sân (sau lưng đối thủ, hai bên, dưới ghế chờ) để không còn chỗ trống; điện thoại giữ bố cục cũ
+
 ## 29.11.2026 (7)
  - toàn web có 2 ngôn ngữ: nút 🌐 VI / EN ở góc trên phải sảnh chính (và nút VI / EN trong header Cờ công sở) đổi cả web giữa Tiếng Việt và English, chữ cập nhật ngay; mặc định Tiếng Việt, lựa chọn lưu cùng tiến trình và đi theo file JSON
  - dịch hết chữ người chơi thấy: sảnh, cửa hàng, HUD, thông báo, bảng kết quả, tên map và mô tả, skin; Sinh tồn: chiêu, quái, vật phẩm, thẻ nâng cấp, skin vũ khí (tên riêng dịch nghĩa: Jianghu Grassland, Wandering Swordsman, Fire/Ice/Wind/Water/Thunder/Earth...); Cờ công sở dùng bản tiếng Anh có sẵn của game mẫu (52 tướng, kỹ năng, thoại)

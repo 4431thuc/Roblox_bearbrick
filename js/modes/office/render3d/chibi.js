@@ -328,11 +328,12 @@ CHIBI.instance = function (d, sk) {
   const mk = (geo, parent, pos) => {
     const grp = new THREE.Group();
     grp.position.set(...pos);
+    parent.add(grp);
+    if (!geo) return grp; // Bearbrick: người rắn (bear.js) không có chân, vẫn giữ nhóm để hoạt ảnh không lỗi
     const m = new THREE.Mesh(geo, mat),
       o = new THREE.Mesh(geo, om);
     m.castShadow = true;
     grp.add(m, o);
-    parent.add(grp);
     return grp;
   };
   const legL = mk(g.legL, body, [-0.085, 0.2, 0]),

@@ -114,16 +114,18 @@ Khác biệt so với bản gốc:
 | game/profile.js | Key `bb-office-profile`, `bb-office-game`; `officeGemReward(place)`, `officeSaveData()` / `officeLoadSaveData(d)` / `officeResetData()` (saveManager gọi khi xuất/nạp JSON, xóa dữ liệu; đặt `OFFICE.reload`), `officeProgressText()` (dòng tiến độ ở thẻ map, gọi trong `updateMenuStatsUI`) |
 | ui/lobby.js | `finishGame` cộng gem vào `state.totalStarsAllTime` + dòng 💎 trong bảng kết quả |
 | i18n/i18n.js | `applyLang()` chỉ dịch trong `#office-root`, không đổi `document.title`; `HT.exitL` cho nút ◀ Sảnh chính |
+| ui/input.js, ui/panels.js | tab `#lpane .ptabs` (Tộc hệ / Thống kê); `ROLLBTN` (nút tròn Lọc CV) gắn lại cuối `#cards` mỗi lần `renderUI`; `#xpBtn` nằm trong `.lvl` |
 | ui/input.js | `#langBtn` gọi `toggleLang()` (đổi cả web); `onLangChange` vẽ lại khi chế độ đã boot |
-| render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò, món đồ skin (`tet` khăn + lồng đèn, `he` phao bơi). `CHIBI.style = 'bear'` |
+| render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò, món đồ skin (`tet` khăn + lồng đèn, `he` phao bơi). `CHIBI.style = 'bear'`. Loài theo ngành `ANIMAL_BY_TRADE`/`ANIMALS` (gấu, thỏ, hổ, cáo, chuột, mèo, người rắn): tai, mõm, đuôi, màu lông; `BLK.bearFace(K, loài)` vẽ mắt tròng khe, lông mi, má hồng, phấn mắt. Người rắn: không có chân (legL/legR rỗng), đuôi cuộn gắn vào thân |
+| render3d/chibi.js (`CHIBI.instance`) | bộ phận có geometry `null` vẫn tạo nhóm (để hoạt ảnh chân của người rắn không lỗi) |
 | render3d/chibi.js | `CHIBI.build` rẽ sang `buildBear`; `CHIBI.instance` dán decal logo ngực; skin `vang`: `emBase` (units3d giữ emissive nền) + `aura` quầng sáng |
 | render3d/player3d.js (mới) | `OP`: `BearbrickCharacter` của người chơi đứng mép phải nửa sân nhà; `OP.react(win)` gọi trong `endCombat`/`gameOver` |
-| render3d/board3d.js | Map khối stud: `B3.studTex/studMat`, `B3.skyTex`, `B3.buildIsland` (đảo lơ lửng, mây, sao), viền bàn stud; màu theo theme trong `B3.themeChanged` |
-| render3d/core.js | `fitCamera` thêm điểm của Bearbrick người chơi |
+| render3d/board3d.js | Map khối stud: `B3.studTex/studMat`, `B3.skyTex`, `B3.buildIsland` (đảo 34×23 đủ phủ màn rộng, mây, sao), viền bàn stud; màu theo theme trong `B3.themeChanged` (gọi lại `fitCamera` để đặt sương) |
+| render3d/core.js | `fitCamera` thêm điểm của Bearbrick người chơi. Màn ≥900px (`R3D.fullMQ`): `R3D.full`, class `full3d` trên `#office-root`, `#cv3` chuyển lên gốc và phủ toàn màn; `R3D.applyView()` (mỗi frame) gắn `camera.setViewOffset` để khung frustum gốc trùng hình chữ nhật của `#cv`; `toScreen`/`loc` quy đổi qua `R3D.vo`. Vùng bóng đổ ±12 khi toàn màn |
 | render3d/units3d.js | `v.sideRing`: vòng ngoài xanh (ta) / đỏ (địch) |
-| render3d/props3d.js | `PB.build`: hình `sph` → khối bo góc `rsph`, hạt stud trên mặt khối hộp nằm ngang (gộp theo màu); bỏ slot đồ vật ở mép phải nửa sân nhà (chỗ của `OP`) |
-| render/board.js | `paintStuds()`; `paintBG` vẽ hạt stud lên ô cờ (mặt bàn 3D, ảnh thu nhỏ giao diện, nền sảnh) |
-| render/chatter.js | `lobbyBackdrop(w, h)`: nền sảnh cờ = trời sao + mây khối + mép đảo + sàn stud (cache theo giao diện, kích thước) |
+| render3d/props3d.js | `PB.build`: hình `sph` → khối bo góc `rsph`, hạt stud trên mặt khối hộp nằm ngang (gộp theo màu); bỏ slot đồ vật ở mép phải nửa sân nhà (chỗ của `OP`). Toàn màn: `PROP_SLOTS_FULL` (đồ vật to ~2 lần, vòng rộng sau lưng đối thủ, hai bên, dưới ghế chờ) |
+| render/board.js | `placeWide(on)` (gọi trong `fit()`): màn ≥1101×620 dời `#side` (xếp hạng, nhật ký) sang `#leftcol`, `#shop` sang `#rightcol` trên `#prof`; màn hẹp trả về chỗ cũ. `paintStuds()`; `paintBG` vẽ hạt stud lên ô cờ (mặt bàn 3D, ảnh thu nhỏ giao diện, nền sảnh). `CVR`: độ phân giải riêng của `#cv` = cỡ hiển thị × devicePixelRatio (tính trong `fit()`, `sizeCv()`), HUD 3D vẽ với `setTransform(CVR...)` |
+| render/chatter.js | `lobbyBackdrop(w, h)`: nền sảnh cờ = trời sao + mây khối + mép đảo + sàn stud (cache theo giao diện, kích thước). `bubble()`: câu dài thu nhỏ cỡ chữ (không ép ngang), luôn nằm trong khung canvas; trong trận cỡ chữ bù theo tỉ lệ thu nhỏ của sân, hai người đứng gần thì câu đáp xếp lên trên. `talkLine()`: có tướng Văn phòng thì ~70% dùng `TALK_VP` (data/chatter.js) |
 | game/combat.js | `gameOver` gọi `beginResultPresentation(type, ms, onDone)` (flow.js) để hiện VICTORY/LOSE rồi mới `finishGame` |
 | ui/panels.js, render3d/portrait3d.js | Bảng thống kê dùng `portrait()` 3D thay `portrait2d()` |
 | Mọi file | `'use strict'` + dòng mô tả; font `Inter` thay `Be Vietnam Pro` |

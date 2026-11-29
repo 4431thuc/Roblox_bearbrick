@@ -1,6 +1,8 @@
 'use strict';
 // Cờ công sở (chép từ Game_2_office_chess, xem js/modes/office/main.js).
 /* ---------- UI ---------- */
+// Bearbrick: nút Lọc CV nằm trong lưới thẻ (#cards); giữ tham chiếu vì innerHTML của #cards vẽ lại mỗi lần
+const ROLLBTN = $('#rollBtn');
 const badge = k => `<span class="tag">${shp(k)}${TR[k].n}</span>`;
 function preview(id) {
   const d = UD[id],
@@ -266,7 +268,7 @@ function renderUI() {
   const need = XPN[G.lvl];
   $('#xpfill').style.width = need ? (G.xp / need) * 100 + '%' : '100%';
   $('#xpv').textContent = need ? `${G.xp}/${need} ${L('KN', 'XP')}` : L('Tối đa', 'Max');
-  $('#rollBtn').disabled = G.gold < 2 || G.over;
+  ROLLBTN.disabled = G.gold < 2 || G.over;
   $('#xpBtn').disabled = G.gold < 4 || G.lvl >= 9 || G.over;
   $('#lockBtn').classList.toggle('on', G.locked);
   $('#lockBtn').textContent = G.locked ? L('Đang giữ CV', 'Locked') : L('Giữ CV', 'Lock shop');
@@ -294,6 +296,7 @@ function renderUI() {
       return `<button class="cv${o.next ? ' hot' : ''}${o.next === 3 ? ' hot3' : ''}${o.b.length || o.s.length ? ' have' : ''}${G.gold < d.cost ? ' poor' : ''}" data-i="${i}" style="--tc:${TC[d.cost]};--gc:${TR[d.g].c}" aria-label="${L('Tuyển', 'Hire')} ${d.n}, ${d.cost} ${L('vàng', 'gold')}"><img src="${portrait(d)}" alt=""><span class="cs">${d.cost}</span><span class="owns">${chips}</span>${o.next ? `<span class="nx">${L('Mua lên', 'Buy →')} ${o.next}★</span>` : ''}<span class="nm">${d.n}</span><span class="mt">${tl}</span></button>`;
     })
     .join('');
+  $('#cards').append(ROLLBTN); // ô cuối lưới: nút tròn Lọc CV
   const c = counts(boardDefs()),
     keys = Object.keys(c).sort(
       (a, b) => tierOf(b, c[b]) - tierOf(a, c[a]) || c[b] - c[a] || (TR[a].k < TR[b].k ? -1 : 1),

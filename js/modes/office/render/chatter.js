@@ -5,6 +5,9 @@ let LOB = null,
   SKH = null;
 let CHAT = null,
   CHATN = 3;
+/* Bearbrick: khi một trong hai người nói là tướng Văn phòng (người rắn), ~70% lần dùng thoại buôn chuyện mua sắm */
+const talkLine = (...ids) => (ids.some(id => UD[id] && UD[id].g === 'vp') && Math.random() < 0.7 ? rnd(TALK_VP) : rnd(TALK));
+const chatUnitId = o => (G[o.a][o.i] || {}).id;
 function chatPos(o) {
   if (o.f) return o.f.alive ? [o.f.px, o.f.py - 44] : null;
   const u = G[o.a][o.i];
@@ -37,7 +40,7 @@ function drawChat(dt, xy = (x, y) => [x, y]) {
         pr.sort((p, q) => p[2] - q[2]);
         const p = rnd(pr.slice(0, 4));
         const [a, b] = p[0].x <= p[1].x ? [p[0], p[1]] : [p[1], p[0]];
-        CHAT = { a, b, line: rnd(TALK), t: NOW };
+        CHAT = { a, b, line: talkLine(chatUnitId(a), chatUnitId(b)), t: NOW };
       }
       CHATN = NOW + 14.5;
     }
@@ -51,12 +54,15 @@ function drawChat(dt, xy = (x, y) => [x, y]) {
     CHAT = null;
     return;
   }
-  const fs = 15,
+  // khung sân hiển thị nhỏ hơn kích thước logic thì phóng chữ bù lại (tối đa 1,6 lần) để bong bóng vẫn đọc được
+  const fs = 15 * Math.min(1.6, Math.max(1, TW / (cv.clientWidth || TW))),
     sd = pb && Math.abs(pa[0] - pb[0]) < 150,
     qa = xy(clamp(pa[0], 40, BW - 40), pa[1]),
     qb = pb && xy(clamp(pb[0], 40, BW - 40), pb[1]);
   if (e < 3.6) bubble(ctx, qa[0], qa[1], L(l[0], l[2]), pb && sd ? (pa[0] <= pb[0] ? -1 : 1) : 0, fs);
-  if (pb && e > 1.4 && e < 4.4) bubble(ctx, qb[0], qb[1], L(l[1], l[3]), sd ? (pb[0] < pa[0] ? -1 : 1) : 0, fs);
+  // hai người đứng gần nhau mà cả hai bong bóng cùng hiện: câu đáp xếp lên trên câu hỏi, không đè chữ
+  const lift = sd && e < 3.6 ? fs * 2.6 : 0;
+  if (pb && e > 1.4 && e < 4.4) bubble(ctx, qb[0], qb[1] - lift, L(l[1], l[3]), sd ? (pb[0] < pa[0] ? -1 : 1) : 0, fs);
 }
 function lobActors(w) {
   const n = Math.min(7, Math.max(3, Math.floor(w / 130)));
@@ -91,11 +97,25 @@ function lobActors(w) {
 }
 function bubble(x, px, py, txt, sd = 0, fs = 13, bgc = '#fffdf5') {
   x.save();
+  // Bearbrick: câu dài thì thu nhỏ cỡ chữ (không ép ngang bằng maxWidth làm méo chữ);
+  // bong bóng giữ trong khung #cv (mép canvas cắt mất chữ khi tướng đứng sát biên), đuôi vẫn chỉ vào người nói
+  const MAXW = fs * 15;
   x.font = `800 ${fs}px Inter,sans-serif`;
-  const w = Math.min(170, x.measureText(txt).width + 18),
-    h = fs * 2.15,
-    bx = px - w / 2 + sd * w * 0.38,
-    by = py - h - 10;
+  let tw = x.measureText(txt).width;
+  if (tw + 18 > MAXW) {
+    fs = Math.max(9, (fs * (MAXW - 18)) / tw);
+    x.font = `800 ${fs}px Inter,sans-serif`;
+    tw = x.measureText(txt).width;
+  }
+  const w = Math.min(MAXW, tw + 18),
+    h = Math.max(22, fs * 2.15),
+    lim = (v, a, b) => Math.max(a, Math.min(b, v)),
+    T = x.getTransform(), // mép canvas tính trong toạ độ đang vẽ (có thể đã scale/translate; #cv hoặc sảnh)
+    x0 = -T.e / (T.a || 1),
+    x1 = (x.canvas.width - T.e) / (T.a || 1),
+    bx = lim(px - w / 2 + sd * w * 0.38, x0 + 3, x1 - w - 3),
+    by = Math.max(-T.f / (T.d || 1) + 3, py - h - 10);
+  px = lim(px, bx + 12, bx + w - 12);
   x.fillStyle = bgc;
   x.strokeStyle = '#1b1a17';
   x.lineWidth = 2;
@@ -116,7 +136,7 @@ function bubble(x, px, py, txt, sd = 0, fs = 13, bgc = '#fffdf5') {
   x.fillStyle = '#1b1a17';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.fillText(txt, bx + w / 2, by + h / 2 + 1, w - 12);
+  x.fillText(txt, bx + w / 2, by + h / 2 + 1);
   x.restore();
 }
 /* Bearbrick: nền sảnh cờ = trời đêm theo giao diện sân (sao, mây khối) + mép đảo stud + sàn bàn cờ có stud.
@@ -197,7 +217,7 @@ function drawLobby(dt) {
       gp = Math.min(0.065, 70 / w);
     a.tx = mid - gp;
     b.tx = mid + gp;
-    Lb.talk = { a, b, line: rnd(TALK), st: 0, t: 0 };
+    Lb.talk = { a, b, line: talkLine(a.id, b.id), st: 0, t: 0 };
     A.forEach(o => {
       if (o !== a && o !== b && Math.random() < 0.35)
         o.tx = Math.min(0.95, Math.max(0.05, o.home + (Math.random() - 0.5) * 0.12));

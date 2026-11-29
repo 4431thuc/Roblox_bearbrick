@@ -137,32 +137,37 @@ B3.skyTex = function (k) {
 B3.buildIsland = function () {
   const g = new THREE.Group(),
     R = seeded(21);
-  // mặt đảo (vật liệu đổi theo theme) + lớp đất + chóp đá thu nhỏ dần phía dưới
-  B3.islandTop = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.5, 15.5), new THREE.MeshStandardMaterial());
-  B3.islandTop.position.set(0, -0.55, 0.6);
+  // mặt đảo (vật liệu đổi theo theme) + lớp đất + chóp đá thu nhỏ dần phía dưới.
+  // Bản Bearbrick: đảo rộng 34×23 để khi canvas 3D phủ toàn màn (core.js R3D.full) hai bên và phía dưới vẫn là đất
+  const IW = 34,
+    ID = 23,
+    IZ = 1.5;
+  B3.islandSize = [IW, ID];
+  B3.islandTop = new THREE.Mesh(new THREE.BoxGeometry(IW, 0.5, ID), new THREE.MeshStandardMaterial());
+  B3.islandTop.position.set(0, -0.55, IZ);
   B3.islandTop.receiveShadow = true;
   g.add(B3.islandTop);
   const dirt = new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.9 }),
     rock = new THREE.MeshStandardMaterial({ color: '#5b6475', roughness: 0.95 });
   [
-    [13.1, 0.7, 15.1, -1.15, dirt],
-    [11.4, 0.9, 13.2, -1.95, rock],
-    [9, 1, 10.4, -2.9, rock],
-    [6.2, 1.1, 7.2, -3.95, rock],
-    [3, 1.2, 3.6, -5.05, rock],
-  ].forEach(([w, h, d, y, m]) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    b.position.set((R() - 0.5) * 0.4, y, 0.6 + (R() - 0.5) * 0.4);
+    [0.97, 0.7, -1.15, dirt],
+    [0.84, 0.9, -1.95, rock],
+    [0.66, 1, -2.9, rock],
+    [0.46, 1.1, -3.95, rock],
+    [0.22, 1.2, -5.05, rock],
+  ].forEach(([k, h, y, m]) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(IW * k, h, ID * k), m);
+    b.position.set((R() - 0.5) * 0.6, y, IZ + (R() - 0.5) * 0.6);
     g.add(b);
   });
   // khối stud lổn nhổn ở mép đảo
   B3.rimMats = [];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 64; i++) {
     const side = i % 4,
       t = R() * 2 - 1,
-      x = side < 2 ? t * 6.4 : (side === 2 ? -1 : 1) * (6.55 + R() * 0.2),
-      z = side < 2 ? (side ? 1 : -1) * (7.6 + R() * 0.2) + 0.6 : t * 7.3 + 0.6,
-      s = 0.35 + R() * 0.45;
+      x = side < 2 ? t * (IW / 2 - 0.4) : (side === 2 ? -1 : 1) * (IW / 2 - 0.2 + R() * 0.2),
+      z = side < 2 ? (side ? 1 : -1) * (ID / 2 - 0.2 + R() * 0.2) + IZ : t * (ID / 2 - 0.4) + IZ,
+      s = 0.35 + R() * 0.55;
     const m = new THREE.Mesh(new THREE.BoxGeometry(s * 1.4, s, s * 1.4), null);
     m.position.set(x, -0.3 + s / 2 - 0.12, z);
     m.castShadow = true;
@@ -172,7 +177,7 @@ B3.buildIsland = function () {
   // mây khối trôi quanh đảo
   const cloudM = new THREE.MeshStandardMaterial({ color: '#e8eefc', roughness: 1, transparent: true, opacity: 0.92, fog: false });
   B3.clouds = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 12; i++) {
     const c = new THREE.Group(),
       n = 2 + Math.floor(R() * 3);
     for (let j = 0; j < n; j++) {
@@ -180,8 +185,8 @@ B3.buildIsland = function () {
       b.position.set(j * 0.9 - n * 0.4, R() * 0.3, (R() - 0.5) * 0.6);
       c.add(b);
     }
-    const a = (i / 9) * Math.PI * 2 + R() * 0.4,
-      rr = 11 + R() * 6;
+    const a = (i / 12) * Math.PI * 2 + R() * 0.4,
+      rr = 20 + R() * 8; // ngoài mép đảo rộng
     c.position.set(Math.cos(a) * rr, -3.4 - R() * 2.8, Math.sin(a) * rr - 2); // dưới mặt đảo: nhìn như đảo lơ lửng trên mây
     c.userData = { a, rr, sp: 0.01 + R() * 0.015 };
     B3.clouds.push(c);
@@ -286,7 +291,7 @@ B3.themeChanged = function () {
   // mặt đảo stud theo màu sàn của theme; viền bàn + khối mép đảo theo màu ghế chờ
   const plain = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }),
     topSide = plain(new THREE.Color(D.gr[0]).multiplyScalar(0.8)),
-    topStud = B3.studMat(D.gr[1], 27, 31);
+    topStud = B3.studMat(D.gr[1], B3.islandSize[0] * 2, B3.islandSize[1] * 2); // 2 hạt stud mỗi ô
   B3.islandTop.material = [topSide, topSide, topStud, topSide, topSide, topSide];
   B3.slabSide.color.set(T.bench[0]);
   const rimSide = plain(T.bench[0]);
@@ -301,6 +306,7 @@ B3.themeChanged = function () {
   R3D.scene.background = sky;
   const fogC = new THREE.Color(D.gr[0]).lerp(new THREE.Color('#3b5bdb'), 0.55).multiplyScalar(0.7);
   R3D.scene.fog = new THREE.Fog(fogC, 22, 48);
+  if (R3D.ready) R3D.fitCamera(); // đặt lại khoảng sương theo camera (toàn màn thì xa hơn)
   const dark = ['sv', 'nh', 'tet'].includes(k);
   R3D.hemi.color.set(dark ? '#c9d4ff' : '#fff1dc');
   // đồ vật 3D theo chủ đề map quanh sân (render3d/props3d.js)

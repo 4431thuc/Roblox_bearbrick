@@ -144,6 +144,18 @@ trl.addEventListener('click', e => {
 });
 cards.addEventListener('focusout', hideTip);
 $('#rollBtn').onclick = roll;
+// Bearbrick: tab Tộc hệ / Thống kê trận trong cùng một khung
+$('#lpane .ptabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-lp]');
+  if (!b) return;
+  OFFICE_ROOT.querySelectorAll('#lpane .ptabs button').forEach(x => {
+    const on = x === b;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on);
+    $('#' + x.dataset.lp).hidden = !on;
+  });
+  sfx('click');
+});
 $('#xpBtn').onclick = buyXP;
 $('#lockBtn').onclick = () => {
   G.locked = !G.locked;

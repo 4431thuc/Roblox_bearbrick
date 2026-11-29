@@ -3002,3 +3002,212 @@ body.office-on #result-sequence-overlay {
     animation: none;
   }
 }
+/* bàn cờ 3D phủ toàn màn (màn ≥900px, core.js R3D.resize bật class full3d): canvas 3D nằm sau mọi thứ,
+   bàn cờ vẫn ở cột giữa; panel tab (tộc hệ, thống kê, xếp hạng, hồ sơ) và khay shop nền mờ 50% để thấy đất nền,
+   còn thẻ CV, nút, ô vàng/quy mô giữ nguyên */
+#office-root.full3d #cv3 {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  z-index: 0;
+}
+#office-root.full3d.inlobby #cv3 {
+  display: none;
+}
+#office-root.full3d .top,
+#office-root.full3d .game {
+  position: relative;
+  z-index: 1;
+}
+#office-root.full3d #cv {
+  border-radius: 0;
+  box-shadow: none;
+}
+#office-root.full3d .panel,
+#office-root.full3d .shop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+/* ---- Bearbrick: bố cục màn rộng cân đối (render/board.js placeWide) ----
+   trái: tab Tộc hệ / Thống kê + Xếp hạng & Nhật ký; phải: khay shop + Hồ sơ; hai cột rộng bằng nhau để sân nằm giữa màn */
+@media (min-width: 1101px) and (min-height: 620px) {
+  #office-root .game {
+    grid-template-columns: clamp(320px, 25vw, 390px) minmax(0, 1fr) clamp(320px, 25vw, 390px);
+  }
+}
+#office-root #rightcol .shop {
+  width: auto;
+  max-width: none;
+}
+#office-root #rightcol .ctrl > * {
+  flex: 1 1 40%;
+  justify-content: center;
+}
+#office-root #rightcol .ctrl .bank,
+#office-root #rightcol .ctrl .lvl {
+  flex-basis: 100%;
+}
+#office-root #rightcol .cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#office-root #rightcol .cv {
+  min-height: 0;
+}
+#office-root #rightcol .cv .nm {
+  font-size: 12px;
+}
+#office-root #rightcol .cv .mt {
+  font-size: 11px;
+  padding: 2px 3px 4px;
+}
+#office-root #rightcol .cv img {
+  aspect-ratio: 1/1;
+}
+/* lưới thẻ khi shop nằm dưới sân: 5 thẻ + nút Lọc cùng một hàng */
+#office-root .cards {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+/* tab Tộc hệ / Thống kê: cùng kiểu tab tiêu đề panel (.panel > h2:first-child) */
+#office-root .lpane {
+  position: relative;
+}
+#office-root .lpane > .panel[hidden] {
+  display: none !important;
+}
+#office-root .ptabs {
+  position: absolute;
+  top: -30px;
+  left: -2px;
+  display: flex;
+  gap: 4px;
+  z-index: 1;
+}
+#office-root .ptabs button {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  font: 900 14px Inter, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#office-root .ptabs button:hover {
+  color: #e2e8f0;
+}
+#office-root .ptabs button.on {
+  background: var(--paper);
+  color: var(--ink);
+}
+#office-root .ptabs button:focus-visible {
+  outline: 3px solid var(--post);
+  outline-offset: 2px;
+}
+/* nút Mở rộng nằm trong thẻ Quy mô */
+#office-root .lvl {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+#office-root .lvl #xpBtn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+/* nút Lọc CV: tròn kiểu regen ở ô cuối lưới thẻ */
+#office-root #rollBtn.rgn {
+  --b1: #38bdf8;
+  --b2: #2563eb;
+  --bs: #1e3a8a;
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(76px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--bs);
+  background: linear-gradient(135deg, var(--b1), var(--b2));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 var(--bs),
+    0 8px 18px rgba(0, 0, 0, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s,
+    filter 0.15s;
+}
+#office-root #rollBtn.rgn svg {
+  width: 50%;
+  height: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s;
+}
+#office-root #rollBtn.rgn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+#office-root #rollBtn.rgn:hover:not(:disabled) svg {
+  transform: rotate(180deg);
+}
+#office-root #rollBtn.rgn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--bs),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+#office-root #rollBtn.rgn:focus-visible {
+  outline: 3px solid var(--post);
+  outline-offset: 3px;
+}
+#office-root #rollBtn.rgn em {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 900 12px Inter, sans-serif;
+  color: #fde68a;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 1px 7px 1px 3px;
+}
+#office-root #rollBtn.rgn em::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6b8, #f0b400 55%, #9a6a00);
+  box-shadow: 0 0 0 1px #6b4a00;
+}
+@media (prefers-reduced-motion: reduce) {
+  #office-root #rollBtn.rgn svg {
+    transition: none;
+  }
+}
+/* chữ nút Mở rộng không ăn kiểu chữ xám nhỏ của thẻ Quy mô (.lvl span); Giữ CV giãn hết hàng khi đứng một mình */
+#office-root .lvl #xpBtn span {
+  color: inherit;
+  font-size: inherit;
+}
+#office-root .ctrl #lockBtn {
+  flex: 1 1 auto;
+}

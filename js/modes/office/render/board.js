@@ -5,8 +5,14 @@
    bg = bản vẽ mặt bàn theo theme (dùng làm texture bàn 3D, nền sảnh, ảnh thu nhỏ theme). */
 const cv = $('#cv'),
   ctx = cv.getContext('2d');
-cv.width = TW * DPR;
-cv.height = TH * DPR;
+// Bearbrick: độ phân giải riêng của #cv = cỡ hiển thị thật × devicePixelRatio (fit() tính lại), để chữ HUD/bong bóng
+// không bị co giãn nhòe khi khung sân nhỏ hơn hay lớn hơn kích thước logic TW×TH. Vẽ vẫn theo toạ độ logic.
+let CVR = DPR;
+function sizeCv() {
+  cv.width = Math.round(TW * CVR);
+  cv.height = Math.round(TH * CVR);
+}
+sizeCv();
 const bg = document.createElement('canvas');
 /* hạt stud: bóng đổ + vệt sáng, phủ đều vùng (x, y, w, h) với bước 'step' */
 function paintStuds(b, x0, y0, w, h, step, r) {
@@ -154,36 +160,42 @@ function setPad(px, pt) {
   PT = pt;
   TW = BW + PX * 2;
   TH = CH + PT;
-  cv.width = TW * DPR;
-  cv.height = TH * DPR;
+  sizeCv();
 }
 drawBG();
+/* Bearbrick, màn rộng (≥1101×620): cột trái = Tộc hệ/Thống kê (tab) + Xếp hạng & Nhật ký (#side);
+   cột phải = khay shop + Hồ sơ nhân sự. Màn hẹp: trả #shop về dưới sân, #side về drawer phải như bản gốc. */
+function placeWide(on) {
+  const sh = $('#shop'),
+    side = $('#side'),
+    prof = $('#prof'),
+    rc = $('#rightcol');
+  if (on) {
+    if (sh.parentNode !== rc) rc.insertBefore(sh, prof);
+    if (side.parentNode !== $('#leftcol')) $('#leftcol').append(side);
+  } else {
+    if (sh.parentNode === rc) $('.stage').append(sh);
+    if (side.parentNode !== rc) rc.insertBefore(side, prof);
+  }
+}
 function fit() {
   {
     const nw = innerWidth <= 760;
     setPad(nw ? 30 : 56, nw ? 38 : 60);
   }
+  const full = matchMedia('(min-width:1101px) and (min-height:620px)').matches;
+  placeWide(full);
   const c = $('.center'),
     W = c.clientWidth,
-    ban = $('.bhead').offsetHeight + 10,
-    full = matchMedia('(min-width:1101px) and (min-height:620px)').matches;
+    ban = $('.bhead').offsetHeight + 10;
   let cw;
   const sh = $('#shop');
   sh.style.maxHeight = '';
   OFFICE_ROOT.classList.add('measuring');
   if (full) {
-    const H = c.clientHeight - ban - 30,
-      SW = 380 + 14;
-    c.classList.add('side');
-    const sideH = $('#shop').offsetHeight,
-      side = Math.min(W - SW, (H * TW) / TH);
+    // Bearbrick: màn rộng — sân đứng một mình ở cột giữa (hai cột bên rộng bằng nhau nên sân nằm giữa màn)
     c.classList.remove('side');
-    const stackH = $('#shop').offsetHeight,
-      stack = Math.min(W, ((H - stackH - 14) * TW) / TH);
-    const useSide = sideH <= H + 16 && side > stack + 24;
-    c.classList.toggle('side', useSide);
-    cw = useSide ? side : stack;
-    sh.style.maxHeight = Math.max(useSide ? H + 16 : H - (Math.max(260, cw) * TH) / TW - 14, stackH) + 'px';
+    cw = Math.min(W, ((c.clientHeight - ban - 30) * TW) / TH);
   } else {
     c.classList.remove('side');
     const avail = innerWidth > 760 ? innerHeight - $('.top').offsetHeight - $('#shop').offsetHeight - ban - 40 : 9999;
@@ -193,6 +205,11 @@ function fit() {
   cw = Math.max(260, Math.floor(cw));
   cv.style.width = cw + 'px';
   cv.style.height = (cw * TH) / TW + 'px';
+  const r = Math.min(3, Math.max(0.75, (cw / TW) * (window.devicePixelRatio || 1)));
+  if (Math.abs(r - CVR) > 0.01) {
+    CVR = r;
+    sizeCv();
+  }
   // nút "Vào ca!" / tốc độ: góc trên-phải sân, không che bàn cờ
   const gb = $('#goBtn');
   if (gb.classList.contains('spd')) {
