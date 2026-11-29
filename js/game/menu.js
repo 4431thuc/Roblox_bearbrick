@@ -2,7 +2,8 @@
 // Sảnh: tab chế độ, hình minh họa, thẻ map + nút ▶ Vào chơi, hộp chi tiết map, âm thanh, chọn skin/vũ khí, nút lưu.
 
 // Menu & HUD Button Bindings
-const modeTabs = ['climb', 'hunt', 'runner', 'bomber', 'survivor'];
+// Thứ tự tab ở sảnh (cũng là thứ tự di chuyển bằng phím mũi tên). Tab đầu tiên được chọn sẵn.
+const modeTabs = ['survivor', 'climb', 'bomber', 'hunt', 'runner'];
 function selectModeTab(mode, focus = false) {
     modeTabs.forEach(id => {
         const selected = id === mode;

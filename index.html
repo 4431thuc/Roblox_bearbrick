@@ -591,39 +591,13 @@
                         <span class="text-[10px] text-slate-400 text-right">Bấm ▶ Vào chơi để bắt đầu</span>
                     </div>
                     <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-5 gap-1.5 mb-2">
-                        <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-climb">🏔️ Leo map</button>
+                        <button id="mode-tab-survivor" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-survivor">⚔️ Sinh tồn</button>
+                        <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-climb" tabindex="-1">🏔️ Leo map</button>
+                        <button id="mode-tab-bomber" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-bomber" tabindex="-1">💣 Boom</button>
                         <button id="mode-tab-hunt" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-hunt" tabindex="-1">🎯 Săn bia</button>
                         <button id="mode-tab-runner" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-runner" tabindex="-1">🏃 Chạy</button>
-                        <button id="mode-tab-bomber" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-bomber" tabindex="-1">💣 Boom</button>
-                        <button id="mode-tab-survivor" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-survivor" tabindex="-1">⚔️ Sinh tồn</button>
                     </div>
-                    <div id="mode-panel-climb" role="tabpanel" aria-labelledby="mode-tab-climb">
-                        <canvas id="mode-art-climb" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa leo qua các bậc và nhặt gem"></canvas>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                            <button id="btn-start-climb-1" type="button" class="mode-map-button">🌈 Map 1: Tháp Không Gian<span id="climb-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">18 tầng • Độ khó 1⭐</span></button>
-                            <button id="btn-start-climb-2" type="button" class="mode-map-button">🏰 Map 2: Pháo Đài Không Gian<span id="climb-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">20 tầng • Độ khó 1⭐</span></button>
-                        </div>
-                    </div>
-                    <div id="mode-panel-hunt" class="hidden" role="tabpanel" aria-labelledby="mode-tab-hunt">
-                        <canvas id="mode-art-hunt" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa săn bia trong mê cung"></canvas>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                            <button id="btn-start-hunt-map1" type="button" class="mode-map-button">🎯 Map 1: Mê Cung Cổ Điển<span id="hunt-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Độ khó 1⭐ • Hạ 15 bia</span></button>
-                            <button id="btn-start-hunt-map2" type="button" class="mode-map-button">⚡ Map 2: Mê Cung Chuyển Động<span id="hunt-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Độ khó 1⭐ • Hạ 15 bia</span></button>
-                        </div>
-                    </div>
-                    <div id="mode-panel-runner" class="hidden" role="tabpanel" aria-labelledby="mode-tab-runner">
-                        <canvas id="mode-art-runner" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa chạy trên ba làn đường"></canvas>
-                        <div class="mt-2"><button id="btn-start-runner" type="button" class="mode-map-button">🚄 Đường Chạy Vô Tận<span class="block text-[10px] font-medium text-slate-300 mt-1">Chạy, né chướng ngại và nhặt gem</span></button></div>
-                    </div>
-                    <div id="mode-panel-bomber" class="hidden" role="tabpanel" aria-labelledby="mode-tab-bomber">
-                        <canvas id="mode-art-bomber" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa đặt bom trong mê cung"></canvas>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                            <button id="btn-start-bomber-map1" type="button" class="mode-map-button">💣 Map 1: Đảo Bomber<span id="bomber-map1-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
-                            <button id="btn-start-bomber-map2" type="button" class="mode-map-button">💧 Map 2: Đảo Nước<span id="bomber-map2-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
-                            <span id="bomber-map1-progress" class="hidden"></span><span id="bomber-map2-progress" class="hidden"></span>
-                        </div>
-                    </div>
-                    <div id="mode-panel-survivor" class="hidden" role="tabpanel" aria-labelledby="mode-tab-survivor">
+                    <div id="mode-panel-survivor" role="tabpanel" aria-labelledby="mode-tab-survivor">
                         <canvas id="mode-art-survivor" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa hiệp khách đứng giữa, quái kéo tới từ bốn phía"></canvas>
                         <div class="mt-2 rounded-xl border border-violet-400/25 bg-slate-950/40 p-2">
                             <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -640,6 +614,32 @@
                             <button id="btn-start-survivor-map1" type="button" class="mode-map-button">🌿 Level 1: Thảo Nguyên Giang Hồ<span id="survivor-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">15 ải • Chưa chinh phục</span></button>
                             <button id="btn-start-survivor-map2" type="button" class="mode-map-button">🍁 Level 2: Rừng Phong Huyết Lang<span id="survivor-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">🔒 Thắng Level 1 để mở</span></button>
                         </div>
+                    </div>
+                    <div id="mode-panel-climb" class="hidden" role="tabpanel" aria-labelledby="mode-tab-climb">
+                        <canvas id="mode-art-climb" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa leo qua các bậc và nhặt gem"></canvas>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                            <button id="btn-start-climb-1" type="button" class="mode-map-button">🌈 Map 1: Tháp Không Gian<span id="climb-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">18 tầng • Độ khó 1⭐</span></button>
+                            <button id="btn-start-climb-2" type="button" class="mode-map-button">🏰 Map 2: Pháo Đài Không Gian<span id="climb-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">20 tầng • Độ khó 1⭐</span></button>
+                        </div>
+                    </div>
+                    <div id="mode-panel-bomber" class="hidden" role="tabpanel" aria-labelledby="mode-tab-bomber">
+                        <canvas id="mode-art-bomber" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa đặt bom trong mê cung"></canvas>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                            <button id="btn-start-bomber-map1" type="button" class="mode-map-button">💣 Map 1: Đảo Bomber<span id="bomber-map1-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
+                            <button id="btn-start-bomber-map2" type="button" class="mode-map-button">💧 Map 2: Đảo Nước<span id="bomber-map2-summary" class="block text-[10px] font-medium text-slate-300 mt-1">Level 1⭐ • 2 màn</span></button>
+                            <span id="bomber-map1-progress" class="hidden"></span><span id="bomber-map2-progress" class="hidden"></span>
+                        </div>
+                    </div>
+                    <div id="mode-panel-hunt" class="hidden" role="tabpanel" aria-labelledby="mode-tab-hunt">
+                        <canvas id="mode-art-hunt" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa săn bia trong mê cung"></canvas>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                            <button id="btn-start-hunt-map1" type="button" class="mode-map-button">🎯 Map 1: Mê Cung Cổ Điển<span id="hunt-map1-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Độ khó 1⭐ • Hạ 15 bia</span></button>
+                            <button id="btn-start-hunt-map2" type="button" class="mode-map-button">⚡ Map 2: Mê Cung Chuyển Động<span id="hunt-map2-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Độ khó 1⭐ • Hạ 15 bia</span></button>
+                        </div>
+                    </div>
+                    <div id="mode-panel-runner" class="hidden" role="tabpanel" aria-labelledby="mode-tab-runner">
+                        <canvas id="mode-art-runner" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa chạy trên ba làn đường"></canvas>
+                        <div class="mt-2"><button id="btn-start-runner" type="button" class="mode-map-button">🚄 Đường Chạy Vô Tận<span class="block text-[10px] font-medium text-slate-300 mt-1">Chạy, né chướng ngại và nhặt gem</span></button></div>
                     </div>
                 </div>
             </div>
@@ -962,34 +962,34 @@
         window.RoundedBoxGeometry = RoundedBoxGeometry;
     </script>
     <!-- Mã game: chạy theo đúng thứ tự dưới đây (defer giữ thứ tự, chạy sau module Three.js). Đổi ?v= khi deploy để điện thoại không dùng bản cũ. -->
-    <script defer src="js/core/audio.js?v=20261129"></script>
-    <script defer src="js/core/scene.js?v=20261129"></script>
-    <script defer src="js/core/textures.js?v=20261129"></script>
-    <script defer src="js/characters/skins.js?v=20261129"></script>
-    <script defer src="js/characters/bearbrick.js?v=20261129"></script>
-    <script defer src="js/world/world-core.js?v=20261129"></script>
-    <script defer src="js/modes/runner.js?v=20261129"></script>
-    <script defer src="js/modes/bomber.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/config.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/world.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/effects.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/enemies.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/items.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/extras.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/combat.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/cards.js?v=20261129"></script>
-    <script defer src="js/modes/survivor/game.js?v=20261129"></script>
-    <script defer src="js/modes/climb.js?v=20261129"></script>
-    <script defer src="js/modes/hunt.js?v=20261129"></script>
-    <script defer src="js/modes/hunt-weapons.js?v=20261129"></script>
-    <script defer src="js/game/state.js?v=20261129"></script>
-    <script defer src="js/game/shop.js?v=20261129"></script>
-    <script defer src="js/game/save.js?v=20261129"></script>
-    <script defer src="js/game/flow.js?v=20261129"></script>
-    <script defer src="js/game/input.js?v=20261129"></script>
-    <script defer src="js/game/menu.js?v=20261129"></script>
-    <script defer src="js/game/physics.js?v=20261129"></script>
-    <script defer src="js/game/minimap.js?v=20261129"></script>
-    <script defer src="js/main.js?v=20261129"></script>
+    <script defer src="js/core/audio.js?v=20261129b"></script>
+    <script defer src="js/core/scene.js?v=20261129b"></script>
+    <script defer src="js/core/textures.js?v=20261129b"></script>
+    <script defer src="js/characters/skins.js?v=20261129b"></script>
+    <script defer src="js/characters/bearbrick.js?v=20261129b"></script>
+    <script defer src="js/world/world-core.js?v=20261129b"></script>
+    <script defer src="js/modes/runner.js?v=20261129b"></script>
+    <script defer src="js/modes/bomber.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/config.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/world.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/effects.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/enemies.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/items.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/extras.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/combat.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/cards.js?v=20261129b"></script>
+    <script defer src="js/modes/survivor/game.js?v=20261129b"></script>
+    <script defer src="js/modes/climb.js?v=20261129b"></script>
+    <script defer src="js/modes/hunt.js?v=20261129b"></script>
+    <script defer src="js/modes/hunt-weapons.js?v=20261129b"></script>
+    <script defer src="js/game/state.js?v=20261129b"></script>
+    <script defer src="js/game/shop.js?v=20261129b"></script>
+    <script defer src="js/game/save.js?v=20261129b"></script>
+    <script defer src="js/game/flow.js?v=20261129b"></script>
+    <script defer src="js/game/input.js?v=20261129b"></script>
+    <script defer src="js/game/menu.js?v=20261129b"></script>
+    <script defer src="js/game/physics.js?v=20261129b"></script>
+    <script defer src="js/game/minimap.js?v=20261129b"></script>
+    <script defer src="js/main.js?v=20261129b"></script>
 </body>
 </html>

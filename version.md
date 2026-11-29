@@ -1,3 +1,6 @@
+## 29.11.2026 (3)
+ - sảnh: sắp xếp lại tab chế độ: ⚔️ Sinh tồn (chọn sẵn) → 🏔️ Leo map → 💣 Boom → 🎯 Săn bia → 🏃 Chạy
+
 ## 29.11.2026 (2)
  - sảnh: nút "🎮 Chế độ chơi" chỉ mở bảng chọn map; mỗi map có nút "▶ Vào chơi" riêng để vào game, bấm phần chữ của map để xem chi tiết; Level 2 sinh tồn khi chưa mở hiện "🔒 Khóa"
  - sinh tồn: viền skill đứng yên khi không có quái (không còn quay giật); vòng băng và lốc xoáy chỉ tung khi có quái trong tầm
@@ -53,5 +56,6 @@
 
 ⭐ chỉnh view chế độ temple run sang thành chạy ngang
 
+⭐ thêm chế độ Cờ công sở (clone từ game cờ công sở ở repo khác)
 ⭐ thêm chế độ thủ thành
 ⭐ thêm chế độ mario
