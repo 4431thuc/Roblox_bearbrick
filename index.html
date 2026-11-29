@@ -162,6 +162,60 @@
             background: rgba(8, 145, 178, 0.3);
             border-color: #67e8f9;
         }
+        /* Thẻ map: bấm phần chữ để xem chi tiết, bấm nút ▶ Vào chơi để vào game. */
+        .mode-map-card {
+            display: flex;
+            align-items: stretch;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(103, 232, 249, 0.3);
+            background: rgba(30, 41, 59, 0.8);
+            overflow: hidden;
+        }
+        .mode-map-card:hover, .mode-map-card:focus-within {
+            border-color: #67e8f9;
+        }
+        .mode-map-card .mode-map-button {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+        .mode-map-card .mode-map-button:hover, .mode-map-card .mode-map-button:focus-visible {
+            background: rgba(8, 145, 178, 0.22);
+        }
+        .mode-map-info-hint {
+            display: block;
+            margin-top: 0.2rem;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #67e8f9;
+        }
+        .mode-play-button {
+            flex-shrink: 0;
+            align-self: center;
+            margin: 0.45rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: 0.65rem;
+            background: linear-gradient(135deg, #22d3ee, #34d399);
+            color: #020617;
+            font-size: 0.75rem;
+            font-weight: 900;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(34, 211, 238, 0.35);
+            transition: transform 0.08s ease, filter 0.15s ease;
+        }
+        .mode-play-button:hover, .mode-play-button:focus-visible {
+            filter: brightness(1.12);
+        }
+        .mode-play-button:active {
+            transform: scale(0.94);
+        }
+        .mode-play-button[data-locked="true"] {
+            background: rgba(71, 85, 105, 0.85);
+            color: #cbd5e1;
+            box-shadow: none;
+        }
         #map-info-modal {
             touch-action: pan-y;
         }
@@ -523,7 +577,7 @@
             <div class="menu-dock-column">
                 <!-- Toggle button: Chọn Game / Chế Độ Chơi -->
                 <button id="btn-toggle-game-modes" type="button" aria-expanded="false" class="w-full glass-panel hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 text-xs font-bold px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition active:scale-95 pointer-events-auto">
-                    <span class="pointer-events-none">🎮 <span class="menu-long-label">CHƠI GAME 🎳</span><span class="menu-short-label">Game</span></span>
+                    <span class="pointer-events-none">🎮 <span class="menu-long-label">Chế độ chơi</span><span class="menu-short-label">Chế độ</span></span>
                     <span id="game-modes-toggle-icon" class="text-[10px] font-bold pointer-events-none">▼</span>
                 </button>
 
@@ -534,7 +588,7 @@
                             <div class="text-[10px] uppercase tracking-widest font-bold text-cyan-300">Chọn cuộc phiêu lưu</div>
                             <div class="text-sm font-black text-white">Chế độ chơi</div>
                         </div>
-                        <span class="text-[10px] text-slate-400">Chọn map để xem chi tiết</span>
+                        <span class="text-[10px] text-slate-400 text-right">Bấm ▶ Vào chơi để bắt đầu</span>
                     </div>
                     <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-5 gap-1.5 mb-2">
                         <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-climb">🏔️ Leo map</button>
@@ -603,7 +657,7 @@
                 <p id="map-info-progress" class="text-xs font-bold text-amber-200 bg-slate-950/60 rounded-xl p-3 mt-3"></p>
                 <div class="flex justify-end gap-2 mt-4">
                     <button id="map-info-cancel" type="button" class="rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-slate-300 hover:bg-white/10">Quay lại</button>
-                    <button id="map-info-play" type="button" class="rounded-xl bg-cyan-400 px-5 py-2 text-sm font-black text-slate-950 hover:bg-cyan-300">Vào game</button>
+                    <button id="map-info-play" type="button" class="rounded-xl bg-cyan-400 px-5 py-2 text-sm font-black text-slate-950 hover:bg-cyan-300">▶ Vào chơi</button>
                 </div>
             </div>
         </div>
@@ -7070,6 +7124,8 @@
             lifeAcc: 0,
             zoom: 1,
             skillCd: {},
+            skillIdle: {},
+            atkIdle: false,
             atkTotal: 1,
             armorRing: null,
             playerBar: null,
@@ -8956,11 +9012,15 @@
                 const id = el.dataset.ring;
                 let p = 1;
                 if (id === 'weapon') {
-                    p = 1 - surv.atkTimer / (surv.atkTotal || 1);
+                    p = surv.atkIdle ? 1 : 1 - surv.atkTimer / (surv.atkTotal || 1);
                 } else if (id.startsWith('skill:')) {
                     const key = id.slice(6);
-                    const total = surv.skillCd[key] || 0.5;
-                    p = 1 - (surv.skillTimers[key] ?? total) / total;
+                    if (!SURV_SKILL_CASTERS[key] || surv.skillIdle[key]) {
+                        p = 1;
+                    } else {
+                        const total = surv.skillCd[key] || 0.5;
+                        p = 1 - (surv.skillTimers[key] ?? total) / total;
+                    }
                 } else if (id.startsWith('buff:')) {
                     const key = id.slice(5);
                     p = (surv.buffs[key] || 0) / SURV_ITEMS[key].time;
@@ -9142,8 +9202,10 @@
             const targets = survFindTargets(1 + (state.survivorWeapon === 'sword' ? 0 : extra), acquire);
             if (!targets.length) {
                 surv.atkTimer = 0.05;
+                surv.atkIdle = true;
                 return;
             }
+            surv.atkIdle = false;
             surv.atkTotal = surv.atkTimer = weapon.interval / (1 + 0.12 * (surv.stats.atkspd || 0)) / (surv.buffs.frenzy > 0 ? 2 : 1);
             const primary = targets[0];
             const pdx = primary.x - state.pos.x;
@@ -9374,6 +9436,7 @@
 
         function castSurvivorIce(lv) {
             const maxR = (5 + 0.8 * lv) * survSkillArea();
+            if (!survFindTargets(1, maxR + 1.5).length) return false;
             const dmg = 12 + 6 * lv;
             const ox = state.pos.x;
             const oz = state.pos.z;
@@ -9425,6 +9488,7 @@
             const count = 1 + Math.floor((lv - 1) / 2) + survSkillProj();
             const radius = 1.9 * survSkillArea();
             const targets = survRandomTargets(count, 18);
+            if (!targets.length) return false;
             for (let i = 0; i < count; i++) {
                 let dirA;
                 if (targets[i]) dirA = Math.atan2(targets[i].z - state.pos.z, targets[i].x - state.pos.x);
@@ -9642,28 +9706,37 @@
                 const cast = caster.cast(lv);
                 if (cast) surv.skillCd[key] = survSkillCd(caster.cd(lv));
                 surv.skillTimers[key] = cast ? surv.skillCd[key] : 0.25;
+                // Không có mục tiêu: chiêu đã sẵn sàng, giữ viền đầy thay vì nhảy liên tục.
+                surv.skillIdle[key] = !cast;
             });
             updateSurvivorTornados(dt);
             updateSurvivorWaterOrbs(dt);
         }
 
         // ---------- thẻ nâng cấp ----------
+        // Tầm của chiêu: nhân vật cận chiến (thương, kiếm) ưu tiên chiêu tầm gần và nâng cấp đánh thường.
+        const SURV_SKILL_REACH = { water: 'near', wind: 'near', ice: 'near', earth: 'mid', fire: 'far', thunder: 'far' };
+        const SURV_MELEE_REACH_WEIGHT = { near: 1.8, mid: 1, far: 0.4 };
+        const SURV_MELEE_ATK_WEIGHT = 1.6;
+
         function survBuildCardPool() {
             const pool = [];
             const owned = Object.keys(surv.skills);
+            const melee = state.survivorWeapon !== 'bow';
+            const reachWeight = key => (melee ? SURV_MELEE_REACH_WEIGHT[SURV_SKILL_REACH[key]] || 1 : 1);
             Object.entries(SURV_SKILLS).forEach(([key, def]) => {
                 const lv = surv.skills[key] || 0;
                 if (!lv && owned.length < SURV_MAX_SKILLS) {
-                    pool.push({ kind: 'skill', key, weight: owned.length < 3 ? 1.6 : 0.9, isNew: true, icon: def.icon, title: def.name, level: 1, desc: def.desc(1), color: def.color });
+                    pool.push({ kind: 'skill', key, weight: (owned.length < 3 ? 1.6 : 0.9) * reachWeight(key), isNew: true, icon: def.icon, title: def.name, level: 1, desc: def.desc(1), color: def.color });
                 } else if (lv && lv < SURV_SKILL_MAX) {
-                    pool.push({ kind: 'skill', key, weight: 1.4, isNew: false, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(lv + 1), color: def.color });
+                    pool.push({ kind: 'skill', key, weight: 1.4 * reachWeight(key), isNew: false, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(lv + 1), color: def.color });
                 }
             });
             Object.entries(SURV_STATS).forEach(([key, def]) => {
                 const lv = surv.stats[key] || 0;
                 if (lv >= def.max) return;
                 const isAtk = key.startsWith('atk_');
-                pool.push({ kind: 'stat', key, weight: isAtk ? 1.0 : 0.75, isNew: lv === 0, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(lv + 1), color: def.color || (isAtk ? '#fda4af' : '#a5b4fc') });
+                pool.push({ kind: 'stat', key, weight: isAtk ? (melee ? SURV_MELEE_ATK_WEIGHT : 1.0) : 0.75, isNew: lv === 0, icon: def.icon, title: def.name, level: lv + 1, desc: def.desc(lv + 1), color: def.color || (isAtk ? '#fda4af' : '#a5b4fc') });
             });
             return pool;
         }
@@ -9674,7 +9747,8 @@
             if (!Object.keys(surv.skills).length) {
                 const skillCards = pool.filter(c => c.kind === 'skill');
                 if (skillCards.length) {
-                    const c = skillCards[Math.floor(Math.random() * skillCards.length)];
+                    let r = Math.random() * skillCards.reduce((sum, card) => sum + card.weight, 0);
+                    const c = skillCards.find(card => (r -= card.weight) <= 0) || skillCards[skillCards.length - 1];
                     picks.push(c);
                     pool.splice(pool.indexOf(c), 1);
                 }
@@ -9889,6 +9963,8 @@
             surv.skillDmgWave = {};
             surv.zoom = 1;
             surv.skillCd = {};
+            surv.skillIdle = {};
+            surv.atkIdle = false;
             surv.atkTotal = 1;
             surv.armorRing = null;
             surv.playerBar = createSurvivorPlayerBar();
@@ -11459,6 +11535,11 @@
                 const wins = state.survivorWins[mapId] || 0;
                 const locked = mapId === 'map2' && (state.survivorWins.map1 || 0) < 1;
                 const cfg = SURVIVOR_LEVELS[mapId];
+                const playButton = document.getElementById(`btn-start-survivor-${mapId}-play`);
+                if (playButton) {
+                    playButton.dataset.locked = String(locked);
+                    playButton.textContent = locked ? '🔒 Khóa' : '▶ Vào chơi';
+                }
                 document.getElementById(`survivor-${mapId}-progress`).textContent = locked
                     ? '🔒 Thắng Level 1 để mở khóa'
                     : `15 ải • Máu quái x${cfg.hpMul} • ${wins > 0 ? `Đã thắng ${wins} lần ✅` : 'Chưa chinh phục'}`;
@@ -13102,8 +13183,39 @@
             if (restoreFocus && selectedMap) document.getElementById(selectedMap.button).focus();
             selectedMap = null;
         }
+        // Vào game thật sự chỉ qua nút ▶ Vào chơi (trên thẻ map hoặc trong hộp chi tiết).
+        function launchMapChoice(choice) {
+            if (!choice) return;
+            if (choice.mode === 'survivor' && choice.map === 'map2' && (state.survivorWins.map1 || 0) < 1) {
+                sound.playDamage();
+                showToast('🔒 Hãy vượt 15 ải Level 1 để mở khóa Level 2!');
+                return;
+            }
+            closeMapInfo(false);
+            startGameMode(choice.mode, choice.map);
+        }
         mapChoices.forEach(choice => {
-            document.getElementById(choice.button).addEventListener('click', () => {
+            const infoButton = document.getElementById(choice.button);
+            const card = document.createElement('div');
+            card.className = 'mode-map-card';
+            infoButton.parentNode.insertBefore(card, infoButton);
+            card.appendChild(infoButton);
+            const hint = document.createElement('span');
+            hint.className = 'mode-map-info-hint';
+            hint.textContent = 'ⓘ Xem chi tiết';
+            infoButton.appendChild(hint);
+            const playButton = document.createElement('button');
+            playButton.type = 'button';
+            playButton.id = `${choice.button}-play`;
+            playButton.className = 'mode-play-button';
+            playButton.textContent = '▶ Vào chơi';
+            playButton.setAttribute('aria-label', `Vào chơi ${choice.title}`);
+            playButton.addEventListener('click', event => {
+                event.stopPropagation();
+                launchMapChoice(choice);
+            });
+            card.appendChild(playButton);
+            infoButton.addEventListener('click', () => {
                 selectedMap = choice;
                 document.getElementById('map-info-mode').textContent = choice.modeName;
                 document.getElementById('map-info-title').textContent = choice.title;
@@ -13133,16 +13245,7 @@
                 }
             }
         });
-        document.getElementById('map-info-play').addEventListener('click', () => {
-            if (!selectedMap) return;
-            const { mode, map } = selectedMap;
-            if (mode === 'survivor' && map === 'map2' && (state.survivorWins.map1 || 0) < 1) {
-                showToast('🔒 Hãy vượt 15 ải Level 1 để mở khóa Level 2!');
-                return;
-            }
-            closeMapInfo(false);
-            startGameMode(mode, map);
-        });
+        document.getElementById('map-info-play').addEventListener('click', () => launchMapChoice(selectedMap));
         ['spear', 'bow', 'sword'].forEach(weapon => {
             document.getElementById(`survivor-weapon-${weapon}`).addEventListener('click', () => setSurvivorWeapon(weapon));
         });
