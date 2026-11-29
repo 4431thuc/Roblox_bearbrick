@@ -1,3 +1,9 @@
+## 29.11.2026 (2)
+ - sảnh: nút "🎮 Chế độ chơi" chỉ mở bảng chọn map; mỗi map có nút "▶ Vào chơi" riêng để vào game, bấm phần chữ của map để xem chi tiết; Level 2 sinh tồn khi chưa mở hiện "🔒 Khóa"
+ - sinh tồn: viền skill đứng yên khi không có quái (không còn quay giật); vòng băng và lốc xoáy chỉ tung khi có quái trong tầm
+ - sinh tồn: cầm Thương/Kiếm thì thẻ chiêu tầm gần (nước, gió, băng) và nâng cấp đánh thường ra nhiều hơn, lửa và sét ít hơn
+ - code: tách `index.html` thành 29 file trong `js/` (core, characters, world, modes, game, main) để dễ thêm chế độ, nhân vật, skin; thêm `CLAUDE.md` và viết lại `treemap.md`
+
 ## 01.12.2026
  - thanh máu quái và boss: máu trắng trên nền xám đậm để dễ nhìn
  - mỗi nút chiêu (và vũ khí) có số sát thương đã gây trong ải; sang ải mới số này reset, chiêu cao nhất được tô vàng; kết trận hiện tổng sát thương cả trận theo từng chiêu

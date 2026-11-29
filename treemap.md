@@ -1,109 +1,108 @@
 # Roblox Bearbrick 3D World — Code Treemap
 
-Tài liệu định hướng nhanh cho agent/contributor trước khi sửa game. Mã nguồn runtime hiện tập trung trong một file: [`index.html`](./index.html). Dùng tên section hoặc hàm để tìm trong source; vị trí dòng thay đổi theo các lần cập nhật.
+Bản đồ code cho agent/contributor. **Đọc file này trước, sau đó chỉ mở đúng file cần sửa**, không đọc toàn bộ repo. Số dòng là ước lượng và thay đổi theo các lần cập nhật; tìm theo tên hàm/hằng.
 
 ## 1. Cấu trúc repository
 
 ```text
 Roblox_bearbrick/
-├── index.html    # UI, stylesheet, Three.js scene và toàn bộ logic game
-├── README.md     # Tên dự án và tác giả
-├── rulegame.md   # Mô tả gameplay/controls
-└── treemap.md    # Bản đồ cấu trúc mã nguồn
+├── index.html                 # HTML + CSS + markup sảnh/HUD/modal; nạp Three.js rồi các file js theo thứ tự
+├── js/
+│   ├── core/
+│   │   ├── audio.js           # SoundEngine (Web Audio thủ tục) + instance `sound`
+│   │   ├── scene.js           # scene, perspectiveCamera, bomberCamera, renderer, backdrop Galaxy/Noel, hemiLight, dirLight
+│   │   └── textures.js        # texture canvas (stud, cỏ, nhãn dầu gội, logo VIP), mesh chai dầu gội
+│   ├── characters/
+│   │   ├── skins.js           # SKINS: 13 skin (màu, giá, VIP)
+│   │   └── bearbrick.js       # class BearbrickCharacter + instance `player` (cuối file)
+│   ├── world/
+│   │   └── world-core.js      # worldGroup + registry, clearWorld, platform/tường/hồ/ray/vòng xoay, BOMBER_MAP_1/2, trang trí, sảnh
+│   ├── modes/
+│   │   ├── runner.js          # Chạy ngang 3 làn
+│   │   ├── bomber.js          # Đặt bom (quái, Boss, bom, vật phẩm)
+│   │   ├── climb.js           # buildClimbMap1 / buildClimbMap2
+│   │   ├── hunt.js            # HUNT_MAPS, buildHuntArenaMap, sinh bia
+│   │   ├── hunt-weapons.js    # súng laser/tia sét, bom dầu gội, đạn
+│   │   └── survivor/          # Sinh tồn "Hiệp Khách Giang Hồ" (xem mục 4)
+│   ├── game/
+│   │   ├── state.js           # `state`, HUD chung, toast, sát thương/thua/thắng, updateMenuStatsUI
+│   │   ├── shop.js            # shop skin, icon skin canvas, vũ khí Boom, chọn vũ khí Sinh tồn
+│   │   ├── save.js            # LocalSaveManager (localStorage + JSON), DEFAULT_UNLOCKED_SKINS, `saveManager`
+│   │   ├── flow.js            # VICTORY/LOSE, START, enterMainMenu, startGameMode, tạm dừng/thoát
+│   │   ├── input.js           # bàn phím, chuột, chạm, joystick, runner swipe, zoom sinh tồn
+│   │   ├── menu.js            # tab chế độ, hình minh họa, thẻ map + nút ▶ Vào chơi, hộp chi tiết, nút sảnh
+│   │   ├── physics.js         # chướng ngại động, vật lý AABB, updateCamera theo từng mode, gem
+│   │   └── minimap.js         # radar (săn bia + sinh tồn)
+│   └── main.js                # animate(), resize, nạp save, khởi động
+├── CLAUDE.md                  # quy tắc ngắn cho agent
+├── README.md                  # giới thiệu, chế độ, điều khiển (cho người chơi)
+├── rulegame.md                # luật chơi chi tiết từng chế độ
+├── treemap.md                 # file này
+└── version.md                 # nhật ký thay đổi theo ngày
 ```
 
-`index.html` chạy trực tiếp trên trình duyệt; không có bundler hay thư mục `src/`. Trang tải Tailwind CSS, Inter và Three.js r160 qua CDN/import map. JavaScript nằm trong một `<script type="module">`.
+## 2. Cách nạp code (quan trọng khi thêm file)
 
-## 2. UI và runtime
+- `<head>` có import map trỏ `three@0.160.0` (unpkg). Một `<script type="module">` nhỏ ở cuối `index.html` gán `window.THREE` và `window.RoundedBoxGeometry`.
+- Các file trong `js/` là **script thường** (`<script defer src="...">`), không có `import/export`. Chúng chạy **đúng thứ tự khai báo trong `index.html`**, sau module Three.js, và dùng chung một global scope: `const`/`let`/`function`/`class` cấp cao nhất ở file này dùng được ở file khác.
+- Mỗi file bắt đầu bằng `'use strict';` và một dòng mô tả.
+- **Quy tắc thứ tự:** code chạy ngay lúc nạp (lệnh cấp cao nhất, ví dụ `const player = new BearbrickCharacter(...)`, `modeTabs.forEach(drawModeArt)`) chỉ được dùng thứ đã khai báo ở file **trước**. Code bên trong hàm (sự kiện, `animate`, `startGameMode`) dùng được mọi thứ.
+- Thêm file mới: thêm thẻ `<script defer src="js/...js?v=...">` đúng vị trí trong `index.html`.
+- **Khi deploy:** đổi giá trị `?v=` (đang là ngày, ví dụ `?v=20261129`) ở tất cả thẻ script để điện thoại không dùng file cũ trong cache.
+- Không có build/bundler. Chạy được bằng `file://` và GitHub Pages (deploy từ nhánh `main`). Cần mạng để tải Tailwind, Inter, Three.js.
 
-### HTML/CSS
+## 3. Biến toàn cục chính
 
-- `<head>`: CSS toàn cục, responsive/mobile controls, glass-panel và scrollbar theme.
-- `#canvas-container`: WebGL canvas do Three.js tạo.
-- Backdrop Galaxy/Noel được tạo riêng trong `scene` (không thuộc `worldGroup`), nên vẫn xuất hiện ở cả sảnh và mọi map. Noel thêm mây đêm, tuyết và xe tuần lộc.
-- `#main-menu-overlay`: sảnh, điểm/thành tích, cửa hàng skin, tab phụ kiện/vũ khí, chọn chế độ và bản đồ.
-- `#gameplay-hud`: HP/objective, avatar drawer, pointer lock, radar, bàn phím hướng dẫn và nút cảm ứng.
-- `#result-modal`, `#exit-confirm-modal`: kết quả trận đấu và xác nhận thoát có pause.
-- `#minimap-canvas`: radar 2D; `#xray-markers-layer`: chỉ báo bia nguy hiểm xuyên tường.
+| Tên | File | Ý nghĩa |
+|---|---|---|
+| `state` | game/state.js | Trạng thái chung: `screen` (`menu`/`playing`), `gameMode` (`climb`/`hunt`/`runner`/`bomber`/`survivor`), máu, vị trí, input, tiến trình từng mode, skin, vũ khí, ví gem/mục tiêu |
+| `surv` | modes/survivor/config.js | Trạng thái một trận Sinh tồn (quái, chiêu, chỉ số, ải, buff, giáp, thống kê sát thương...) |
+| `player` | characters/bearbrick.js | Nhân vật duy nhất (`player.root` là THREE.Group) |
+| `scene`, `camera`, `perspectiveCamera`, `bomberCamera`, `renderer`, `dirLight`, `spaceBackdrop` | core/scene.js | Three.js |
+| `worldGroup`, `colliders`, `stars`, `targets`... | world/world-core.js | Đối tượng của map hiện tại, dọn bằng `clearWorld()` |
+| `sound` | core/audio.js | `sound.playHit()`, `playShoot()`, `playStarCollect()`, `syncBackgroundMusic()`... |
+| `saveManager` | game/save.js | `saveNow()`, `scheduleSave()`, `buildPayload()`, `applyLoadedData()` |
 
-### Khởi tạo và vòng lặp
+Tiền tố theo mode: `surv*`/`SURV_*` (sinh tồn), `bomber*`/`BOMBER_*`, `runner*`/`RUNNER_*`; săn bia dùng `targets`, `bullets`, `shampooBombs`.
 
-- Tạo `scene`, `camera`, `renderer`, ánh sáng và nền chủ đề ở section 2.
-- `createSpaceBackdrop()` dựng các model nền dùng chung; `updateSpaceBackdrop()` quay hành tinh/mặt trăng, cho tàu bay theo quỹ đạo, sinh sao băng hoặc cập nhật tuyết/mây/xe tuần lộc Noel.
-- `setBackgroundTheme()` đổi theme từ panel Background ở sảnh và lưu lựa chọn.
-- `SoundEngine` phát BGM procedural theo theme Galaxy/Noel và mode sảnh/trận; audio bắt đầu sau tương tác đầu tiên để tuân thủ autoplay policy của trình duyệt.
-- Đọc save, dựng sảnh qua `enterMainMenu()`, rồi gọi `animate()` khi trang tải.
-- Mỗi frame, nếu không pause: cập nhật obstacle, vật lý, animation nhân vật, projectile/collectible, camera và radar; cuối cùng render Three.js.
-- `startGameMode(mode, mapId)` dựng world và reset state cho trận mới. Hàm này được gọi từ nút chọn mode/map và nút chơi lại; yêu cầu Pointer Lock ngay trong thao tác bắt đầu.
-- `pauseForExitConfirmation()` bật `state.isPaused`; vòng lặp tiếp tục render nhưng bỏ qua update gameplay. `resumeFromExitConfirmation()` tiếp tục trận, còn xác nhận thoát gọi `enterMainMenu()`.
+## 4. Chế độ Sinh tồn (`js/modes/survivor/`)
 
-## 3. Bản đồ section JavaScript trong `index.html`
+| File | Nội dung | Tìm nhanh |
+|---|---|---|
+| config.js | Hằng số và cấu hình | `SURVIVOR_LEVELS` (level map, theme, hệ số máu/sát thương, kiểu quái thêm), `SURV_ENEMY_TYPES`, `SURV_WEAPONS`, `SURV_SKILLS`, `SURV_STATS`, object `surv` |
+| world.js | Map vô tận theo chunk 40×40 | `survRiverZ`, `buildSurvivorChunk`, `updateSurvivorChunks`, `buildSurvivorEnemyGeometries`, `createSurvivorGfx` |
+| effects.js | SFX giới hạn tần suất, số sát thương, fx | `survSfx`, `survShowPopup`, `survAddFx`, `survSpawnBurst`, `survMakeBolt` |
+| enemies.js | Quái và Boss | `spawnSurvivorEnemy`, `survPickEnemyType`, `startSurvivorWave`, `updateSurvivorSpawning`, `updateSurvivorEnemies`, `updateSurvivorBoss`, `survDamageEnemy` (sát thương, chí mạng, hút máu, rung, ghi thống kê theo `opts.src`), `survHurtPlayer` (giáp ảo, khiên) |
+| items.js | EXP và vật phẩm | `survDropOrb`, `SURV_ITEMS`, `SURV_ITEM_EVERY` (20 quái/1 món), `applySurvivorItem`, bom băng/lửa/sét, buff |
+| extras.js | Phần bổ sung UI và hệ thống | hút máu `SURV_LIFESTEAL_PCT`, thanh máu nhân vật, vòng giáp ảo, cột kỹ năng `updateSurvivorSkillColumn` + viền `updateSurvivorRings`, skin vũ khí `SURV_WEAPON_SKINS`, radar `renderSurvivorRadar`, thống kê `survRecordSkillDamage`, hồi sinh `reviveSurvivor` (`SURV_REVIVE_COST`) |
+| combat.js | Đánh thường + 6 chiêu | `updateSurvivorBasicAttack`, `survSpearThrust`/`survFireArrow`/`survSwordSlash`, `castSurvivorFire/Ice/Wind/Thunder/Earth`, nước = `updateSurvivorWaterOrbs`, `SURV_SKILL_CASTERS`, `updateSurvivorSkills` |
+| cards.js | Thẻ lên cấp | `SURV_SKILL_REACH` + `SURV_MELEE_REACH_WEIGHT` (thương/kiếm ưu tiên chiêu gần), `survBuildCardPool`, `survPickCards`, `openSurvivorLevelUp`, `chooseSurvivorCard` |
+| game.js | Vòng đời trận | `updateSurvivorHUD`, `showSurvivorBanner`, `disposeSurvivorWorld`, `startSurvivorGame`, `survCameraDistance`, `updateSurvivorPlayer`, `updateSurvivorWorld` (vòng lặp mỗi frame), `completeSurvivorWave`, `completeSurvivorMap` |
 
-| Section trong source | Trách nhiệm và điểm vào chính |
-|---|---|
-| 1. Pure Code Web Audio API Sound Engine | `SoundEngine`: SFX và BGM procedural theo theme/mode |
-| 2. Three.js Scene, Space-Obby Sky & Lighting | Scene/camera/renderer, Galaxy và Noel backdrop |
-| 3. Procedural Textures | Studs, cỏ, nhãn shampoo, logo VIP |
-| 4. Bearbrick Character Builder & Skin Catalog | `SKINS`, `BearbrickCharacter`, dựng/animation nhân vật |
-| 5. World Builders | World registries, collision helpers, map builders và trang trí lobby theo theme |
-| 6. Weapons | Mục tiêu hunt (bia kẹo khi Noel), súng, bom, hiệu ứng và projectile |
-| 7. Player State, HUD, Skin Shop & Save System | `state`, theme selection, HUD, skin shop, `LocalSaveManager`, chuyển màn hình |
-| Input & UI Event Handlers | Keyboard, mouse/pointer lock, touch/joystick và button bindings |
-| 8. Obstacle Updates, AABB Physics & HP Regen | Obstacle animation, tuần lộc map/lobby, physics, HP và camera |
-| 9. Camera-Relative Rotating 2D Radar Mini-Map | `renderMiniMap()`: tường, gem, bia và mũi tên chỉ bia ngoài phạm vi |
-| 10. Main Animation Loop & Initialization | `animate()`, backdrop update, load save và khởi chạy |
+Nguồn sát thương (`opts.src` trong `survDamageEnemy`): `weapon`, `fire`, `ice`, `wind`, `water`, `thunder`, `earth`. Vật phẩm và buff không ghi thống kê.
 
-## 4. Chức năng theo subsystem
+## 5. Luồng chạy
 
-### World và va chạm
+- Khởi động (`main.js`): `saveManager.loadFromStorage()` → `setBackgroundTheme()` → `enterMainMenu()` → `animate()` khi trang tải xong.
+- Vào trận: nút **▶ Vào chơi** trên thẻ map (menu.js `launchMapChoice`) → `startGameMode(mode, mapId)` (flow.js) dựng map, đặt HUD theo mode.
+- Mỗi frame `animate()`: `updateSpaceBackdrop` → `updateDynamicObstacles` → `updatePhysics` (rẽ nhánh `updateRunnerPhysics` / `updateBomberPlayerPhysics` / `updateSurvivorPlayer`) → `updateBomberVisuals` → `updateSurvivorWorld` → `updateResultPresentation` → `player.animate` → `updateBombAimPreview` → `updateProjectiles` → `updateCollectibles` → `updateCamera` → `renderMiniMap` → render.
+- Kết thúc: `triggerGameOver()` / `completeCurrentMap()` (state.js), `completeSurvivorMap()`, `beginResultPresentation()` (flow.js) rồi hiện `#result-modal`.
+- Thoát: `pauseForExitConfirmation()` → `enterMainMenu()` (gọi `clearWorld()`, `disposeSurvivorWorld()` được gọi bên trong).
 
-- `worldGroup`: nhóm mesh của world hiện tại; `clearWorld()` dọn world và các registry trước khi dựng map khác.
-- `addPlatformBlock(...)`: tạo platform/tường, mesh và AABB collider. Với tường maze cần `recordMiniMapWall = true` để đăng ký radar và camera occlusion.
-- Registry chính: `colliders`, `platformMeshes`, `stars`, `targets`, `rollingRails`, `sweeperSpinners`, `miniMapWalls`, `cameraOccluders`, `huntSpawnPoints`, `healingPools`.
-- Builders: `buildMenuShowcaseWorld()`, `buildClimbMap1()`, `buildClimbMap2()`, `buildHuntArenaMap()`, `buildRunnerWorld()`, `startSurvivorGame()`.
-- `addClimbDifficultyExtension()` mở rộng tháp theo độ khó bằng platform trượt/vòng xoay xen kẽ; Map 2 giữ ray dẫn ngang, chỉ mặt trượt nghiêng 15° và collider tạo lực trượt xuống dốc.
-- `buildChristmasMapDecorations()` thêm cây thông, mảng tuyết và tuần lộc chuyển động cho hai map climb khi theme Noel được chọn.
-- `buildLobbyThemeDecorations()` thêm UFO/người ngoài hành tinh cho Galaxy hoặc cây thông, tuần lộc, quà, gậy kẹo và tất chân cho Noel.
-- `updateCameraOcclusion()` làm mờ tường chắn camera. Khi bắn, các tường đang mờ được bỏ qua trong chọn điểm ngắm và kiểm tra va chạm projectile.
+## 6. Checklist mở rộng
 
-### Gameplay và input
+- **Thêm chế độ chơi:** tạo `js/modes/<ten>.js` (builder + update), thêm thẻ script cùng nhóm `modes`; `index.html`: tab `mode-tab-<ten>`, panel, nút map; `menu.js`: `modeTabs`, `drawModeArt`, `mapChoices`; `flow.js`: nhánh trong `startGameMode` và ẩn/hiện HUD; `physics.js`: nhánh `updatePhysics`, `updateCamera`; `main.js`: gọi update mỗi frame nếu cần; `state.js`: `updateObjectiveHUD`, `triggerGameOver`, `updateMenuStatsUI`; `save.js` nếu có tiến trình; cập nhật README/rulegame/version/treemap.
+- **Thêm skin nhân vật:** `skins.js` (entry), `bearbrick.js` `buildVipAccessories`, `shop.js` `drawSkinAvatarIcon`; skin miễn phí thì thêm vào `DEFAULT_UNLOCKED_SKINS` (save.js).
+- **Thêm skin vũ khí Sinh tồn:** `SURV_WEAPON_SKINS` trong survivor/extras.js (bảng màu `shaft/gold/glow/aura/tassel/wood/steel/plate`).
+- **Thêm chiêu Sinh tồn:** `SURV_SKILLS` (config.js), hàm cast + entry `SURV_SKILL_CASTERS` (combat.js, nhớ `src` khi gọi `survDamageEnemy`), tầm trong `SURV_SKILL_REACH` (cards.js).
+- **Thêm quái Sinh tồn:** `SURV_ENEMY_TYPES` (config.js), geometry trong `buildSurvivorEnemyGeometries` (world.js), `SURV_BAR_HEIGHT` (extras.js), tỉ lệ trong `survPickEnemyType` (enemies.js).
+- **Thêm vật phẩm Sinh tồn:** `SURV_ITEMS` + nhánh trong `applySurvivorItem` (items.js).
+- **Thêm level map Sinh tồn:** phần tử mới trong `SURVIVOR_LEVELS` + nút map trong `index.html` + `mapChoices`.
+- **Thêm dữ liệu lưu:** `buildPayload` / `applyLoadedData` / `resetAllData` trong save.js, tăng `version`.
+- **Sửa map Bomber/Săn bia:** ma trận `BOMBER_MAP_1/2` (world/world-core.js), `HUNT_MAPS` (modes/hunt.js).
 
-- `state.gameMode`: `climb` | `hunt` | `runner` | `bomber` | `survivor`; `state.climbMapId`: `map1`/`map2`.
-- Survivor (section *5c* trong source): toàn bộ trạng thái trận nằm trong object `surv`. `SURVIVOR_LEVELS` (cấu hình level map + theme), `SURV_ENEMY_TYPES`, `SURV_WEAPONS`, `SURV_SKILLS`, `SURV_STATS`. Map vô tận: `updateSurvivorChunks()` / `buildSurvivorChunk()` (InstancedMesh cây cối, sông `survRiverZ()`, đường mỗi 150 đơn vị). Vòng lặp: `updateSurvivorWorld()` (spawn ải, quái, đánh thường, chiêu, đạn, EXP, fx). Thẻ nâng cấp: `openSurvivorLevelUp()` / `chooseSurvivorCard()`. Vật phẩm rơi: `SURV_ITEMS`, `SURV_ITEM_EVERY`, `survCountKillForItem()`, `survDropItem()`, `applySurvivorItem()`; buff tạm thời trong `surv.buffs`, cập nhật ở `updateSurvivorBuffs()`. Dọn dẹp: `disposeSurvivorWorld()` được gọi từ `clearWorld()`; ánh sáng/backdrop đi theo nhân vật khi ở mode này và được đặt lại khi rời mode.
-- Vũ khí cận chiến của nhân vật: `BearbrickCharacter.setMeleeWeapon('spear' | 'bow' | 'sword' | null)`, `triggerMeleeAttack()`, `animateMelee()`. Ở sảnh, skin `hiepkhach` cầm vũ khí sinh tồn đang chọn (`syncShowcaseWeapons()`).
-- Climb: `updatePhysics()`, `updateDynamicObstacles()`, `updateCollectibles()`.
-- Hunt: `spawnRandomHuntTarget()`, `getCrosshairWorldTarget()`, `shootLaser()`, `throwShampooBomb()`, `updateProjectiles()`.
-- Runner: `buildRunnerWorld()`, điều khiển đổi làn (A/D/joystick) và nhảy (Space).
-- Bomber: `startBomberGame()`, đặt bom (E/Space), phá thùng tìm nâng cấp.
-- Hunt có `map1` (bia đứng yên) và `map2` (bia di chuyển chậm); `state.huntMapLevels` lưu cấp riêng từng map. Mỗi lần thắng tăng level map đó và thêm 5 bia mục tiêu.
-- Climb có `state.climbMapLevels` độc lập cho hai map; `addClimbDifficultyExtension()` thêm 4 bậc xen kẽ ray trượt/vòng xoay (ô vòng xoay rộng 7.5 đơn vị) và gem cho mỗi ⭐ tăng thêm theo đường vòng lục giác bán kính cố định, không có trần level trong code.
-- `menu-maps-cleared` hiển thị tổng ⭐ của cả bốn map; badge hoàn thành cũ đã được bỏ.
-- PC: WASD/arrows di chuyển, Space nhảy; hunt dùng F bắn, G/Q đổi đạn, chuột phải giữ-ngắm/thả-ném bom; bomber dùng E/Space đặt bom.
-- Trong trận, Ctrl+Shift rồi nhấn H và P bật/tắt `state.isDevMode`; damage/knockback bị chặn, còn ArrowUp nhảy sang bậc kế tiếp hoặc hạ bia sắp nổ nhất.
-- Touch input gồm virtual joystick, camera drag và các nút nhảy/bắn/bom.
-- Nút **Thoát** pause trận và hỏi xác nhận trước khi về sảnh.
+## 7. Kiểm tra
 
-### Skin và cửa hàng
-
-- `SKINS` là catalog; `drawSkinAvatarIcon()` vẽ icon skin trên HTML canvas.
-- `getSkinCostLabel()`, `canAffordSkin()`, `handleSkinClick()` quản lý giá/mở khóa; `renderSkinShopUI()` dựng danh sách icon ở sảnh và avatar drawer.
-- Có 13 skin: 7 standard (`chrome`, `cyber`, `gold`, `pastel`, `lava`, `samurai`, `galaxy`) và 6 VIP 3D (`batman`, `thor`, `captain`, `spiderman`, `maczt`, `hiepkhach`).
-- Skin mặc định mở khóa: `chrome`, `cyber`, `maczt`, `hiepkhach`. Các skin VIP khác cần đồng thời `36 💎 + 50 🎯` (trừ `maczt` miễn phí).
-- Cửa hàng sảnh có tab skin, phụ kiện và skin vũ khí; hai tab sau hiện là placeholder.
-- `spawnRandomHuntTarget()` dựng bia kẹo khi `state.backgroundTheme === 'noel'`.
-
-### Lưu tiến trình
-
-- `LocalSaveManager` lưu trong `localStorage` key `roblox_bearbrick_3d_save_v4`; payload hiện ở version 8, chứa background theme và tiến trình difficulty/level của từng map.
-- `scheduleSave()` debounce autosave; có lưu ngay, reset, import và export JSON.
-- Khi thay đổi danh mục/unlock skin, kiểm tra `DEFAULT_UNLOCKED_SKINS` và logic migration trong `applyLoadedData()`.
-
-## 5. Hướng dẫn mở rộng
-
-- **Thêm map climb:** tạo builder cạnh `buildClimbMap1/2()`, nối vào `startGameMode()`, nút sảnh, spawn/respawn và `completedMaps`.
-- **Thêm mode:** cập nhật menu button + binding, nhánh `startGameMode()` (thêm case `runner`, `bomber`), HUD/objective, update loop, completion/result, minimap và save nếu có tiến trình mới.
-- **Thêm skin:** thêm catalog entry vào `SKINS` (7 standard + 5 VIP), xử lý chi tiết icon trong `drawSkinAvatarIcon()` nếu cần, rồi kiểm tra default unlock, giá và migration save.
-- **Thêm phụ kiện/skin vũ khí:** bắt đầu từ các panel tab placeholder và thêm riêng state, catalog, equip UI, render/asset logic và persistence.
-- **Sửa platform/tường:** dùng builder chung để mesh/collider/radar/camera-occlusion được đăng ký nhất quán.
-
-Không có test runner riêng trong repository; sau sửa JavaScript có thể kiểm tra cú pháp bằng Node trên nội dung module và dùng `git diff --check`.
+- Không có test runner. Kiểm tra cú pháp: `for f in $(find js -name '*.js'); do node --check "$f"; done` và `git diff --check`.
+- Chạy thử: mở `index.html` trong trình duyệt (cần mạng cho CDN). Lỗi thứ tự nạp sẽ hiện trong console lúc mở trang dạng `X is not defined`.
+- Playwright (môi trường không có mạng tới CDN): chuyển hướng `unpkg.com/three@0.160.0/...` sang gói npm `three@0.160.0`, `cdn.tailwindcss.com` sang `@tailwindcss/browser`; thêm một file script `defer` cuối trang để gán `window.__t = { state, surv, startGameMode, ... }` khi cần điều khiển game từ test.

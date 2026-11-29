@@ -51,6 +51,7 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
 - **Quái:** Thảo Khấu (đi bộ), Huyết Lang (chạy nhanh), Cung Thủ Tặc (bắn xa, giữ khoảng cách), Thanh Long (rồng bay, phun lửa), bầy quái đi chung từ một hướng. Boss ở ải 5 (Hổ Vương — lao húc có cảnh báo), ải 10 (Hỏa Long Vương — vòng cầu lửa + bắn quạt), ải 15 (Minh Hồn Ma Vương — lao húc, vòng cầu lửa, triệu hồi).
 - **Thông tin trên màn hình:** bảng ải/EXP nhỏ gọn phía trên, radar góc phải (quái đỏ, boss, vật phẩm), cột kỹ năng bên phải có viền hồi chiêu. Thanh máu nhân vật và quái nằm trên đầu; giáp ảo hiện thành vòng khiên quanh người.
 - **Sát thương theo chiêu:** nút chiêu hiện số sát thương trong ải (reset mỗi ải), kết trận hiện tổng cả trận. Hết máu có thể trả 5 💎 để hồi sinh tại ải đang chơi.
+- **Thẻ theo vũ khí:** cầm Thương hoặc Kiếm thì thẻ chiêu tầm gần (💧 nước, 🌪️ gió, ❄️ băng) và nâng cấp đánh thường ra nhiều hơn; 🔥 lửa và ⚡ sét ít hơn. Cung giữ tỉ lệ đều.
 - **Zoom:** lăn chuột (PC) hoặc hai ngón tay (điện thoại).
 - **Skin vũ khí:** tab Vũ khí trong shop có 3 skin cho mỗi nhóm thương, cung, kiếm.
 - **Vật phẩm rơi:** cứ hạ đủ **20 quái** (đếm 🎁 trên HUD) sẽ rơi 1 vật phẩm có cột sáng, đi qua để nhặt (tồn tại 35 giây, nhấp nháy khi sắp mất). Boss rơi thêm 🍗 và 1 bom. Máu dưới 50% thì dễ rơi đồ hồi máu hơn.
@@ -59,11 +60,11 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
   - Tiện ích: 🧲 Nam Châm Thần (hút toàn bộ EXP trên map).
   - Buff tạm thời: ⚡ Cuồng Nộ (x2 tốc đánh, hồi chiêu nhanh 50%, 10s), 🔥 Hỏa Vòng Hộ Thể (vòng lửa quanh người gây sát thương liên tục, 10s), 💢 Sát Khí (+60% sát thương, 10s), 👟 Khinh Công Phù (+50% tốc chạy, 8s), 🛡️ Kim Cang Thuẫn (bất tử 6s). Thời gian còn lại hiện trên HUD.
 - **Ải:** vượt **15 ải liên tiếp** là thắng map. Hết mỗi ải: **+1~3 💎** cộng thẳng vào kho (giữ lại cả khi thua), hồi 10% máu, hút hết EXP còn rơi.
-- **Level map:** Level 1 *Thảo Nguyên Giang Hồ*; thắng Level 1 mở **Level 2 *Rừng Phong Huyết Lang*** (máu quái x1.8, sát thương x1.5, nhanh hơn, thêm Man Tướng khổng lồ và Hỏa Dược Quỷ tự nổ, gem mỗi ải cao hơn). Thêm level mới: thêm phần tử vào `SURVIVOR_LEVELS` trong `index.html`.
+- **Level map:** Level 1 *Thảo Nguyên Giang Hồ*; thắng Level 1 mở **Level 2 *Rừng Phong Huyết Lang*** (máu quái x1.8, sát thương x1.5, nhanh hơn, thêm Man Tướng khổng lồ và Hỏa Dược Quỷ tự nổ, gem mỗi ải cao hơn). Thêm level mới: thêm phần tử vào `SURVIVOR_LEVELS` trong `js/modes/survivor/config.js`.
 
 ### Chỉnh bố cục map
 
-Trong `index.html`, sửa `BOMBER_MAP_1`, `BOMBER_MAP_2` hoặc `HUNT_MAPS.map1` / `HUNT_MAPS.map2`: mỗi chuỗi là một hàng, `0` là đường đi và `1` là tường; riêng Bomber còn có `2` là nước chặn di chuyển nhưng không chặn vụ nổ. Có thể đặt cả tường và nước trong một map Bomber. Hàng đi từ bắc xuống nam, cột từ tây sang đông. Bomber có 11×11 ô bên trong viền nước, mỗi ô 4 đơn vị, dùng `0`/`1`/`2`; Săn bia có 49×49 ô bên trong tường viền, mỗi ô 2 đơn vị, chỉ dùng `0`/`1`.
+Sửa `BOMBER_MAP_1`, `BOMBER_MAP_2` trong `js/world/world-core.js` hoặc `HUNT_MAPS.map1` / `HUNT_MAPS.map2` trong `js/modes/hunt.js`: mỗi chuỗi là một hàng, `0` là đường đi và `1` là tường; riêng Bomber còn có `2` là nước chặn di chuyển nhưng không chặn vụ nổ. Có thể đặt cả tường và nước trong một map Bomber. Hàng đi từ bắc xuống nam, cột từ tây sang đông. Bomber có 11×11 ô bên trong viền nước, mỗi ô 4 đơn vị, dùng `0`/`1`/`2`; Săn bia có 49×49 ô bên trong tường viền, mỗi ô 2 đơn vị, chỉ dùng `0`/`1`.
 
 Viền nước/tường, thùng Bomber, vị trí nhân vật, Boss, bia và các bục Săn bia được định nghĩa riêng, không nằm trong ma trận. Khi đổi tường, giữ các vị trí này thông thoáng, bảo đảm đường đi đủ rộng và các khu vực có thể tiếp cận; map Bomber cần ít nhất 6 ô trống có thể đến được ngoài vị trí người chơi và bot để đặt vật phẩm. Map 2 còn cần ít nhất 12 ô đường trống cùng màu trên bàn cờ ô xen kẽ để Boss chọn các ô nổ không kề cạnh, kể cả khi thùng chưa bị phá. Kiểm tra lại trong game.
 
@@ -130,7 +131,7 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 
 ## 🛠️ Công nghệ
 
-- **HTML5**, **CSS** (Tailwind CSS qua CDN), **JavaScript** (ES6 modules)
+- **HTML5**, **CSS** (Tailwind CSS qua CDN), **JavaScript** chia thành nhiều file trong thư mục `js/` (script thường, nạp theo thứ tự trong `index.html`; xem `treemap.md`)
 - **Three.js r160** (via unpkg CDN) cho đồ họa 3D
 - **Web Audio API** tạo âm thanh thủ tục (không cần file âm thanh ngoài)
 - **Google Fonts** (Inter)
@@ -142,7 +143,7 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 
 1. Mở tệp `index.html` trên trình duyệt web hiện đại (Chrome, Firefox, Edge, Safari)
 2. Đảm bảo kết nối internet để tải Tailwind CSS, Google Fonts, Three.js từ CDN
-3. Mở **Chế độ** ở sảnh, chọn tab chế độ rồi chọn map để xem thông tin; nhấn **Vào game** để bắt đầu
+3. Mở **🎮 Chế độ chơi** ở sảnh, chọn tab chế độ; bấm phần chữ của map để xem chi tiết, bấm **▶ Vào chơi** trên map đó để bắt đầu
 4. Trong màn chơi, điều khiển nhân vật theo mục tiêu của từng chế độ
 5. Nhấn **Thoát** để quay về màn hình chính (có hộp thoại xác nhận)
 
@@ -157,4 +158,4 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 
 ---
 
-*Tài liệu được sinh từ phân tích mã nguồn `index.html` của dự án Roblox_bearbrick.*
+*Tài liệu được sinh từ phân tích mã nguồn (`index.html` và thư mục `js/`) của dự án Roblox_bearbrick. Cấu trúc code: xem `treemap.md`.*

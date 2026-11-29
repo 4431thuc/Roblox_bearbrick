@@ -9,7 +9,7 @@ Tài liệu mô tả toàn bộ cơ chế gameplay, cơ chế code, chi tiết t
 - **Tên game**: Roblox Bearbrick 3D World
 - **Tác giả**: thuc.hoang MACZT
 - **Loại**: Game web đơn tệp (single-file HTML), đồ họa 3D, kiểu obby / leo thang (climb) kết hợp bắn súng và bom champir. Có 5 chế độ: climb, hunt, runner, bomber, survivor.
-- **Ngôn ngữ / công nghệ**: HTML5, CSS (Tailwind CSS qua CDN), JavaScript (ES6 modules), Three.js r160 (via unpkg CDN), Web Audio API
+- **Ngôn ngữ / công nghệ**: HTML5, CSS (Tailwind CSS qua CDN), JavaScript chia nhiều file trong `js/` (xem `treemap.md`), Three.js r160 (via unpkg CDN), Web Audio API
 - **Màn hình**: Chạy trực tiếp trên trình duyệt, hỗ trợ cả máy tính (PC) và thiết bị di động (touch)
 - **Ngôn ngữ giao diện**: Tiếng Việt
 
@@ -64,7 +64,7 @@ Hiện có **5 chế độ chính**:
 - **`climb`** (Leo thang): Leo platform, tránh chướng ngại vật và thu thập gem trên hai map.
 - **`hunt`** (Săn bia): Bắn và ném bom vào bia trong mê cung.
 - **`runner`** (Chạy ngang 3 làn, kiểu Zombie Tsunami): Nhân vật tự chạy từ trái sang phải, camera nhìn nghiêng, 3 làn xếp từ trên (xa) xuống dưới (gần). Điều khiển bằng cả vùng nhìn 3D: **vuốt lên/xuống** (hoặc kéo chuột, W/S, mũi tên) để đổi làn, **chạm/click bất kỳ đâu** (hoặc Space) để nhảy; joystick và nút NHẢY được ẩn. Địa hình: hố gai ở cả 3 làn (rơi xuống là thua, có thể nhảy qua), khối `crate`, bục `tower`, bục có dốc `ramp` (đi xuống tự động), bậc thang `stairs` (nhảy từng bậc). Vật phẩm: 💥 **Tông phá** (7 giây, đâm vào bục/khối sẽ phá vỡ thay vì thua) và 🌉 **Ủi qua hố** (7 giây, hố tự lấp). 20 vòng tròn = 1 gem, phần dư lưu lại cho lần sau (`runnerCoinBank`).
-- **`survivor`** (Sinh tồn — Hiệp Khách Giang Hồ): Map vô tận sinh theo chunk 40×40 (đường đất, sông có cầu, cây cối, đá, hoa). Quái xuất hiện ngoài tầm nhìn từ 4 hướng và kéo về nhân vật; nhân vật tự đánh thường quái gần nhất và tự ra chiêu, người chơi chỉ di chuyển. Lên cấp hiện 3 thẻ ngẫu nhiên (6 chiêu Hỏa/Băng/Phong/Thủy/Lôi/Thổ tối đa Lv5, nâng đánh thường, chỉ số). 15 ải, Boss ở ải 5/10/15; mỗi ải +1~3 gem. Thắng Level 1 mở Level 2 (quái máu x1.8, sát thương x1.5, thêm Man Tướng và Hỏa Dược Quỷ). Vũ khí: Thương / Cung / Kiếm & Khiên. Cứ hạ 20 quái rơi 1 vật phẩm (`SURV_ITEMS`): hồi 10%/20% máu, Bom Băng / Hỏa Lôi Đạn / Lôi Bạo Trận diệt quái thường quanh đó (Boss mất % máu), Nam Châm hút EXP, buff tạm thời Cuồng Nộ, Hỏa Vòng, Sát Khí, Khinh Công, Kim Cang Thuẫn.
+- **`survivor`** (Sinh tồn — Hiệp Khách Giang Hồ): Map vô tận sinh theo chunk 40×40 (đường đất, sông có cầu, cây cối, đá, hoa). Quái xuất hiện ngoài tầm nhìn từ 4 hướng và kéo về nhân vật; nhân vật tự đánh thường quái gần nhất và tự ra chiêu, người chơi chỉ di chuyển. Lên cấp hiện 3 thẻ ngẫu nhiên (6 chiêu Hỏa/Băng/Phong/Thủy/Lôi/Thổ tối đa Lv5, nâng đánh thường, chỉ số). 15 ải, Boss ở ải 5/10/15; mỗi ải +1~3 gem. Thắng Level 1 mở Level 2 (quái máu x1.8, sát thương x1.5, thêm Man Tướng và Hỏa Dược Quỷ). Vũ khí: Thương / Cung / Kiếm & Khiên. Với Thương/Kiếm, thẻ chiêu tầm gần (nước, gió, băng) và nâng cấp đánh thường được ưu tiên, lửa và sét ra ít hơn. Cứ hạ 20 quái rơi 1 vật phẩm (`SURV_ITEMS`): hồi 10%/20% máu, Bom Băng / Hỏa Lôi Đạn / Lôi Bạo Trận diệt quái thường quanh đó (Boss mất % máu), Nam Châm hút EXP, buff tạm thời Cuồng Nộ, Hỏa Vòng, Sát Khí, Khinh Công, Kim Cang Thuẫn.
 - **`bomber`** (Đặt bom): Di chuyển theo tâm lối với tốc độ mặc định 9.6, bắt đầu đặt được 2 bom đồng thời, nổ dài 2 ô theo bốn hướng; phá thùng để tìm nâng cấp, gồm vật phẩm hồi 20% HP tối đa và khiên dạng vành cầu xoay quanh thân. Level 1 có 20 bot (36 HP mỗi bot) và Boss 300 HP. Mỗi chiến thắng tăng 1⭐ riêng cho map; mỗi level thêm 2 bot và 18 HP/bot, tăng 100 HP/Boss. Mỗi màn có đồng hồ riêng: level 1 là 2 phút, mỗi level sau thêm 1 phút, và đồng hồ đặt lại khi vào màn Boss. Từ Level 4 trở đi có 2 Boss ở hai góc đối diện, ra chiêu lệch nhịp. Bot đuổi theo nhân vật và không coi bom là vật cản.
 
 Khi hoàn thành mục tiêu, Bearbrick nhảy mừng, chữ **VICTORY** bay lên cùng hiệu ứng pháo hoa trong 3 giây rồi mới hiện bảng kết quả. Khi thua ở Runner hoặc Bomber, chữ **LOSE** bay lên 2 giây trước bảng chơi lại/thoát; các thời điểm thắng/thua có âm báo riêng và Bomber có nhạc nền riêng.
@@ -82,7 +82,7 @@ Bản đồ:
 - **Vật phẩm 💪:** Mỗi lần nhặt cộng 50% sát thương cơ bản (18 HP) lên bot và Boss cho cả bom thường lẫn máy chích điện. Nâng cấp giữ qua màn Boss, đặt lại khi bắt đầu lượt mới và không tăng sát thương tự gây cho người chơi.
 - **Vạch máu:** Thanh máu bot và Boss chia theo sát thương bom hiện tại, tính từ máu tối đa; phần dư nhỏ hơn nằm bên trái. Khi nhặt 💪, các vạch cập nhật ngay; thanh Boss trên HUD chia theo tổng máu tối đa của các Boss.
 
-Các map Bomber được khai báo bằng ma trận `0` (đường) / `1` (tường đá) / `2` (nước), còn Hunt dùng `0` (đường) / `1` (tường) trong `index.html`; xem phần chỉnh bố cục map trong README để biết kích thước và các vị trí cần giữ thông thoáng. Shop vũ khí ở sảnh có bom thường và máy chích điện miễn phí cho Bomber, cùng sát thương và tầm nổ nhưng hiệu ứng khác nhau.
+Các map Bomber được khai báo bằng ma trận `0` (đường) / `1` (tường đá) / `2` (nước), còn Hunt dùng `0` (đường) / `1` (tường); ma trận nằm ở `js/world/world-core.js` (Bomber) và `js/modes/hunt.js` (Săn bia); xem phần chỉnh bố cục map trong README để biết kích thước và các vị trí cần giữ thông thoáng. Shop vũ khí ở sảnh có bom thường và máy chích điện miễn phí cho Bomber, cùng sát thương và tầm nổ nhưng hiệu ứng khác nhau.
 
 Mỗi climb map bắt đầu ở **độ khó 1⭐**. Thắng map sẽ lưu độ khó kế tiếp riêng cho map đó và thêm **4 tầng** vào đường leo, xen kẽ ray trượt và vòng xoay. Các tầng mở rộng được bố trí theo quy tắc vòng lục giác bán kính 9.5 đơn vị, mỗi bước lệch 60° (không random); ô vòng xoay rộng 7.5 đơn vị để có thêm chỗ đứng. Không có giới hạn level được đặt trong code. Ở Map 2, vòng xoay 1–2 có 2 cánh, vòng 3–4 có 3 cánh; ray trượt nghiêng 15° và đẩy Bearbrick trượt chậm xuống dốc.
 
@@ -160,35 +160,7 @@ Kho thành tích ở sảnh hiển thị tổng độ khó ⭐ của cả bốn 
 
 ### 4.1 Cau truc file
 
-```
-index.html
-├── <head>
-│   ├── Tailwind CSS CDN
-│   ├── Google Fonts (Inter)
-│   ├── CSS tùy chỉnh (glass-panel, kbd, touch-btn, responsive)
-│   └── Importmap cho Three.js r160
-├── <body>
-│   ├── #canvas-container (Viewport Three.js)
-│   ├── Overlay Menu (main menu, skin shop, settings)
-│   ├── Overlay HUD (in-game: HP, score, ammo, buttons)
-│   └── Overlay Result (kết thúc trận)
-└── <script>
-    ├── SoundManager (Web Audio API procedural)
-    ├── Three.js Scene / Camera / Renderer
-    ├── Texture generators (procedural canvas textures)
-    ├── Mesh builders (stud, grass, shampoo label, VIP logo)
-    ├── World builders (menu showcase, climb maps)
-    ├── Player / Bearbrick avatar builder (skins)
-    ├── Game state object
-    ├── Input handlers (keyboard, touch, joystick, pointer lock)
-    ├── Combat (shootLaser, throwShampooBomb, applyDamage)
-    ├── Physics (updatePhysics, AABB collision, healing regen)
-    ├── Obstacle updates (updateDynamicObstacles)
-    ├── Collectibles (updateCollectibles)
-    ├── Minimap renderer (renderMiniMap)
-    ├── SaveManager (localStorage, JSON export/import)
-    └── Animation loop (animate -> requestAnimationFrame)
-```
+`index.html` chỉ chứa HTML, CSS, markup sảnh/HUD/modal và danh sách script. Toàn bộ logic nằm trong thư mục `js/`, nạp theo thứ tự: `core/` (âm thanh, scene, texture) → `characters/` (skin, Bearbrick) → `world/` (registry, khối nền, sảnh) → `modes/` (runner, bomber, survivor/, climb, hunt) → `game/` (state, shop, save, flow, input, menu, physics, minimap) → `main.js` (vòng lặp). Chi tiết từng file và checklist mở rộng: xem `treemap.md`.
 
 ### 4.2 Vòng lặp chính (Main Loop)
 
@@ -323,7 +295,7 @@ Tốc độ xoay theo hướng di chuyển tăng 4 lần. Trong Bomber, khi ít 
 
 ## 6. CHI TIET CAC HAM CODE CHINH (KEY FUNCTIONS)
 
-Dưới đây là danh sách các hàm quan trọng trong `index.html` (theo thứ tự xuất hiện):
+Dưới đây là danh sách các hàm quan trọng (theo thứ tự xuất hiện). Code nay nằm trong thư mục `js/`; tra file chứa hàm trong `treemap.md`. Cột "Dòng" là số dòng cũ khi code còn nằm trong một file, chỉ để tham khảo:
 
 | Vùng | Hàm | Dòng (khoảng) | Mô tả |
 |------|-----|---------------|-------|
@@ -455,4 +427,4 @@ state = {
 
 ---
 
-*Tài liệu này được tự động sinh từ phân tích mã nguồn `index.html` của dự án Roblox_bearbrick. Nếu có thay đổi mã nguồn, tài liệu cần được cập nhật lại tương ứng.*
+*Tài liệu này được tự động sinh từ phân tích mã nguồn (`index.html` và thư mục `js/`) của dự án Roblox_bearbrick. Nếu có thay đổi mã nguồn, tài liệu cần được cập nhật lại tương ứng.*
