@@ -119,6 +119,54 @@ function bubble(x, px, py, txt, sd = 0, fs = 13, bgc = '#fffdf5') {
   x.fillText(txt, bx + w / 2, by + h / 2 + 1, w - 12);
   x.restore();
 }
+/* Bearbrick: nền sảnh cờ = trời đêm theo giao diện sân (sao, mây khối) + mép đảo stud + sàn bàn cờ có stud.
+   Vẽ một lần cho mỗi (giao diện, kích thước), rồi drawLobby chỉ chép lại. */
+const LOBBG = { key: '', c: null };
+function lobbyBackdrop(w, h) {
+  const k = P.equip.theme,
+    key = k + '|' + w + '|' + h + '|' + DPR;
+  if (LOBBG.key === key) return LOBBG.c;
+  LOBBG.key = key;
+  const c = LOBBG.c || (LOBBG.c = document.createElement('canvas'));
+  c.width = Math.round(w * DPR);
+  c.height = Math.round(h * DPR);
+  const x = c.getContext('2d'),
+    D = DECO[k] || DECO.go,
+    T = THEMES[k] || THEMES.go,
+    hz = new THREE.Color(D.gr[0]).lerp(new THREE.Color('#3b5bdb'), 0.55),
+    R = seeded(31),
+    floorY = h * 0.5;
+  x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = x.createLinearGradient(0, 0, 0, floorY);
+  g.addColorStop(0, '#05070f');
+  g.addColorStop(0.55, '#0b1230');
+  g.addColorStop(1, '#' + hz.getHexString());
+  x.fillStyle = g;
+  x.fillRect(0, 0, w, floorY);
+  x.fillStyle = 'rgba(224,242,254,.8)';
+  for (let i = 0; i < 70; i++) x.fillRect(R() * w, R() * floorY * 0.8, R() < 0.2 ? 2 : 1.2, R() < 0.2 ? 2 : 1.2);
+  // mây khối
+  for (let i = 0; i < 5; i++) {
+    const cx = R() * w,
+      cy = floorY * (0.35 + R() * 0.45),
+      s = 10 + R() * 10;
+    x.fillStyle = `rgba(232,238,252,${0.55 + R() * 0.3})`;
+    for (let j = 0; j < 3; j++) x.fillRect(cx + j * s * 1.6 - s * 2, cy - (j === 1 ? s * 0.6 : 0), s * 2, s);
+  }
+  // sàn: phần dưới của mặt bàn (đã có stud) phủ kín bề ngang
+  const sc = Math.max(w / BW, (h - floorY) / (BH * 0.5));
+  for (let ox = 0; ox < w; ox += BW * sc)
+    x.drawImage(bg, 0, BH * 0.5 * DPR, BW * DPR, BH * 0.5 * DPR, ox, floorY, BW * sc, BH * 0.5 * sc);
+  // mép đảo: dải khối màu ghế chờ có stud + bóng đổ xuống sàn
+  x.fillStyle = T.bench[0];
+  x.fillRect(0, floorY - 6, w, 12);
+  x.fillStyle = T.bench[1];
+  x.fillRect(0, floorY - 6, w, 4);
+  paintStuds(x, 0, floorY - 7, w, 6, 14, 3);
+  x.fillStyle = 'rgba(0,0,0,.18)';
+  x.fillRect(0, floorY + 6, w, 6);
+  return c;
+}
 function drawLobby(dt) {
   drawSkinAnim();
   const lc = $('#lcv');
@@ -133,13 +181,7 @@ function drawLobby(dt) {
   const x = lc.getContext('2d');
   x.setTransform(DPR, 0, 0, DPR, 0, 0);
   x.clearRect(0, 0, w, h);
-  const sc = Math.max(w / BW, h / (BH * 0.5));
-  x.drawImage(bg, 0, BH * 0.5 * DPR, BW * DPR, BH * 0.5 * DPR, 0, 0, BW * sc, BH * 0.5 * sc);
-  if (BW * sc < w) {
-    x.drawImage(bg, 0, BH * 0.5 * DPR, BW * DPR, BH * 0.5 * DPR, BW * sc, 0, BW * sc, BH * 0.5 * sc);
-  }
-  x.fillStyle = 'rgba(0,0,0,.08)';
-  x.fillRect(0, 0, w, h);
+  x.drawImage(lobbyBackdrop(w, h), 0, 0, w, h);
   const Lb = lobActors(w),
     A = Lb.a,
     sz = Math.min(140, h * 0.5, (w / (Lb.n + 1)) * 1.15),

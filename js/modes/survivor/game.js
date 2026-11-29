@@ -21,8 +21,8 @@ function updateSurvivorHUD(force = false) {
     surv.hudTimer = 8;
     surv.hudDirty = false;
     const elapsed = Math.floor(surv.elapsed);
-    document.getElementById('surv-wave').textContent = `ẢI ${Math.min(surv.wave, SURV_WAVES)}/${SURV_WAVES}`;
-    document.getElementById('surv-wave-progress').textContent = surv.inBreak ? '✅ Hoàn thành' : `👾 ${surv.waveKilled}/${surv.waveTotal}`;
+    document.getElementById('surv-wave').textContent = `${L('ẢI', 'WAVE')} ${Math.min(surv.wave, SURV_WAVES)}/${SURV_WAVES}`;
+    document.getElementById('surv-wave-progress').textContent = surv.inBreak ? L('✅ Hoàn thành', '✅ Cleared') : `👾 ${surv.waveKilled}/${surv.waveTotal}`;
     document.getElementById('surv-kills').textContent = `☠️ ${surv.kills}`;
     document.getElementById('surv-gems').textContent = `💎 +${surv.gemsEarned}`;
     document.getElementById('surv-time').textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
@@ -283,7 +283,7 @@ function completeSurvivorWave() {
         completeSurvivorMap();
         return;
     }
-    showSurvivorBanner(`ẢI ${surv.wave} HOÀN THÀNH`, `+${gems} 💎 • +${heal} HP`);
+    showSurvivorBanner(L(`ẢI ${surv.wave} HOÀN THÀNH`, `WAVE ${surv.wave} CLEARED`), `+${gems} 💎 • +${heal} HP`);
     updateSurvivorHUD(true);
 }
 
@@ -302,12 +302,12 @@ function completeSurvivorMap() {
     const elapsed = Math.floor(surv.elapsed);
     const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
     const secs = String(elapsed % 60).padStart(2, '0');
-    const unlockMsg = surv.mapId === 'map1' && wins === 0 ? ' Đã mở khóa Level 2: Rừng Phong Huyết Lang!' : '';
+    const unlockMsg = surv.mapId === 'map1' && wins === 0 ? ` ${L('Đã mở khóa Level 2', 'Unlocked Level 2')}: ${SURVIVOR_LEVELS.map2.name}!` : '';
     document.getElementById('result-emoji').textContent = '⚔️';
-    document.getElementById('result-title').textContent = 'VƯỢT 15 ẢI!';
+    document.getElementById('result-title').textContent = L('VƯỢT 15 ẢI!', 'ALL 15 WAVES CLEARED!');
     document.getElementById('result-title').className = 'text-2xl font-black text-amber-300 tracking-tight';
-    document.getElementById('result-desc').textContent = `Hiệp khách đã chinh phục Level ${surv.cfg.level}: ${surv.cfg.name}. Thưởng thêm ${bonus} 💎.${unlockMsg}`;
-    document.getElementById('result-stats').textContent = `Thời gian: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎 (Kho: ${state.totalStarsAllTime})`;
+    document.getElementById('result-desc').textContent = L(`Hiệp khách đã chinh phục Level ${surv.cfg.level}: ${surv.cfg.name}. Thưởng thêm ${bonus} 💎.${unlockMsg}`, `The swordsman conquered Level ${surv.cfg.level}: ${surv.cfg.name}. Bonus ${bonus} 💎.${unlockMsg}`);
+    document.getElementById('result-stats').textContent = L(`Thời gian: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎 (Kho: ${state.totalStarsAllTime})`, `Time: ${mins}:${secs} • ${surv.kills} monsters defeated • Lv ${surv.level} • +${surv.gemsEarned} 💎 (Bank: ${state.totalStarsAllTime})`);
     renderSurvivorMatchDamage();
     beginResultPresentation('victory', 3000);
 }

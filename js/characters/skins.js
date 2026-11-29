@@ -124,3 +124,5 @@ const SKINS = {
         body: 0xf1f5f9, head: 0xfef3c7, ears: 0x111827, snout: 0xfffbeb, nose: 0x7c2d12, belly: 0xc4b5fd, limbs: 0x4338ca, paws: 0x22d3ee, eyes: 0x0ea5e9
     }
 };
+i18nData(SKINS.maczt, { name: 'VIP Maczt Staff' });
+i18nData(SKINS.hiepkhach, { name: 'VIP Swordsman', shortName: 'SWORDSMAN' });

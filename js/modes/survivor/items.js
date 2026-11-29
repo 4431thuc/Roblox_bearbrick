@@ -60,6 +60,21 @@ const SURV_ITEMS = {
     armor: { name: 'Giáp Ảo Phù', icon: '🪖', color: 0x93c5fd, kind: 'armor', weight: 1.6, desc: 'Thêm 20% máu tối đa thành giáp ảo, hấp thụ sát thương trước khi trừ máu (tối đa 60%)' },
     shield: { name: 'Kim Cang Thuẫn', icon: '🛡️', color: 0xfbbf24, kind: 'buff', weight: 1, time: 6, desc: 'Bất tử trong 6 giây' }
 };
+// Tên/mô tả tiếng Anh: i18nData tráo khi đổi ngôn ngữ (js/core/i18n.js)
+Object.entries({
+    heal10: ['Ginseng Tea', 'Heal 10% HP'],
+    heal20: ['Roast Drumstick', 'Heal 20% HP'],
+    iceBomb: ['Frost Bomb', 'Freeze, then shatter every monster around the bomb'],
+    fireBomb: ['Fire Thunder Shell', 'A huge fire blast burns nearby monsters'],
+    thunderStorm: ['Thunderstorm Array', 'Lightning strikes every monster on screen'],
+    magnet: ['Divine Magnet', 'Pull in all EXP on the map'],
+    frenzy: ['Frenzy', 'x2 attack speed and 50% faster cooldowns for 10 seconds'],
+    fireRing: ['Fire Guard Ring', 'A ring of fire around you deals damage for 10 seconds'],
+    rage: ['Killing Intent', '+60% damage for 10 seconds'],
+    swift: ['Lightfoot Charm', '+50% move speed for 8 seconds'],
+    armor: ['Phantom Armor Charm', 'Turn 20% of max HP into phantom armor that absorbs damage before HP (up to 60%)'],
+    shield: ['Diamond Shield', 'Invincible for 6 seconds']
+}).forEach(([k, [name, desc]]) => i18nData(SURV_ITEMS[k], { name, desc }));
 
 function survItemTexture(key) {
     const cache = surv.gfx.itemTex || (surv.gfx.itemTex = {});
@@ -153,7 +168,7 @@ function survItemKill(e, bossPct, color) {
     if (e.def.boss) {
         survDamageEnemy(e, e.maxHp * bossPct, { noCrit: true, color, noSound: true, raw: true });
     } else {
-        survShowPopup(e.x, e.y + 3, e.z, 'DIỆT', color, false);
+        survShowPopup(e.x, e.y + 3, e.z, L('DIỆT', 'KO'), color, false);
         survDamageEnemy(e, e.hp + 9999, { noCrit: true, silentPopup: true, noSound: true, raw: true });
     }
 }
@@ -350,7 +365,7 @@ function updateSurvivorBuffs(dt) {
             if (surv.buffs[key] <= 0) {
                 delete surv.buffs[key];
                 changed = true;
-                showToast(`${SURV_ITEMS[key].icon} ${SURV_ITEMS[key].name} đã hết`);
+                showToast(L(`${SURV_ITEMS[key].icon} ${SURV_ITEMS[key].name} đã hết`, `${SURV_ITEMS[key].icon} ${SURV_ITEMS[key].name} wore off`));
             }
         }
     });

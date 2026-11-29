@@ -23,9 +23,32 @@ const PB = (() => {
     if (o.metal) Object.assign(p, { metalness: 0.65, roughness: 0.32 });
     return (M[k] = new THREE.MeshStandardMaterial(p));
   };
+  /* Bearbrick (kiểu Roblox): quả cầu thành khối bo góc; mặt trên mỗi khối hộp nằm ngang có hạt stud
+     (mỗi màu gộp thành 1 mesh để không tăng nhiều draw call) */
+  G.rsph = new THREE.RoundedBoxGeometry(1.7, 1.7, 1.7, 3, 0.45);
+  const STUD = new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10),
+    SP = 0.22;
   const build = parts => {
-    const g = new THREE.Group();
-    for (const [t, c, p, s, r, o = {}] of parts) {
+    const g = new THREE.Group(),
+      studs = {};
+    for (const [t0, c, p, s, r, o = {}] of parts) {
+      const t = t0 === 'sph' ? 'rsph' : t0,
+        flat = !r || (Math.abs(r[0]) < 0.01 && Math.abs(r[2]) < 0.01);
+      if (t === 'box' && flat && !o.glass && !o.glow && s[0] >= SP && s[2] >= SP) {
+        const nx = Math.min(5, Math.floor(s[0] / SP)),
+          nz = Math.min(5, Math.floor(s[2] / SP)),
+          ry = r ? r[1] : 0,
+          cs = Math.cos(ry),
+          sn = Math.sin(ry);
+        for (let i = 0; i < nx; i++)
+          for (let j = 0; j < nz; j++) {
+            const lx = (i - (nx - 1) / 2) * (s[0] / nx),
+              lz = (j - (nz - 1) / 2) * (s[2] / nz);
+            (studs[c] = studs[c] || []).push(
+              STUD.clone().translate(p[0] + lx * cs + lz * sn, p[1] + s[1] / 2 + 0.02, p[2] - lx * sn + lz * cs),
+            );
+          }
+      }
       const m = new THREE.Mesh(G[t], mat(c, o));
       m.position.set(...p);
       m.scale.set(...s);
@@ -33,6 +56,11 @@ const PB = (() => {
       m.castShadow = !o.glass;
       m.receiveShadow = true;
       if (o.tag) m.userData.tag = o.tag;
+      g.add(m);
+    }
+    for (const c in studs) {
+      const m = new THREE.Mesh(mergeGeo(studs[c]), mat(c, {}));
+      m.castShadow = true;
       g.add(m);
     }
     return g;

@@ -377,11 +377,24 @@ CHIBI.instance = function (d, sk) {
   const prop = spriteOf(TX.emoji(d.prop || '❔'), 0.3);
   prop.position.set(0.06, -0.24, 0.1);
   armR.add(prop);
+  // Bearbrick, skin Hoàng Kim: thân ánh vàng (emissive nền, units3d.js giữ lại mỗi frame) + quầng sáng phía sau
+  let aura = null,
+    emBase = null;
+  if (sk === 'vang') {
+    emBase = new THREE.Color('#4a3300');
+    mat.emissive.copy(emBase);
+    aura = spriteOf(TX.glow(), 1.5, { color: new THREE.Color('#ffd21f').multiplyScalar(0.9), blending: THREE.AdditiveBlending });
+    aura.material.opacity = 0.55;
+    aura.position.set(0, 0.55, -0.25);
+    aura.renderOrder = -1;
+    body.add(aura);
+  }
   const s = g.boss ? 1.1 : 1;
   root.scale.setScalar(s);
-  return { root, body, torso, head, armL, armR, legL, legR, mat, om, prop, base: s, faceMat, badgeMat };
+  return { root, body, torso, head, armL, armR, legL, legR, mat, om, prop, base: s, faceMat, badgeMat, aura, emBase };
 };
 CHIBI.dispose = function (inst) {
+  if (inst.aura) inst.aura.material.dispose();
   if (inst.badgeMat) {
     inst.badgeMat.dispose();
     inst.torso.children.forEach(c => c.material === inst.badgeMat && c.geometry.dispose());

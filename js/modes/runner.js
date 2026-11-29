@@ -369,7 +369,7 @@ function collectRunnerCoin() {
         state.runnerCoinBank -= RUNNER_COINS_PER_GEM;
         state.runnerGemsEarned++;
         state.totalStarsAllTime++;
-        showToast(`💎 +1 Gem (đủ ${RUNNER_COINS_PER_GEM} vòng tròn)`);
+        showToast(L(`💎 +1 Gem (đủ ${RUNNER_COINS_PER_GEM} vòng tròn)`, `💎 +1 Gem (${RUNNER_COINS_PER_GEM} rings collected)`));
     }
     sound.playStarCollect();
     updateObjectiveHUD();
@@ -379,10 +379,10 @@ function collectRunnerCoin() {
 function collectRunnerItem(item) {
     if (item.kind === 'ram') {
         state.runnerRamTime = RUNNER_POWER_SECONDS;
-        showToast(`💥 Tông phá ${RUNNER_POWER_SECONDS}s! Lao thẳng vào bục và khối để phá vỡ`);
+        showToast(L(`💥 Tông phá ${RUNNER_POWER_SECONDS}s! Lao thẳng vào bục và khối để phá vỡ`, `💥 Ram ${RUNNER_POWER_SECONDS}s! Charge straight into ledges and blocks to smash them`));
     } else {
         state.runnerBridgeTime = RUNNER_POWER_SECONDS;
-        showToast(`🌉 Ủi qua hố ${RUNNER_POWER_SECONDS}s! Hố tự lấp lại, cứ chạy thẳng`);
+        showToast(L(`🌉 Ủi qua hố ${RUNNER_POWER_SECONDS}s! Hố tự lấp lại, cứ chạy thẳng`, `🌉 Bridge ${RUNNER_POWER_SECONDS}s! Pits fill in by themselves, just keep running`));
     }
     sound.playStarCollect();
     updateObjectiveHUD();
@@ -447,7 +447,7 @@ function runnerWallAt(lane, x, feet) {
     return null;
 }
 
-function finishRunnerGame(reason = 'Bạn đã va chạm với chướng ngại vật!') {
+function finishRunnerGame(reason = L('Bạn đã va chạm với chướng ngại vật!', 'You crashed into an obstacle!')) {
     if (state.matchEnded) return;
     state.matchEnded = true;
     state.isAimingBomb = false;
@@ -457,10 +457,10 @@ function finishRunnerGame(reason = 'Bạn đã va chạm với chướng ngại 
     saveManager.scheduleSave(0);
     updateMenuStatsUI();
     document.getElementById('result-emoji').textContent = '🚄';
-    document.getElementById('result-title').textContent = 'KẾT THÚC ĐƯỜNG CHẠY!';
+    document.getElementById('result-title').textContent = L('KẾT THÚC ĐƯỜNG CHẠY!', 'RUN OVER!');
     document.getElementById('result-title').className = 'text-2xl font-black text-emerald-300 tracking-tight';
-    document.getElementById('result-desc').textContent = `${reason} Bạn đã chạy ${distance} m, nhặt ${coins} vòng tròn và đổi được ${gems} Gem.`;
-    document.getElementById('result-stats').textContent = `Quãng đường: ${distance} m • Gem nhận: +${gems} 💎 • Vòng tròn: ${coins} 🪙 • Tốc độ cuối: ${state.runnerSpeed.toFixed(1)}`;
+    document.getElementById('result-desc').textContent = L(`${reason} Bạn đã chạy ${distance} m, nhặt ${coins} vòng tròn và đổi được ${gems} Gem.`, `${reason} You ran ${distance} m, collected ${coins} rings and traded them for ${gems} Gems.`);
+    document.getElementById('result-stats').textContent = L(`Quãng đường: ${distance} m • Gem nhận: +${gems} 💎 • Vòng tròn: ${coins} 🪙 • Tốc độ cuối: ${state.runnerSpeed.toFixed(1)}`, `Distance: ${distance} m • Gems: +${gems} 💎 • Rings: ${coins} 🪙 • Final speed: ${state.runnerSpeed.toFixed(1)}`);
     beginResultPresentation('lose', 2000);
 }
 
@@ -487,7 +487,7 @@ function updateRunnerPhysics(dt) {
 
     const feet = state.pos.y - 0.5;
     if (feet < RUNNER_SPIKE_DEATH_FEET) {
-        finishRunnerGame('Bạn rơi vào bãi chông!');
+        finishRunnerGame(L('Bạn rơi vào bãi chông!', 'You fell onto the spikes!'));
         return state.runnerSpeed;
     }
 
@@ -496,7 +496,7 @@ function updateRunnerPhysics(dt) {
         const wall = runnerWallAt(state.runnerLane, state.pos.x + (ram ? 0.8 : 0), feet);
         if (wall) {
             if (!ram) {
-                finishRunnerGame('Bạn đã đâm vào chướng ngại vật!');
+                finishRunnerGame(L('Bạn đã đâm vào chướng ngại vật!', 'You ran into an obstacle!'));
                 return state.runnerSpeed;
             }
             smashRunnerStructure(wall);

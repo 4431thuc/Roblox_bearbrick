@@ -32,6 +32,7 @@ class LocalSaveManager {
             unlockedSkins: Array.isArray(state.unlockedSkins) ? [...state.unlockedSkins] : [...DEFAULT_UNLOCKED_SKINS],
             weaponMode: state.weaponMode || 'plasma',
             muted: Boolean(sound.muted),
+            lang: LANG, // js/core/i18n.js đọc lại ngay lúc nạp trang
             totalStarsAllTime: Number(state.totalStarsAllTime) || 0,
             runnerCoinBank: Math.max(0, Math.floor(Number(state.runnerCoinBank) || 0)) % 20,
             totalTargetsAllTime: Number(state.totalTargetsAllTime) || 0,
@@ -40,15 +41,15 @@ class LocalSaveManager {
     }
 
     formatTimeLabel(isoStr) {
-        if (!isoStr) return 'Tự động lưu Local';
+        if (!isoStr) return L('Tự động lưu Local', 'Auto-saved locally');
         try {
             const d = new Date(isoStr);
-            if (isNaN(d.getTime())) return 'Đã lưu cục bộ';
+            if (isNaN(d.getTime())) return L('Đã lưu cục bộ', 'Saved locally');
             const hh = String(d.getHours()).padStart(2, '0');
             const mm = String(d.getMinutes()).padStart(2, '0');
-            return `Đã lưu: ${hh}:${mm}`;
+            return L(`Đã lưu: ${hh}:${mm}`, `Saved: ${hh}:${mm}`);
         } catch {
-            return 'Đã lưu cục bộ';
+            return L('Đã lưu cục bộ', 'Saved locally');
         }
     }
 
@@ -57,10 +58,10 @@ class LocalSaveManager {
             const payload = this.buildPayload();
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
             if (this.menuSaveTimeEl) this.menuSaveTimeEl.textContent = this.formatTimeLabel(payload.savedAt);
-            if (!silent) showToast('💾 Đã lưu tiến trình game!');
+            if (!silent) showToast(L('💾 Đã lưu tiến trình game!', '💾 Game progress saved!'));
             return true;
         } catch (err) {
-            if (!silent) showToast('⚠️ Không thể lưu vào trình duyệt!');
+            if (!silent) showToast(L('⚠️ Không thể lưu vào trình duyệt!', '⚠️ Could not save to the browser!'));
             return false;
         }
     }
@@ -137,6 +138,7 @@ class LocalSaveManager {
         const validMode = data.weaponMode === 'lightning' ? 'lightning' : 'plasma';
         setWeaponMode(validMode, true);
 
+        if ((data.lang === 'vi' || data.lang === 'en') && data.lang !== LANG) setLang(data.lang, false);
         if (typeof data.muted === 'boolean') {
             sound.muted = data.muted;
             syncAudioLabels();
@@ -189,9 +191,9 @@ class LocalSaveManager {
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('⬇️ Đã tải file roblox-bearbrick-save.json!');
+            showToast(L('⬇️ Đã tải file roblox-bearbrick-save.json!', '⬇️ Downloaded roblox-bearbrick-save.json!'));
         } catch {
-            showToast('❌ Lỗi khi xuất file JSON!');
+            showToast(L('❌ Lỗi khi xuất file JSON!', '❌ Could not export the JSON file!'));
         }
     }
 
@@ -205,12 +207,12 @@ class LocalSaveManager {
                     if (parsed.officeChess) officeLoadSaveData(parsed.officeChess);
                     updateMenuStatsUI();
                     this.saveNow(true);
-                    showToast('⬆️ Đã nạp dữ liệu JSON thành công!');
+                    showToast(L('⬆️ Đã nạp dữ liệu JSON thành công!', '⬆️ JSON data imported!'));
                 } else {
-                    showToast('❌ File JSON không hợp lệ!');
+                    showToast(L('❌ File JSON không hợp lệ!', '❌ Invalid JSON file!'));
                 }
             } catch {
-                showToast('❌ File JSON bị lỗi!');
+                showToast(L('❌ File JSON bị lỗi!', '❌ The JSON file is broken!'));
             }
         };
         reader.readAsText(file);
@@ -242,8 +244,8 @@ class LocalSaveManager {
         applySkinSelection('chrome', true);
         setWeaponMode('plasma', true);
         updateMenuStatsUI();
-        if (this.menuSaveTimeEl) this.menuSaveTimeEl.textContent = 'Đã xóa dữ liệu';
-        showToast('🗑️ Đã xóa dữ liệu lưu & đặt lại thành tích!');
+        if (this.menuSaveTimeEl) this.menuSaveTimeEl.textContent = L('Đã xóa dữ liệu', 'Data reset');
+        showToast(L('🗑️ Đã xóa dữ liệu lưu & đặt lại thành tích!', '🗑️ Save data deleted & progress reset!'));
     }
 }
 

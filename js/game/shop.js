@@ -7,7 +7,7 @@
 function getSkinCostLabel(skinInfo) {
     return skinInfo.vip
         ? `${skinInfo.gemCost}💎 + ${skinInfo.targetCost}🎯`
-        : `${skinInfo.gemCost}💎 hoặc ${skinInfo.targetCost}🎯`;
+        : `${skinInfo.gemCost}💎 ${L('hoặc', 'or')} ${skinInfo.targetCost}🎯`;
 }
 
 function canAffordSkin(skinInfo) {
@@ -27,7 +27,7 @@ function handleSkinClick(skinKey) {
 
     if (!canAffordSkin(skinInfo)) {
         sound.playDamage();
-        showToast(`🔒 Cần ${getSkinCostLabel(skinInfo)} để mở khóa ${skinInfo.name}!`);
+        showToast(L(`🔒 Cần ${getSkinCostLabel(skinInfo)} để mở khóa ${skinInfo.name}!`, `🔒 You need ${getSkinCostLabel(skinInfo)} to unlock ${skinInfo.name}!`));
         return;
     }
 
@@ -47,7 +47,7 @@ function handleSkinClick(skinKey) {
     updateMenuStatsUI();
     updateObjectiveHUD();
     saveManager.saveNow(true);
-    showToast(`🎉 Đã mở khóa ${skinInfo.name} với ${getSkinCostLabel(skinInfo)}!`);
+    showToast(L(`🎉 Đã mở khóa ${skinInfo.name} với ${getSkinCostLabel(skinInfo)}!`, `🎉 Unlocked ${skinInfo.name} for ${getSkinCostLabel(skinInfo)}!`));
 }
 
 function drawSkinAvatarIcon(canvas, skinInfo, skinKey) {
@@ -282,7 +282,7 @@ function setSurvivorWeapon(weapon) {
     renderSurvivorWeaponPicker();
     syncShowcaseWeapons();
     saveManager.scheduleSave();
-    showToast(`${SURV_WEAPONS[weapon].icon} Hiệp khách dùng ${SURV_WEAPONS[weapon].name}`);
+    showToast(L(`${SURV_WEAPONS[weapon].icon} Hiệp khách dùng ${SURV_WEAPONS[weapon].name}`, `${SURV_WEAPONS[weapon].icon} The swordsman wields the ${SURV_WEAPONS[weapon].name}`));
 }
 
 function renderBomberWeaponShop() {
@@ -295,7 +295,9 @@ function renderBomberWeaponShop() {
         }`;
     });
     const canvas = document.getElementById('bomber-weapon-preview');
-    canvas.setAttribute('aria-label', `Mô hình 3D ${state.bomberWeapon === 'electric' ? 'máy chích điện' : 'bom thường'} đang chọn`);
+    canvas.setAttribute('aria-label', state.bomberWeapon === 'electric'
+        ? L('Mô hình 3D máy chích điện đang chọn', '3D model of the selected stun gun')
+        : L('Mô hình 3D bom thường đang chọn', '3D model of the selected classic bomb'));
     if (!bomberPreviewScene || bomberPreviewWeapon === state.bomberWeapon) return;
     if (bomberPreviewModel) {
         bomberPreviewScene.remove(bomberPreviewModel);
@@ -327,6 +329,6 @@ function initializeBomberWeaponPreview() {
         state.bomberWeapon = weapon;
         renderBomberWeaponShop();
         saveManager.scheduleSave();
-        showToast(weapon === 'electric' ? '⚡ Đã chọn máy chích điện cho Boom!' : '💣 Đã chọn bom thường cho Boom!');
+        showToast(weapon === 'electric' ? L('⚡ Đã chọn máy chích điện cho Boom!', '⚡ Stun gun selected for Boom!') : L('💣 Đã chọn bom thường cho Boom!', '💣 Classic bomb selected for Boom!'));
     });
 });

@@ -23,19 +23,8 @@ B3.paintTop = function () {
     b.ellipse(i * SLOT + SLOT / 2, BENCHY + SLOT / 2 + 4, SLOT * 0.34, SLOT * 0.16, 0, 0, 7);
     b.fill();
   }
-  // Bearbrick: hạt stud kiểu Roblox trên mặt bàn (4×4 hạt mỗi ô, 5 hạt mỗi ghế chờ), nhạt để không lấn ô cờ
-  const stud = (cx, cy, r) => {
-    b.fillStyle = 'rgba(0,0,0,.10)';
-    b.beginPath();
-    b.arc(cx + 1.2, cy + 1.6, r, 0, 7);
-    b.fill();
-    b.fillStyle = 'rgba(255,255,255,.13)';
-    b.beginPath();
-    b.arc(cx - 0.6, cy - 0.8, r, 0, 7);
-    b.fill();
-  };
-  for (let y = 0; y < ROWS * 4; y++) for (let x = 0; x < COLS * 4; x++) stud(x * 18 + 9, y * 18 + 9, 5.2);
-  for (let x = 0; x < 50; x++) stud(x * (BW / 50) + BW / 100, BENCHY + SLOT + 2, 3.2);
+  // Bearbrick: hàng hạt stud trước ghế chờ (stud trên ô cờ vẽ sẵn trong paintBG)
+  paintStuds(b, 0, BENCHY + SLOT - 3, BW, 10, BW / 50, 3.2);
   if (!B3.boardTex) {
     B3.boardTex = new THREE.CanvasTexture(c);
     B3.boardTex.colorSpace = THREE.SRGBColorSpace;
@@ -181,7 +170,7 @@ B3.buildIsland = function () {
     g.add(m);
   }
   // mây khối trôi quanh đảo
-  const cloudM = new THREE.MeshStandardMaterial({ color: '#e8eefc', roughness: 1, transparent: true, opacity: 0.92 });
+  const cloudM = new THREE.MeshStandardMaterial({ color: '#e8eefc', roughness: 1, transparent: true, opacity: 0.92, fog: false });
   B3.clouds = [];
   for (let i = 0; i < 9; i++) {
     const c = new THREE.Group(),
@@ -193,7 +182,7 @@ B3.buildIsland = function () {
     }
     const a = (i / 9) * Math.PI * 2 + R() * 0.4,
       rr = 11 + R() * 6;
-    c.position.set(Math.cos(a) * rr, -3.5 + R() * 3, Math.sin(a) * rr - 2);
+    c.position.set(Math.cos(a) * rr, -3.4 - R() * 2.8, Math.sin(a) * rr - 2); // dưới mặt đảo: nhìn như đảo lơ lửng trên mây
     c.userData = { a, rr, sp: 0.01 + R() * 0.015 };
     B3.clouds.push(c);
     g.add(c);

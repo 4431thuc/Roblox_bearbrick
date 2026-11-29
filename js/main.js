@@ -15,6 +15,18 @@ saveManager.loadFromStorage();
 setBackgroundTheme(state.backgroundTheme, false);
 enterMainMenu();
 
+// Đổi ngôn ngữ (js/core/i18n.js): vẽ lại chữ do JS sinh ở sảnh chính; chữ tĩnh trong HTML do applyDomLang() lo
+onLangChange(() => {
+    syncAudioLabels();
+    setWeaponMode(state.weaponMode, true);
+    updateMenuStatsUI();
+});
+document.getElementById('menu-btn-lang').addEventListener('click', () => {
+    toggleLang();
+    showToast(L('🌐 Đã chuyển sang Tiếng Việt', '🌐 Switched to English'));
+});
+syncLangUI();
+
 const clock = new THREE.Clock();
 function animate() {
     requestAnimationFrame(animate);

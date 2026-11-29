@@ -156,7 +156,7 @@ function startSurvivorWave(wave) {
     surv.inBreak = false;
     surv.bossSpawnedThisWave = false;
     const bossKey = SURV_BOSS_WAVES[wave];
-    showSurvivorBanner(bossKey ? `ẢI ${wave} • BOSS` : `ẢI ${wave}`, bossKey ? SURV_ENEMY_TYPES[bossKey].name : `${surv.waveTotal} quái từ tứ phương`);
+    showSurvivorBanner(bossKey ? `${L('ẢI', 'WAVE')} ${wave} • BOSS` : `${L('ẢI', 'WAVE')} ${wave}`, bossKey ? SURV_ENEMY_TYPES[bossKey].name : L(`${surv.waveTotal} quái từ tứ phương`, `${surv.waveTotal} monsters from every side`));
     if (bossKey) survSfx('warn', 0.2);
     updateSurvivorHUD(true);
 }
@@ -169,7 +169,7 @@ function updateSurvivorSpawning(dt) {
         spawnSurvivorEnemy(bossKey, p.x, p.z, true);
         surv.waveTotal += 1;
         surv.bossSpawnedThisWave = true;
-        showToast(`👑 ${SURV_ENEMY_TYPES[bossKey].name} xuất hiện!`);
+        showToast(L(`👑 ${SURV_ENEMY_TYPES[bossKey].name} xuất hiện!`, `👑 ${SURV_ENEMY_TYPES[bossKey].name} appears!`));
         survSfx('warn', 0.2);
     }
     if (surv.waveSpawned >= surv.waveTotal) return;
@@ -229,7 +229,7 @@ function survKillEnemy(enemy) {
         survDropItem(['iceBomb', 'fireBomb', 'thunderStorm'][Math.floor(Math.random() * 3)], enemy.x - 2, enemy.z);
         survSpawnRing(enemy.x, enemy.z, 10, 0xfacc15, 0.6);
         survSfx('boom', 0.1);
-        showToast(`🏆 Đã hạ ${t.name}!`);
+        showToast(L(`🏆 Đã hạ ${t.name}!`, `🏆 ${t.name} defeated!`));
     }
     survCountKillForItem(enemy.x, enemy.z);
     survSfx('kill', 0.08);
@@ -247,7 +247,7 @@ function survExplode(enemy, hurtPlayer) {
     survSpawnRing(enemy.x, enemy.z, radius, 0xfb923c, 0.4);
     survSfx('boom', 0.12);
     if (hurtPlayer && Math.hypot(state.pos.x - enemy.x, state.pos.z - enemy.z) < radius + 0.6) {
-        survHurtPlayer(enemy.dmg, '💥 Hỏa Dược Quỷ phát nổ!');
+        survHurtPlayer(enemy.dmg, L('💥 Hỏa Dược Quỷ phát nổ!', '💥 A Powder Demon exploded!'));
     }
 }
 
@@ -292,7 +292,7 @@ function survHurtPlayer(amount, reason) {
     if (state.matchEnded || surv.hurtTimer > 0) return;
     if (surv.buffs.shield > 0) {
         surv.hurtTimer = 0.3;
-        survShowPopup(state.pos.x, 4.4, state.pos.z, 'MIỄN', '#fbbf24', false);
+        survShowPopup(state.pos.x, 4.4, state.pos.z, L('MIỄN', 'IMMUNE'), '#fbbf24', false);
         return;
     }
     const armor = state.survivorWeapon === 'sword' ? SURV_WEAPONS.sword.armor : 0;
@@ -351,7 +351,7 @@ function updateSurvivorBoss(enemy, dt, dx, dz, dist) {
                 e.hp = e.maxHp = Math.round(e.maxHp * 0.8);
             }
             survSpawnRing(enemy.x, enemy.z, 6, 0xa855f7, 0.5);
-            showToast('👹 Ma Vương triệu hồi thuộc hạ!');
+            showToast(L('👹 Ma Vương triệu hồi thuộc hạ!', '👹 The Demon King summons minions!'));
         }
     }
     if (abilities.includes('charge')) {
@@ -393,7 +393,7 @@ function updateSurvivorBoss(enemy, dt, dx, dz, dist) {
             enemy.facing = Math.atan2(-enemy.bossDir.x, -enemy.bossDir.z);
             if (!enemy.chargeHit && Math.hypot(state.pos.x - enemy.x, state.pos.z - enemy.z) < enemy.radius + 1) {
                 enemy.chargeHit = true;
-                survHurtPlayer(enemy.dmg * 1.4, `🐯 ${t.name} lao tới!`);
+                survHurtPlayer(enemy.dmg * 1.4, L(`🐯 ${t.name} lao tới!`, `🐯 ${t.name} charges!`));
             }
             if (Math.random() < 0.5) survSpawnBurst(enemy.x, 0.4, enemy.z, 0xd6d3d1, 1, 3, 0.3);
             if (enemy.bossTravel >= 24) {
@@ -543,7 +543,7 @@ function updateSurvivorEnemies(dt) {
         const reach = e.radius + 0.9;
         if (!e.def.explode && dist < reach && e.atkCd <= 0 && e.stunTimer <= 0) {
             e.atkCd = e.def.boss ? 1.0 : 0.9;
-            survHurtPlayer(e.dmg, `⚠️ ${e.def.name} tấn công!`);
+            survHurtPlayer(e.dmg, L(`⚠️ ${e.def.name} tấn công!`, `⚠️ ${e.def.name} attacks!`));
         }
         // Hoạt ảnh.
         if (e.squash > 0) e.squash -= dt;
@@ -602,7 +602,7 @@ function updateSurvivorEnemyShots(dt) {
         const d = Math.hypot(s.mesh.position.x - state.pos.x, s.mesh.position.z - state.pos.z);
         let remove = s.life <= 0;
         if (!remove && d < 0.9 + s.size) {
-            survHurtPlayer(s.dmg, '🏹 Trúng đạn tầm xa!');
+            survHurtPlayer(s.dmg, L('🏹 Trúng đạn tầm xa!', '🏹 Hit by a ranged shot!'));
             survSpawnBurst(s.mesh.position.x, 1.5, s.mesh.position.z, 0xf97316, 4, 3);
             remove = true;
         }

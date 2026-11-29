@@ -100,6 +100,26 @@ CHIBI.buildBear = function (d, sk) {
     torso.add(B(0.025, 0.13, 0.02, 0.006), '#e5e7eb', [0.2, 0.07, 0.07], [0, 0, 0.35]);
     torso.add(B(0.05, 0.03, 0.035, 0.008), '#7c2d12', [0.18, 0.13, 0.07], [0, 0, 0.35]);
   }
+  /* ---- skin (SKINT): màu thân/viền đã đổi trong CHIBI.colors; thêm món đồ nhận diện ---- */
+  if (sk === 'tet') {
+    // khăn quàng đỏ viền vàng (che cả khăn tối của Đâm Lén) + lồng đèn treo bên hông trái
+    torso.add(B(0.33, 0.07, 0.29, 0.03), '#c8102e', [0, 0.345, 0]);
+    torso.add(B(0.335, 0.015, 0.295, 0.006), '#ffd21f', [0, 0.36, 0]);
+    torso.add(B(0.08, 0.17, 0.03, 0.012), '#c8102e', [0.08, 0.26, 0.135], [0, 0, 0.15]);
+    torso.add(B(0.012, 0.06, 0.012, 0.004), '#ffd21f', [-0.21, 0.1, 0.04]);
+    torso.add(B(0.09, 0.1, 0.09, 0.035), '#e11d2e', [-0.21, 0.02, 0.04]);
+    [-0.03, 0.07].forEach(y => torso.add(B(0.07, 0.015, 0.07, 0.005), '#ffd21f', [-0.21, y, 0.04]));
+    torso.add(B(0.015, 0.06, 0.015, 0.005), '#ffd21f', [-0.21, -0.065, 0.04]);
+  }
+  if (sk === 'he') {
+    // phao bơi sọc hồng–trắng quanh eo (kính râm do SKINT.he.acc)
+    const ring = new THREE.TorusGeometry(1, 0.32, 8, 20);
+    torso.add(ring, '#ff7aa8', [0, 0.06, 0], [Math.PI / 2, 0, 0], [0.25, 0.2, 0.19]);
+    [0, 1, 2, 3].forEach(i => {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      torso.add(B(0.07, 0.085, 0.07, 0.02), '#ffffff', [Math.cos(a) * 0.245, 0.06, Math.sin(a) * 0.2], [0, -a, 0]);
+    });
+  }
   /* ---- tay (gốc tại vai): ống tay áo + bàn tay lông ---- */
   const hand = has('gloves') ? '#e8b83a' : fur;
   [armL, armR].forEach(k => {

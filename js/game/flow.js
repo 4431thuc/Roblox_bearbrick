@@ -298,36 +298,36 @@ function startGameMode(mode, mapId = 'map1') {
         setCombatUIVisible(false);
 
         if (mapId === 'map1') {
-            titleEl.textContent = `THÁP KHÔNG GIAN • ĐỘ KHÓ ${state.climbLevel}⭐`;
+            titleEl.textContent = L(`THÁP KHÔNG GIAN • ĐỘ KHÓ ${state.climbLevel}⭐`, `SKY TOWER • DIFFICULTY ${state.climbLevel}⭐`);
             buildClimbMap1();
             state.pos.set(0, 0.5, 34);
         } else {
-            titleEl.textContent = `PHÁO ĐÀI KHÔNG GIAN • ĐỘ KHÓ ${state.climbLevel}⭐`;
+            titleEl.textContent = L(`PHÁO ĐÀI KHÔNG GIAN • ĐỘ KHÓ ${state.climbLevel}⭐`, `SKY FORTRESS • DIFFICULTY ${state.climbLevel}⭐`);
             buildClimbMap2();
             state.pos.set(0, 0.5, 36);
         }
         state.camYaw = 0;
         state.rotationY = 0;
-        showToast(`🏔️ Độ khó ${state.climbLevel}⭐ • Nhặt đủ ${stars.length} 💎!`);
+        showToast(L(`🏔️ Độ khó ${state.climbLevel}⭐ • Nhặt đủ ${stars.length} 💎!`, `🏔️ Difficulty ${state.climbLevel}⭐ • Collect all ${stars.length} 💎!`));
     } else if (mode === 'runner') {
         player.setWeaponsEquipped(false);
         setCombatUIVisible(false);
-        titleEl.textContent = 'ĐƯỜNG CHẠY VÔ TẬN';
+        titleEl.textContent = L('ĐƯỜNG CHẠY VÔ TẬN', 'ENDLESS RUNWAY');
         buildRunnerWorld();
         state.pos.set(0, 0.5, 0);
         state.camYaw = 0;
         state.camPitch = 0.12;
         state.rotationY = 0;
         document.getElementById('minimap-wrapper').classList.add('hidden');
-        showToast('🏃 Vuốt ↑↓ đổi làn • Chạm bất kỳ đâu để nhảy • 💥 tông phá • 🌉 ủi qua hố • 20 🪙 = 1 💎');
+        showToast(L('🏃 Vuốt ↑↓ đổi làn • Chạm bất kỳ đâu để nhảy • 💥 tông phá • 🌉 ủi qua hố • 20 🪙 = 1 💎', '🏃 Swipe ↑↓ to switch lanes • Tap anywhere to jump • 💥 smash • 🌉 bridge pits • 20 🪙 = 1 💎'));
     } else if (mode === 'survivor') {
         player.setWeaponsEquipped(false);
         setCombatUIVisible(false);
         const levelCfg = SURVIVOR_LEVELS[state.survivorMapId];
-        titleEl.textContent = `SINH TỒN • LEVEL ${levelCfg.level}`;
+        titleEl.textContent = `${L('SINH TỒN', 'SURVIVOR')} • LEVEL ${levelCfg.level}`;
         startSurvivorGame(state.survivorMapId);
         state.camYaw = 0;
-        showToast(`${SURV_WEAPONS[state.survivorWeapon].icon} ${SURV_WEAPONS[state.survivorWeapon].name} • Chỉ cần di chuyển, tự động đánh & ra chiêu!`);
+        showToast(`${SURV_WEAPONS[state.survivorWeapon].icon} ${SURV_WEAPONS[state.survivorWeapon].name} • ${L('Chỉ cần di chuyển, tự động đánh & ra chiêu!', 'Just move: attacks and skills are automatic!')}`);
     } else if (mode === 'bomber') {
         player.setWeaponsEquipped(false);
         setCombatUIVisible(false);
@@ -338,14 +338,14 @@ function startGameMode(mode, mapId = 'map1') {
         document.getElementById('touch-jump').classList.add('hidden');
         document.getElementById('jump-controls-hint').classList.add('hidden');
         document.getElementById('minimap-wrapper').classList.add('hidden');
-        titleEl.textContent = `BOMBER ADVENTURE • MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • MÀN 1`;
-        showToast('💣 WASD / joystick di chuyển theo tâm lối • E / Space đặt bom • Phá thùng để tìm nâng cấp');
+        titleEl.textContent = `BOMBER ADVENTURE • MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • ${L('MÀN 1', 'STAGE 1')}`;
+        showToast(L('💣 WASD / joystick di chuyển theo tâm lối • E / Space đặt bom • Phá thùng để tìm nâng cấp', '💣 WASD / joystick moves along the lanes • E / Space places a bomb • Break crates to find upgrades'));
     } else {
         player.setWeaponsEquipped(true);
         setCombatUIVisible(true);
 
         state.huntGoal = 15 + (state.huntLevel - 1) * 5;
-        titleEl.textContent = `SĂN BIA MAP ${state.huntMapId === 'map1' ? '1' : '2'} • ĐỘ KHÓ ${state.huntLevel}⭐`;
+        titleEl.textContent = L(`SĂN BIA MAP ${state.huntMapId === 'map1' ? '1' : '2'} • ĐỘ KHÓ ${state.huntLevel}⭐`, `TARGET HUNT MAP ${state.huntMapId === 'map1' ? '1' : '2'} • DIFFICULTY ${state.huntLevel}⭐`);
         buildHuntArenaMap(state.huntMapId);
         state.pos.set(0, 0.5, 0);
         state.camYaw = 0;
@@ -353,7 +353,7 @@ function startGameMode(mode, mapId = 'map1') {
         spawnRandomHuntTarget();
         spawnRandomHuntTarget();
         spawnRandomHuntTarget();
-        showToast(`🎯 Map ${state.huntMapId === 'map1' ? '1' : '2'} • Độ khó ${state.huntLevel}⭐: hạ ${state.huntGoal} bia!`);
+        showToast(L(`🎯 Map ${state.huntMapId === 'map1' ? '1' : '2'} • Độ khó ${state.huntLevel}⭐: hạ ${state.huntGoal} bia!`, `🎯 Map ${state.huntMapId === 'map1' ? '1' : '2'} • Difficulty ${state.huntLevel}⭐: hit ${state.huntGoal} targets!`));
     }
 
     state.vel.set(0, 0, 0);

@@ -52,7 +52,7 @@ function survPickCards() {
         idx = Math.min(idx, pool.length - 1);
         picks.push(pool.splice(idx, 1)[0]);
     }
-    if (!picks.length) picks.push({ kind: 'heal', key: 'heal', icon: '🍖', title: 'Hồi phục', level: 0, desc: 'Hồi 30% máu tối đa', color: '#86efac' });
+    if (!picks.length) picks.push({ kind: 'heal', key: 'heal', icon: '🍖', title: L('Hồi phục', 'Recovery'), level: 0, desc: L('Hồi 30% máu tối đa', 'Heal 30% max HP'), color: '#86efac' });
     return picks;
 }
 
@@ -68,20 +68,20 @@ function openSurvivorLevelUp() {
         btn.type = 'button';
         btn.className = 'survivor-card group relative text-left rounded-2xl border-2 p-3 sm:p-4 flex sm:flex-col items-center sm:items-start gap-3 transition active:scale-95';
         btn.style.borderColor = card.color;
-        const badge = card.kind === 'heal' ? '' : card.isNew ? 'MỚI' : `Lv ${card.level - 1} → ${card.level}`;
-        const kindLabel = card.kind === 'skill' ? 'Chiêu thức' : card.kind === 'heal' ? 'Vật phẩm' : card.key.startsWith('atk_') ? 'Đánh thường' : 'Chỉ số';
+        const badge = card.kind === 'heal' ? '' : card.isNew ? L('MỚI', 'NEW') : `Lv ${card.level - 1} → ${card.level}`;
+        const kindLabel = card.kind === 'skill' ? L('Chiêu thức', 'Skill') : card.kind === 'heal' ? L('Vật phẩm', 'Item') : card.key.startsWith('atk_') ? L('Đánh thường', 'Basic attack') : L('Chỉ số', 'Stat');
         btn.innerHTML = `
             <span class="absolute top-2 right-2 text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/70" style="color:${card.color}">${badge}</span>
             <span class="survivor-card-icon shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-3xl sm:text-4xl" style="background:${card.color}33">${card.icon}</span>
             <span class="min-w-0">
-                <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">${kindLabel} • phím ${idx + 1}</span>
+                <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">${kindLabel} • ${L('phím', 'key')} ${idx + 1}</span>
                 <span class="block text-sm sm:text-base font-black text-white leading-tight mt-0.5">${card.title}</span>
                 <span class="block text-[11px] sm:text-xs text-slate-300 mt-1 leading-snug">${card.desc}</span>
             </span>`;
         btn.addEventListener('click', () => chooseSurvivorCard(idx));
         wrap.appendChild(btn);
     });
-    document.getElementById('survivor-levelup-level').textContent = `Cấp ${surv.level - surv.pendingLevelUps + 1}`;
+    document.getElementById('survivor-levelup-level').textContent = `${L('Cấp', 'Lv')} ${surv.level - surv.pendingLevelUps + 1}`;
     document.getElementById('survivor-levelup').classList.remove('hidden');
     sound.playStarCollect();
 }

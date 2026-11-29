@@ -23,6 +23,13 @@ const SURV_WEAPON_SKINS = {
     }
 };
 const SURV_WEAPON_GROUPS = [['spear', '🔱 Thương'], ['bow', '🏹 Cung'], ['sword', '🛡️ Kiếm']];
+// Tên tiếng Anh: i18nData tráo khi đổi ngôn ngữ (js/core/i18n.js)
+[['🔱 Spear'], ['🏹 Bow'], ['🛡️ Sword']].forEach(([en], i) => i18nData(SURV_WEAPON_GROUPS[i], { 1: en }));
+Object.entries({
+    spear: { azure: 'Jade Azure Spear', inferno: 'Fire Dragon Spear', void: 'Blood Shadow Spear' },
+    bow: { wood: 'Ancient Wooden Bow', jade: 'Emerald Bow', frost: 'Snowfrost Bow' },
+    sword: { steel: 'Blue Steel Sword', gold: 'Golden Sword', dark: 'Blood Dark Sword' }
+}).forEach(([w, names]) => Object.entries(names).forEach(([k, name]) => i18nData(SURV_WEAPON_SKINS[w][k], { name })));
 
 function survLifesteal(dealt) {
     const pct = SURV_LIFESTEAL_PCT[Math.min(4, surv.stats.lifesteal || 0)] || 0;
@@ -161,9 +168,9 @@ function renderSurvivorMatchDamage() {
         : `${SURV_SKILLS[key].icon} ${SURV_SKILLS[key].name}`;
     const total = entries.reduce((sum, [, v]) => sum + v, 0);
     box.innerHTML = entries.length
-        ? `<div class="font-extrabold text-amber-200 mb-1.5">⚔️ Sát thương cả trận • ${survFmtDmg(total)}</div>` +
+        ? `<div class="font-extrabold text-amber-200 mb-1.5">⚔️ ${L('Sát thương cả trận', 'Total match damage')} • ${survFmtDmg(total)}</div>` +
           entries.map(([k, v]) => `<div class="flex items-center justify-between gap-2 py-0.5"><span class="truncate">${nameOf(k)}</span><b class="tabular-nums text-white whitespace-nowrap">${survFmtDmg(v)} • ${Math.round((v / total) * 100)}%</b></div>`).join('')
-        : '<div class="text-slate-400">Chưa có sát thương từ vũ khí hay chiêu.</div>';
+        : `<div class="text-slate-400">${L('Chưa có sát thương từ vũ khí hay chiêu.', 'No damage from weapons or skills yet.')}</div>`;
     box.classList.remove('hidden');
 }
 
@@ -177,7 +184,7 @@ function hideSurvivorResultExtras() {
 function showSurvivorReviveButton() {
     const btn = document.getElementById('btn-result-revive');
     if (!btn) return;
-    btn.textContent = `💎 Hồi sinh tại ải ${surv.wave} (${SURV_REVIVE_COST} 💎)`;
+    btn.textContent = L(`💎 Hồi sinh tại ải ${surv.wave} (${SURV_REVIVE_COST} 💎)`, `💎 Revive on wave ${surv.wave} (${SURV_REVIVE_COST} 💎)`);
     btn.classList.toggle('opacity-50', state.totalStarsAllTime < SURV_REVIVE_COST);
     btn.classList.remove('hidden');
 }
@@ -187,7 +194,7 @@ function reviveSurvivor() {
     if (state.gameMode !== 'survivor' || !surv.active || !state.matchEnded) return;
     if (state.totalStarsAllTime < SURV_REVIVE_COST) {
         sound.playDamage();
-        showToast(`🔒 Cần ${SURV_REVIVE_COST} 💎 để hồi sinh`);
+        showToast(L(`🔒 Cần ${SURV_REVIVE_COST} 💎 để hồi sinh`, `🔒 You need ${SURV_REVIVE_COST} 💎 to revive`));
         return;
     }
     state.totalStarsAllTime -= SURV_REVIVE_COST;
@@ -213,7 +220,7 @@ function reviveSurvivor() {
     updateHealthHUD();
     startSurvivorWave(surv.wave);
     saveManager.saveNow(true);
-    showToast(`💎 Đã hồi sinh! Chiến tiếp ải ${surv.wave}`);
+    showToast(L(`💎 Đã hồi sinh! Chiến tiếp ải ${surv.wave}`, `💎 Revived! Back to wave ${surv.wave}`));
 }
 
 function updateSurvivorRings() {
@@ -264,7 +271,7 @@ function renderSurvivorWeaponSkinShop() {
             const owned = state.survivorWeaponOwned[weapon].includes(key);
             const equipped = state.survivorWeaponEquipped[weapon] === key;
             const glow = '#' + (skin.pal.glow || SURV_WEAPON_BASE_PAL.glow).toString(16).padStart(6, '0');
-            const status = equipped ? '✅ Đang dùng' : owned ? 'Trang bị' : `${skin.gem}💎 hoặc ${skin.target}🎯`;
+            const status = equipped ? L('✅ Đang dùng', '✅ Equipped') : owned ? L('Trang bị', 'Equip') : `${skin.gem}💎 ${L('hoặc', 'or')} ${skin.target}🎯`;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `rounded-lg border px-1.5 py-1.5 text-left text-[10px] font-bold transition active:scale-95 min-w-0 ${equipped ? 'border-violet-300/80 bg-violet-500/30 text-white' : 'border-white/10 bg-slate-900/60 text-slate-200 hover:border-violet-300/50'}`;
@@ -284,14 +291,14 @@ function handleSurvivorWeaponSkinClick(weapon, key) {
     if (!owned.includes(key)) {
         if (!canAffordSkin({ vip: false, gemCost: skin.gem, targetCost: skin.target })) {
             sound.playDamage();
-            showToast(`🔒 Cần ${skin.gem}💎 hoặc ${skin.target}🎯 để mở ${skin.name}!`);
+            showToast(L(`🔒 Cần ${skin.gem}💎 hoặc ${skin.target}🎯 để mở ${skin.name}!`, `🔒 You need ${skin.gem}💎 or ${skin.target}🎯 to unlock ${skin.name}!`));
             return;
         }
         if (state.totalStarsAllTime >= skin.gem) state.totalStarsAllTime -= skin.gem;
         else state.totalTargetsAllTime -= skin.target;
         owned.push(key);
         sound.playVictory();
-        showToast(`🎉 Đã mở ${skin.name}!`);
+        showToast(L(`🎉 Đã mở ${skin.name}!`, `🎉 Unlocked ${skin.name}!`));
     }
     state.survivorWeaponEquipped[weapon] = key;
     if (state.survivorWeapon === weapon) refreshSurvivorWeaponLook();

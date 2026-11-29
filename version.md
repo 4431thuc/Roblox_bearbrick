@@ -1,3 +1,14 @@
+## 29.11.2026 (7)
+ - toàn web có 2 ngôn ngữ: nút 🌐 VI / EN ở góc trên phải sảnh chính (và nút VI / EN trong header Cờ công sở) đổi cả web giữa Tiếng Việt và English, chữ cập nhật ngay; mặc định Tiếng Việt, lựa chọn lưu cùng tiến trình và đi theo file JSON
+ - dịch hết chữ người chơi thấy: sảnh, cửa hàng, HUD, thông báo, bảng kết quả, tên map và mô tả, skin; Sinh tồn: chiêu, quái, vật phẩm, thẻ nâng cấp, skin vũ khí (tên riêng dịch nghĩa: Jianghu Grassland, Wandering Swordsman, Fire/Ice/Wind/Water/Thunder/Earth...); Cờ công sở dùng bản tiếng Anh có sẵn của game mẫu (52 tướng, kỹ năng, thoại)
+ - code: `js/core/i18n.js` (`LANG`, `L(vi, en)`, `i18nData`, từ điển chữ tĩnh HTML, `setLang`); smoke test thêm `--lang` báo chữ tiếng Việt còn sót
+
+## 29.11.2026 (6)
+ - cờ công sở: 8 giao diện sân kiểu khối Roblox: đồ vật quanh sân có hạt stud, cây/bóng tròn thành khối bo góc, mây khối trắng bên dưới đảo; ảnh thu nhỏ giao diện trong cửa hàng cũng có stud
+ - cờ công sở: nền sảnh cờ là trời sao + mây khối + mép đảo stud theo giao diện đang dùng
+ - cờ công sở: 3 skin tướng trên Bearbrick: Tết Sum Vầy (khăn đỏ viền vàng, lồng đèn bên hông), Hè Biển Xanh (kính râm, phao bơi), Hoàng Kim (thân ánh vàng, quầng sáng phía sau)
+ - cờ công sở: nút Vào ca! đổi sang gradient cyan như nút ▶ Vào chơi
+
 ## 29.11.2026 (5)
  - cờ công sở: hết ván nhận gem cho ví chung theo hạng (#1 +5, #2–4 +2, #5–8 +1), hiện trong bảng kết quả; thẻ map ở sảnh chính hiện số huy chương, số ván, hạng cao nhất
  - cờ công sở: Xuất/Nhập JSON ở sảnh chính mang theo dữ liệu cờ (huy chương, skin, giao diện, thành tích, ván dở); Đặt lại dữ liệu xóa luôn dữ liệu cờ

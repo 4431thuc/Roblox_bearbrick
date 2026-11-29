@@ -349,7 +349,7 @@ function finishGame(place, title) {
   }
   saveGame();
   openModal(`<h2>${title}</h2><p>${L(`Hạng <b>#${place}/8</b> sau ${G.round} vòng.`, `Placed <b>#${place}/8</b> after ${G.round} rounds.`)}</p>
-  <div class="reward"><div><span>${L('Hạ gục', 'Defeats')}</span><b>${s.kills}</b><em>+${s.kills}</em></div><div><span>${L('Vòng thắng', 'Rounds won')}</span><b>${s.roundWins}</b><em>+${s.roundWins * 3}</em></div><div><span>${L('Thưởng hạng', 'Placement bonus')} #${place}</span><b>&nbsp;</b><em>+${pb}</em></div><div class="tot"><span>${L('Tổng huy chương nhận', 'Total medals earned')}</span><b>${medalHTML(med)}</b></div><div class="gem"><span>Gem cho game Bearbrick</span><b>💎</b><em>+${gems}</em></div></div>
+  <div class="reward"><div><span>${L('Hạ gục', 'Defeats')}</span><b>${s.kills}</b><em>+${s.kills}</em></div><div><span>${L('Vòng thắng', 'Rounds won')}</span><b>${s.roundWins}</b><em>+${s.roundWins * 3}</em></div><div><span>${L('Thưởng hạng', 'Placement bonus')} #${place}</span><b>&nbsp;</b><em>+${pb}</em></div><div class="tot"><span>${L('Tổng huy chương nhận', 'Total medals earned')}</span><b>${medalHTML(med)}</b></div><div class="gem"><span>${L('Gem cho game Bearbrick', 'Gems for Bearbrick')}</span><b>💎</b><em>+${gems}</em></div></div>
   <p class="note">${L(`Chiêu kết hợp: ${s.combos} · Vật phẩm đã trang bị: ${s.equips}. Vào Thành tích ở sảnh để nhận thưởng thêm.`, `Combo skills: ${s.combos} · Items equipped: ${s.equips}. Visit Achievements in the lobby for extra rewards.`)}</p>
   <div class="row"><button class="btn red" id="goLobby">${L('Về sảnh', 'Lobby')}</button><button class="btn" id="again">${L('Ván mới', 'New game')}</button></div>`);
   $('#goLobby').onclick = () => {

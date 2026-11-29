@@ -217,7 +217,7 @@ function createVipLogoTexture(type) {
         ctx.fillStyle = '#5eead4';
         ctx.font = '900 36px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('💧 HỒ NƯỚC', 128, 106);
+        ctx.fillText(L('💧 HỒ NƯỚC', '💧 POOL'), 128, 106);
         ctx.fillStyle = '#fde047';
         ctx.font = '900 42px Inter, sans-serif';
         ctx.fillText('+5 HP / S', 128, 168);

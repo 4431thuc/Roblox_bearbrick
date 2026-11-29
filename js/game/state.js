@@ -117,7 +117,7 @@ function setBackgroundTheme(theme, saveSelection = true, refreshLobby = false) {
 
     if (saveSelection) {
         saveManager.scheduleSave();
-        showToast(isNoelTheme ? '🎅 Đã bật chủ đề Noel!' : '🌌 Đã bật chủ đề Galaxy!');
+        showToast(isNoelTheme ? L('🎅 Đã bật chủ đề Noel!', '🎅 Christmas theme on!') : L('🌌 Đã bật chủ đề Galaxy!', '🌌 Galaxy theme on!'));
     }
 }
 
@@ -146,8 +146,8 @@ function setDeveloperMode(enabled) {
     state.isDevMode = enabled;
     updateDeveloperModeBadge();
     showToast(enabled
-        ? '🛠 DEV MODE bật: không mất máu, không bị vòng xoay gạt văng'
-        : '🛠 DEV MODE đã tắt');
+        ? L('🛠 DEV MODE bật: không mất máu, không bị vòng xoay gạt văng', '🛠 DEV MODE on: no damage, spinners cannot knock you off')
+        : L('🛠 DEV MODE đã tắt', '🛠 DEV MODE off'));
 }
 
 function developerAdvanceClimbStep() {
@@ -155,7 +155,7 @@ function developerAdvanceClimbStep() {
         .filter(box => typeof box.stepNumber === 'number' && box.stepNumber > state.currentStep)
         .sort((a, b) => a.stepNumber - b.stepNumber)[0];
     if (!nextStep) {
-        showToast('🛠 Không còn bậc tiếp theo trong map này');
+        showToast(L('🛠 Không còn bậc tiếp theo trong map này', '🛠 No more steps in this map'));
         return;
     }
 
@@ -171,12 +171,12 @@ function developerAdvanceClimbStep() {
     state.highestGroundedY = y;
     player.root.position.copy(state.pos);
     updateObjectiveHUD();
-    showToast(`🛠 Đã chuyển tới bậc ${nextStep.stepNumber}`);
+    showToast(L(`🛠 Đã chuyển tới bậc ${nextStep.stepNumber}`, `🛠 Moved to step ${nextStep.stepNumber}`));
 }
 
 function developerDestroySoonestTarget() {
     if (targets.length === 0) {
-        showToast('🛠 Chưa có bia mục tiêu');
+        showToast(L('🛠 Chưa có bia mục tiêu', '🛠 No targets yet'));
         return;
     }
 
@@ -276,36 +276,36 @@ function updateObjectiveHUD() {
 
     if (state.gameMode === 'climb') {
         prim.textContent = `💎 ${state.score}/${stars.length}`;
-        sec.textContent = `Bậc: ${state.currentStep} • Cao nhất: ${state.highestStep}`;
+        sec.textContent = L(`Bậc: ${state.currentStep} • Cao nhất: ${state.highestStep}`, `Step: ${state.currentStep} • Best: ${state.highestStep}`);
         sub.innerHTML = state.inWaterPool
-            ? `<span class="text-cyan-300 font-bold">💧 Trong Hồ Nước (+5 HP/s)</span>`
-            : `<span>Đứng im: +2 HP/s • Hồ: +5 HP/s</span>`;
+            ? `<span class="text-cyan-300 font-bold">${L('💧 Trong Hồ Nước (+5 HP/s)', '💧 In the pool (+5 HP/s)')}</span>`
+            : `<span>${L('Đứng im: +2 HP/s • Hồ: +5 HP/s', 'Stand still: +2 HP/s • Pool: +5 HP/s')}</span>`;
     } else if (state.gameMode === 'runner') {
         prim.textContent = `💎 ${state.runnerGemsEarned}`;
         sec.textContent = `🏃 ${Math.floor(state.runnerDistance)} m`;
         const runnerPowers = [];
-        if (state.runnerRamTime > 0) runnerPowers.push(`<span class="text-orange-300 font-bold">💥 Tông ${state.runnerRamTime.toFixed(1)}s</span>`);
-        if (state.runnerBridgeTime > 0) runnerPowers.push(`<span class="text-cyan-300 font-bold">🌉 Ủi hố ${state.runnerBridgeTime.toFixed(1)}s</span>`);
-        sub.innerHTML = `<span>Làn ${state.runnerLane + 1}/3</span><span>🪙 ${state.runnerCoinBank}/${RUNNER_COINS_PER_GEM}</span><span>Tốc độ ${state.runnerSpeed.toFixed(0)}</span>${runnerPowers.join('')}`;
+        if (state.runnerRamTime > 0) runnerPowers.push(`<span class="text-orange-300 font-bold">💥 ${L('Tông', 'Ram')} ${state.runnerRamTime.toFixed(1)}s</span>`);
+        if (state.runnerBridgeTime > 0) runnerPowers.push(`<span class="text-cyan-300 font-bold">🌉 ${L('Ủi hố', 'Bridge')} ${state.runnerBridgeTime.toFixed(1)}s</span>`);
+        sub.innerHTML = `<span>${L('Làn', 'Lane')} ${state.runnerLane + 1}/3</span><span>🪙 ${state.runnerCoinBank}/${RUNNER_COINS_PER_GEM}</span><span>${L('Tốc độ', 'Speed')} ${state.runnerSpeed.toFixed(0)}</span>${runnerPowers.join('')}`;
     } else if (state.gameMode === 'survivor') {
         prim.textContent = `💎 +${surv.gemsEarned}`;
-        sec.textContent = `Ải ${surv.wave}/${SURV_WAVES}`;
-        sub.innerHTML = `<span>Cấp ${surv.level}</span>`;
+        sec.textContent = `${L('Ải', 'Wave')} ${surv.wave}/${SURV_WAVES}`;
+        sub.innerHTML = `<span>${L('Cấp', 'Lv')} ${surv.level}</span>`;
     } else if (state.gameMode === 'bomber') {
         updateBomberStageHUD();
         if (state.bomberStage === 1) {
             prim.textContent = `👾 ${state.bomberKills}/${state.bomberEnemiesTotal}`;
-            sec.textContent = `MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • MÀN 1`;
+            sec.textContent = `MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • ${L('MÀN 1', 'STAGE 1')}`;
         } else {
             const { currentHp, maxHp, count } = getBomberBossHealthTotals();
             prim.textContent = `👑 ${currentHp}/${maxHp} HP`;
             sec.textContent = `MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • ${count > 1 ? '2 BOSSES' : 'BOSS'}`;
         }
-        sub.innerHTML = `<span>🔥 ${bomberUpgrade.blastRange} ô • 👟 ${bomberUpgrade.moveSpeed.toFixed(1)} • 🛡️ ${bomberUpgrade.shieldHits} • 💣 x${bomberUpgrade.bombCapacity} • 💪 ${BOMBER_BLAST_DAMAGE + bomberUpgrade.damageBonus}</span>`;
+        sub.innerHTML = `<span>🔥 ${bomberUpgrade.blastRange} ${L('ô', 'tiles')} • 👟 ${bomberUpgrade.moveSpeed.toFixed(1)} • 🛡️ ${bomberUpgrade.shieldHits} • 💣 x${bomberUpgrade.bombCapacity} • 💪 ${BOMBER_BLAST_DAMAGE + bomberUpgrade.damageBonus}</span>`;
     } else {
         prim.textContent = `🎯 ${state.huntDestroyed}/${state.huntGoal}`;
-        sec.textContent = `Đang có: ${targets.length} bia`;
-        sub.innerHTML = `<span>10s nhấp nháy + 3s xuyên tường</span><span>Kho: ${state.totalTargetsAllTime} 🎯</span>`;
+        sec.textContent = L(`Đang có: ${targets.length} bia`, `Active: ${targets.length} targets`);
+        sub.innerHTML = `<span>${L('10s nhấp nháy + 3s xuyên tường', '10s blinking + 3s seen through walls')}</span><span>${L('Kho', 'Bank')}: ${state.totalTargetsAllTime} 🎯</span>`;
     }
 
     const drawerWallet = document.getElementById('drawer-wallet-badge');
@@ -329,21 +329,21 @@ function updateMenuStatsUI() {
     const huntMap1Level = Math.max(1, state.huntMapLevels.map1);
     const huntMap2Level = Math.max(1, state.huntMapLevels.map2);
     document.getElementById('climb-map1-progress').textContent =
-        `${18 + (climbMap1Level - 1) * 4} Tầng • Độ khó ${climbMap1Level}⭐`;
+        L(`${18 + (climbMap1Level - 1) * 4} Tầng • Độ khó ${climbMap1Level}⭐`, `${18 + (climbMap1Level - 1) * 4} floors • Difficulty ${climbMap1Level}⭐`);
     document.getElementById('climb-map2-progress').textContent =
-        `${20 + (climbMap2Level - 1) * 4} Tầng • Độ khó ${climbMap2Level}⭐`;
+        L(`${20 + (climbMap2Level - 1) * 4} Tầng • Độ khó ${climbMap2Level}⭐`, `${20 + (climbMap2Level - 1) * 4} floors • Difficulty ${climbMap2Level}⭐`);
     document.getElementById('hunt-map1-progress').textContent =
-        `Độ khó ${huntMap1Level}⭐ • Hạ ${15 + (huntMap1Level - 1) * 5} bia`;
+        L(`Độ khó ${huntMap1Level}⭐ • Hạ ${15 + (huntMap1Level - 1) * 5} bia`, `Difficulty ${huntMap1Level}⭐ • Hit ${15 + (huntMap1Level - 1) * 5} targets`);
     document.getElementById('hunt-map2-progress').textContent =
-        `Độ khó ${huntMap2Level}⭐ • Hạ ${15 + (huntMap2Level - 1) * 5} bia • Bia di chuyển chậm`;
+        L(`Độ khó ${huntMap2Level}⭐ • Hạ ${15 + (huntMap2Level - 1) * 5} bia • Bia di chuyển chậm`, `Difficulty ${huntMap2Level}⭐ • Hit ${15 + (huntMap2Level - 1) * 5} targets • Slow-moving targets`);
     ['map1', 'map2'].forEach(mapId => {
         const level = Math.max(1, state.bomberMapLevels[mapId]);
         const enemyCount = 20 + (level - 1) * 2;
         const bossHp = 300 + (level - 1) * 100;
         const bossCount = level >= 4 ? 2 : 1;
         document.getElementById(`bomber-${mapId}-progress`).textContent =
-            `Level ${level}⭐ • ${level + 1} phút/màn • Hạ ${enemyCount} quái → ${bossCount} Boss (${bossHp} HP mỗi con)`;
-        document.getElementById(`bomber-${mapId}-summary`).textContent = `Level ${level}⭐ • 2 màn`;
+            L(`Level ${level}⭐ • ${level + 1} phút/màn • Hạ ${enemyCount} quái → ${bossCount} Boss (${bossHp} HP mỗi con)`, `Level ${level}⭐ • ${level + 1} min/stage • Defeat ${enemyCount} monsters → ${bossCount} Boss (${bossHp} HP each)`);
+        document.getElementById(`bomber-${mapId}-summary`).textContent = L(`Level ${level}⭐ • 2 màn`, `Level ${level}⭐ • 2 stages`);
     });
     ['map1', 'map2'].forEach(mapId => {
         const wins = state.survivorWins[mapId] || 0;
@@ -352,11 +352,12 @@ function updateMenuStatsUI() {
         const playButton = document.getElementById(`btn-start-survivor-${mapId}-play`);
         if (playButton) {
             playButton.dataset.locked = String(locked);
-            playButton.textContent = locked ? '🔒 Khóa' : '▶ Vào chơi';
+            playButton.textContent = locked ? L('🔒 Khóa', '🔒 Locked') : L('▶ Vào chơi', '▶ Play');
         }
         document.getElementById(`survivor-${mapId}-progress`).textContent = locked
-            ? '🔒 Thắng Level 1 để mở khóa'
-            : `15 ải • Máu quái x${cfg.hpMul} • ${wins > 0 ? `Đã thắng ${wins} lần ✅` : 'Chưa chinh phục'}`;
+            ? L('🔒 Thắng Level 1 để mở khóa', '🔒 Win Level 1 to unlock')
+            : L(`15 ải • Máu quái x${cfg.hpMul} • ${wins > 0 ? `Đã thắng ${wins} lần ✅` : 'Chưa chinh phục'}`,
+                `15 waves • Monster HP x${cfg.hpMul} • ${wins > 0 ? `Won ${wins} times ✅` : 'Not conquered yet'}`);
     });
     renderSkinShopUI();
     renderSurvivorWeaponPicker();
@@ -369,7 +370,7 @@ function applyPlayerDamage(amount, reasonMsg) {
         bomberUpgrade.shieldHits = Math.max(0, bomberUpgrade.shieldHits - 1);
         syncBomberShieldVisual();
         sound.playDamage();
-        showToast('🛡️ Khiên đã hấp thụ đòn đánh!');
+        showToast(L('🛡️ Khiên đã hấp thụ đòn đánh!', '🛡️ Your shield absorbed the hit!'));
         updateObjectiveHUD();
         return;
     }
@@ -407,23 +408,27 @@ function triggerGameOver() {
 
     const bomberTimedOut = state.gameMode === 'bomber' && state.bomberTimeRemaining <= 0;
     document.getElementById('result-emoji').textContent = bomberTimedOut ? '⏰' : '💀';
-    document.getElementById('result-title').textContent = bomberTimedOut ? 'HẾT GIỜ! THẤT BẠI' : 'HẾT MÁU! THẤT BẠI';
+    document.getElementById('result-title').textContent = bomberTimedOut ? L('HẾT GIỜ! THẤT BẠI', 'TIME UP! DEFEAT') : L('HẾT MÁU! THẤT BẠI', 'OUT OF HP! DEFEAT');
     document.getElementById('result-title').className = 'text-2xl font-black text-rose-400 tracking-tight';
     document.getElementById('result-desc').textContent = bomberTimedOut
-        ? `Bạn đã hết ${bomberStageDuration() / 60} phút ở màn ${state.bomberStage} mà chưa hoàn thành mục tiêu. Hãy thử lại và quản lý thời gian đặt bom tốt hơn!`
+        ? L(`Bạn đã hết ${bomberStageDuration() / 60} phút ở màn ${state.bomberStage} mà chưa hoàn thành mục tiêu. Hãy thử lại và quản lý thời gian đặt bom tốt hơn!`,
+            `Your ${bomberStageDuration() / 60} minutes on stage ${state.bomberStage} ran out before you finished. Try again and time your bombs better!`)
         : state.gameMode === 'climb'
-            ? 'Bạn đã bị rớt quá nhiều bậc hoặc va chạm chướng ngại vật quá mạnh!'
+            ? L('Bạn đã bị rớt quá nhiều bậc hoặc va chạm chướng ngại vật quá mạnh!', 'You fell too many steps or hit an obstacle too hard!')
             : state.gameMode === 'bomber'
-                ? `Bạn đã thất bại ở màn ${state.bomberStage}. Hãy đặt bom rồi lập tức chạy khỏi vùng nổ!`
-                : 'Các bia mục tiêu phát nổ đã làm cạn thanh máu của bạn!';
+                ? L(`Bạn đã thất bại ở màn ${state.bomberStage}. Hãy đặt bom rồi lập tức chạy khỏi vùng nổ!`, `You were defeated on stage ${state.bomberStage}. Place a bomb, then get out of the blast right away!`)
+                : L('Các bia mục tiêu phát nổ đã làm cạn thanh máu của bạn!', 'The exploding targets drained your HP!');
     document.getElementById('result-stats').textContent = bomberTimedOut
-        ? `Hết giờ màn ${state.bomberStage} • Quái đã hạ: ${state.bomberKills}/${state.bomberEnemiesTotal} • HP còn lại: ${Math.ceil(state.hp)}`
-        : `Thời gian sinh tồn: ${mins}:${secs}`;
+        ? L(`Hết giờ màn ${state.bomberStage} • Quái đã hạ: ${state.bomberKills}/${state.bomberEnemiesTotal} • HP còn lại: ${Math.ceil(state.hp)}`,
+            `Time up on stage ${state.bomberStage} • Monsters defeated: ${state.bomberKills}/${state.bomberEnemiesTotal} • HP left: ${Math.ceil(state.hp)}`)
+        : L(`Thời gian sinh tồn: ${mins}:${secs}`, `Survived: ${mins}:${secs}`);
     if (state.gameMode === 'survivor') {
         surv.choosing = false;
         document.getElementById('survivor-levelup').classList.add('hidden');
-        document.getElementById('result-desc').textContent = `Hiệp khách đã gục ở ải ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Dùng ${SURV_REVIVE_COST} 💎 để hồi sinh ngay tại ải này, hoặc chơi lại từ đầu.`;
-        document.getElementById('result-stats').textContent = `Sinh tồn: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎`;
+        document.getElementById('result-desc').textContent = L(`Hiệp khách đã gục ở ải ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Dùng ${SURV_REVIVE_COST} 💎 để hồi sinh ngay tại ải này, hoặc chơi lại từ đầu.`,
+            `The swordsman fell on wave ${surv.wave}/${SURV_WAVES} (Level ${surv.cfg.level}). Spend ${SURV_REVIVE_COST} 💎 to revive right here, or start over.`);
+        document.getElementById('result-stats').textContent = L(`Sinh tồn: ${mins}:${secs} • Hạ ${surv.kills} quái • Cấp ${surv.level} • +${surv.gemsEarned} 💎`,
+            `Survived: ${mins}:${secs} • ${surv.kills} monsters defeated • Lv ${surv.level} • +${surv.gemsEarned} 💎`);
         renderSurvivorMatchDamage();
         showSurvivorReviveButton();
         beginResultPresentation('lose', 2000);
@@ -464,16 +469,19 @@ function completeCurrentMap() {
     const secs = String(elapsedSec % 60).padStart(2, '0');
 
     document.getElementById('result-emoji').textContent = '🏆';
-    document.getElementById('result-title').textContent = 'HOÀN THÀNH MAP!';
+    document.getElementById('result-title').textContent = L('HOÀN THÀNH MAP!', 'MAP COMPLETE!');
     document.getElementById('result-title').className = 'text-2xl font-black text-amber-300 tracking-tight';
     document.getElementById('result-desc').textContent = state.gameMode === 'climb'
-        ? `Chúc mừng! Bạn đã hoàn thành Map ${state.climbMapId === 'map1' ? '1' : '2'} độ khó ${state.climbLevel}⭐ với ${stars.length} Gem. Lần sau map này lên độ khó ${state.climbMapLevels[state.climbMapId]}⭐ và thêm 4 tầng!`
-        : `Xuất sắc! Bạn đã hoàn thành Map ${state.huntMapId === 'map1' ? '1' : '2'} độ khó ${state.huntLevel}⭐ với ${state.huntGoal} bia. Lần sau map này lên độ khó ${state.huntMapLevels[state.huntMapId]}⭐ và tăng thêm 5 bia!`;
-    document.getElementById('result-stats').textContent = `Thời gian hoàn thành: ${mins}:${secs} • Kho: ${state.totalStarsAllTime} 💎 | ${state.totalTargetsAllTime} 🎯`;
+        ? L(`Chúc mừng! Bạn đã hoàn thành Map ${state.climbMapId === 'map1' ? '1' : '2'} độ khó ${state.climbLevel}⭐ với ${stars.length} Gem. Lần sau map này lên độ khó ${state.climbMapLevels[state.climbMapId]}⭐ và thêm 4 tầng!`,
+            `Congratulations! You cleared Map ${state.climbMapId === 'map1' ? '1' : '2'} at difficulty ${state.climbLevel}⭐ with ${stars.length} Gems. Next time this map goes up to ${state.climbMapLevels[state.climbMapId]}⭐ with 4 more floors!`)
+        : L(`Xuất sắc! Bạn đã hoàn thành Map ${state.huntMapId === 'map1' ? '1' : '2'} độ khó ${state.huntLevel}⭐ với ${state.huntGoal} bia. Lần sau map này lên độ khó ${state.huntMapLevels[state.huntMapId]}⭐ và tăng thêm 5 bia!`,
+            `Excellent! You cleared Map ${state.huntMapId === 'map1' ? '1' : '2'} at difficulty ${state.huntLevel}⭐ with ${state.huntGoal} targets. Next time this map goes up to ${state.huntMapLevels[state.huntMapId]}⭐ with 5 more targets!`);
+    document.getElementById('result-stats').textContent = L(`Thời gian hoàn thành: ${mins}:${secs} • Kho: ${state.totalStarsAllTime} 💎 | ${state.totalTargetsAllTime} 🎯`,
+        `Finish time: ${mins}:${secs} • Bank: ${state.totalStarsAllTime} 💎 | ${state.totalTargetsAllTime} 🎯`);
     beginResultPresentation('victory', 3000);
 }
 
-function respawnPlayer(customMsg = '🐻 Đã hồi sinh tại điểm xuất phát!') {
+function respawnPlayer(customMsg = L('🐻 Đã hồi sinh tại điểm xuất phát!', '🐻 Respawned at the start!')) {
     if (state.gameMode === 'survivor') return;
     if (state.gameMode === 'runner') {
         startGameMode('runner');

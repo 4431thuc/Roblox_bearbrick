@@ -990,7 +990,7 @@ function startBomberStageTransitionIfReady() {
     if (state.bomberKills < state.bomberEnemiesTotal || bomberEnemies.length > 0) return;
     state.bomberTransitioning = true;
     bomberNextStageTimer = 2.2;
-    showToast('🏆 Đã diệt hết quái nhỏ! Chuẩn bị bước vào màn Boss…');
+    showToast(L('🏆 Đã diệt hết quái nhỏ! Chuẩn bị bước vào màn Boss…', '🏆 All minions defeated! Get ready for the Boss stage…'));
 }
 
 function updateBomberChaser(entity, dt, isBoss = false) {
@@ -1080,7 +1080,7 @@ function updateBomberChaser(entity, dt, isBoss = false) {
         entity.touchCooldown = isBoss ? 1.0 : 1.15;
         entity.attackAnimTimer = 0.24;
         spawnBomberMeleeEffect(entity, isBoss);
-        applyPlayerDamage(isBoss ? 22 : 12, isBoss ? '👑 Boss va chạm! Mất 22 HP!' : '👾 Quái nhỏ tấn công! Mất 12 HP!');
+        applyPlayerDamage(isBoss ? 22 : 12, isBoss ? L('👑 Boss va chạm! Mất 22 HP!', '👑 The Boss rammed you! -22 HP!') : L('👾 Quái nhỏ tấn công! Mất 12 HP!', '👾 A minion attacked! -12 HP!'));
     }
 }
 
@@ -1178,11 +1178,11 @@ function updateBomberPickups(dt) {
             if (item.type === 'flame') {
                 const old = bomberUpgrade.blastRange;
                 bomberUpgrade.blastRange = Math.min(7, bomberUpgrade.blastRange + 1);
-                showToast(bomberUpgrade.blastRange > old ? `🔥 Tăng tầm bom lên ${bomberUpgrade.blastRange} ô!` : '🔥 Tầm bom đã đạt tối đa!');
+                showToast(bomberUpgrade.blastRange > old ? L(`🔥 Tăng tầm bom lên ${bomberUpgrade.blastRange} ô!`, `🔥 Blast range up to ${bomberUpgrade.blastRange} tiles!`) : L('🔥 Tầm bom đã đạt tối đa!', '🔥 Blast range is maxed!'));
             } else if (item.type === 'speed') {
                 const old = bomberUpgrade.moveSpeed;
                 bomberUpgrade.moveSpeed = Math.min(13.5, bomberUpgrade.moveSpeed + 1.25);
-                showToast(bomberUpgrade.moveSpeed > old ? `👟 Tăng tốc chạy: ${bomberUpgrade.moveSpeed.toFixed(1)}!` : '👟 Tốc độ đã đạt tối đa!');
+                showToast(bomberUpgrade.moveSpeed > old ? L(`👟 Tăng tốc chạy: ${bomberUpgrade.moveSpeed.toFixed(1)}!`, `👟 Move speed up: ${bomberUpgrade.moveSpeed.toFixed(1)}!`) : L('👟 Tốc độ đã đạt tối đa!', '👟 Speed is maxed!'));
             } else if (item.type === 'health') {
                 const previousHp = state.hp;
                 state.hp = Math.min(state.maxHp, state.hp + state.maxHp * 0.2);
@@ -1191,20 +1191,20 @@ function updateBomberPickups(dt) {
                 updateBomberHealthBar(bomberPlayerHealthBar, state.hp, state.maxHp);
                 sound.playStarCollect();
                 showToast(restoredHp > 0
-                    ? `💚 Hồi ${Math.ceil(restoredHp)} HP!`
-                    : '💚 Máu đã đầy!');
+                    ? L(`💚 Hồi ${Math.ceil(restoredHp)} HP!`, `💚 Healed ${Math.ceil(restoredHp)} HP!`)
+                    : L('💚 Máu đã đầy!', '💚 HP is already full!'));
             } else if (item.type === 'shield') {
                 bomberUpgrade.shieldHits = Math.min(2, bomberUpgrade.shieldHits + 1);
                 syncBomberShieldVisual();
-                showToast(`🛡️ Nhặt khiên! Đỡ được ${bomberUpgrade.shieldHits} đòn đánh.`);
+                showToast(L(`🛡️ Nhặt khiên! Đỡ được ${bomberUpgrade.shieldHits} đòn đánh.`, `🛡️ Shield picked up! Blocks ${bomberUpgrade.shieldHits} hits.`));
             } else if (item.type === 'damage') {
                 bomberUpgrade.damageBonus += BOMBER_BLAST_DAMAGE * 0.5;
                 bomberHealthBars.forEach(bar => updateBomberHealthBarTicks(bar, bar.maxHp));
-                showToast(`💪 Tăng sát thương bom lên ${BOMBER_BLAST_DAMAGE + bomberUpgrade.damageBonus} HP với quái và Boss!`);
+                showToast(L(`💪 Tăng sát thương bom lên ${BOMBER_BLAST_DAMAGE + bomberUpgrade.damageBonus} HP với quái và Boss!`, `💪 Bomb damage up to ${BOMBER_BLAST_DAMAGE + bomberUpgrade.damageBonus} HP against monsters and Bosses!`));
             } else {
                 const old = bomberUpgrade.bombCapacity;
                 bomberUpgrade.bombCapacity = Math.min(5, bomberUpgrade.bombCapacity + 1);
-                showToast(bomberUpgrade.bombCapacity > old ? `💣 Tăng số bom đặt liên tiếp: ${bomberUpgrade.bombCapacity} quả!` : '💣 Số bom đồng thời đã đạt tối đa!');
+                showToast(bomberUpgrade.bombCapacity > old ? L(`💣 Tăng số bom đặt liên tiếp: ${bomberUpgrade.bombCapacity} quả!`, `💣 Bomb capacity up: ${bomberUpgrade.bombCapacity} at once!`) : L('💣 Số bom đồng thời đã đạt tối đa!', '💣 Bomb capacity is maxed!'));
             }
             worldGroup.remove(item.group);
             item.group.traverse(child => {
@@ -1425,7 +1425,7 @@ function explodeBomberBomb(bombIndex) {
         showBomberDamagePopup(boss.group.position.clone().add(new THREE.Vector3(0, 5.1, 0)), damage, '#fda4af');
         spawnImpactSparks(boss.group.position.clone().add(new THREE.Vector3(0, 2.5, 0)), 0xc084fc, 26);
         sound.playHit(boss.hp <= 0);
-        showToast(`💥 Boss trúng bom! Còn ${boss.hp}/${boss.maxHp} HP`);
+        showToast(L(`💥 Boss trúng bom! Còn ${boss.hp}/${boss.maxHp} HP`, `💥 Boss hit! ${boss.hp}/${boss.maxHp} HP left`));
         if (boss.hp <= 0) {
             disposeBomberBossWarning(boss);
             spawnImpactSparks(boss.group.position.clone().add(new THREE.Vector3(0, 2, 0)), 0xfacc15, 40);
@@ -1435,7 +1435,7 @@ function explodeBomberBomb(bombIndex) {
 
     const playerPosition = { x: state.pos.x, z: state.pos.z };
     const playerHit = bomberBodyOverlapsBlast(playerPosition, blastWorld, 1.45);
-    if (playerHit) applyPlayerDamage(BOMBER_BLAST_DAMAGE, `💥 Bạn đứng trong vùng nổ! Mất ${BOMBER_BLAST_DAMAGE} HP!`);
+    if (playerHit) applyPlayerDamage(BOMBER_BLAST_DAMAGE, L(`💥 Bạn đứng trong vùng nổ! Mất ${BOMBER_BLAST_DAMAGE} HP!`, `💥 You were caught in the blast! -${BOMBER_BLAST_DAMAGE} HP!`));
 
     // Bombs touching the blast are chain-detonated on the next update tick.
     bomberBombs.forEach(other => {
@@ -1491,7 +1491,7 @@ function createBomberWeaponModel(weapon) {
 function placeBomberBomb() {
     if (state.screen !== 'playing' || state.matchEnded || state.isPaused || state.gameMode !== 'bomber') return;
     if (bomberBombs.length >= bomberUpgrade.bombCapacity) {
-        showToast(`💣 Bạn chỉ có thể đặt tối đa ${bomberUpgrade.bombCapacity} bom cùng lúc!`);
+        showToast(L(`💣 Bạn chỉ có thể đặt tối đa ${bomberUpgrade.bombCapacity} bom cùng lúc!`, `💣 You can only place ${bomberUpgrade.bombCapacity} bombs at once!`));
         return;
     }
     let { col, row } = bomberWorldToCell(state.pos.x, state.pos.z);
@@ -1505,7 +1505,7 @@ function placeBomberBomb() {
         row = nearby[0].row;
     }
     if (bomberBombs.some(bomb => bomb.col === col && bomb.row === row)) {
-        showToast('💣 Ô này đã có bom, hãy di chuyển sang ô khác!');
+        showToast(L('💣 Ô này đã có bom, hãy di chuyển sang ô khác!', '💣 There is already a bomb here, move to another tile!'));
         return;
     }
     const cell = bomberCellWorld(col, row);
@@ -1514,7 +1514,7 @@ function placeBomberBomb() {
     worldGroup.add(group);
     bomberBombs.push({ group, col, row, weapon: state.bomberWeapon, fuse: 2.35, phase: 0, warningMarkers: [], warningSignature: '' });
     sound.playThrow();
-    showToast(`💣 Đã đặt bom! Chạy khỏi vùng nổ ${bomberUpgrade.blastRange} ô!`);
+    showToast(L(`💣 Đã đặt bom! Chạy khỏi vùng nổ ${bomberUpgrade.blastRange} ô!`, `💣 Bomb placed! Run out of the ${bomberUpgrade.blastRange}-tile blast!`));
     updateObjectiveHUD();
 }
 
@@ -1546,12 +1546,12 @@ function startBomberStageTwo() {
     }
     const bossCount = bomberBossExtra ? 2 : 1;
     document.getElementById('hud-mode-title').textContent =
-        `BOMBER ADVENTURE • MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • MÀN 2`;
+        `BOMBER ADVENTURE • MAP ${state.bomberMapId === 'map2' ? '2' : '1'} • LV ${state.bomberMapLevel}⭐ • ${L('MÀN 2', 'STAGE 2')}`;
     showToast(bossCount === 2
-        ? '👑👑 HAI BOSS XUẤT HIỆN Ở HAI GÓC! Né các đòn nổ lệch nhịp và phản công bằng bom!'
+        ? L('👑👑 HAI BOSS XUẤT HIỆN Ở HAI GÓC! Né các đòn nổ lệch nhịp và phản công bằng bom!', '👑👑 TWO BOSSES APPEAR IN TWO CORNERS! Dodge their off-beat blasts and strike back with bombs!')
         : state.bomberMapId === 'map2'
-            ? '👑 BOSS XUẤT HIỆN! Né luồng nổ thẳng và các ô nổ ngẫu nhiên; dùng bom để phản công!'
-            : '👑 BOSS XUẤT HIỆN! Né luồng nổ thẳng và vùng nổ quanh Boss; dùng bom để phản công!');
+            ? L('👑 BOSS XUẤT HIỆN! Né luồng nổ thẳng và các ô nổ ngẫu nhiên; dùng bom để phản công!', '👑 BOSS APPEARS! Dodge the straight blasts and the random tile blasts; strike back with bombs!')
+            : L('👑 BOSS XUẤT HIỆN! Né luồng nổ thẳng và vùng nổ quanh Boss; dùng bom để phản công!', '👑 BOSS APPEARS! Dodge the straight blasts and the area around the Boss; strike back with bombs!'));
     updateObjectiveHUD();
 }
 
@@ -1576,10 +1576,10 @@ function completeBomberMap() {
     const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
     const secs = String(elapsedSec % 60).padStart(2, '0');
     document.getElementById('result-emoji').textContent = '👑';
-    document.getElementById('result-title').textContent = `CHIẾN THẮNG LEVEL ${completedLevel}!`;
+    document.getElementById('result-title').textContent = L(`CHIẾN THẮNG LEVEL ${completedLevel}!`, `LEVEL ${completedLevel} WON!`);
     document.getElementById('result-title').className = 'text-2xl font-black text-amber-300 tracking-tight';
-    document.getElementById('result-desc').textContent = `Bạn đã hạ đủ ${state.bomberEnemiesTotal} quái nhỏ và ${defeatedBossCount} Boss. Map ${state.bomberMapId === 'map2' ? '2' : '1'} tăng lên Level ${state.bomberMapLevel}⭐!`;
-    document.getElementById('result-stats').textContent = `Thời gian: ${mins}:${secs} • Thưởng: +10 💎 +5 🎯 • Quái nhỏ đã hạ: ${state.bomberKills}/${state.bomberEnemiesTotal}`;
+    document.getElementById('result-desc').textContent = L(`Bạn đã hạ đủ ${state.bomberEnemiesTotal} quái nhỏ và ${defeatedBossCount} Boss. Map ${state.bomberMapId === 'map2' ? '2' : '1'} tăng lên Level ${state.bomberMapLevel}⭐!`, `You defeated all ${state.bomberEnemiesTotal} minions and ${defeatedBossCount} Boss. Map ${state.bomberMapId === 'map2' ? '2' : '1'} is now Level ${state.bomberMapLevel}⭐!`);
+    document.getElementById('result-stats').textContent = L(`Thời gian: ${mins}:${secs} • Thưởng: +10 💎 +5 🎯 • Quái nhỏ đã hạ: ${state.bomberKills}/${state.bomberEnemiesTotal}`, `Time: ${mins}:${secs} • Reward: +10 💎 +5 🎯 • Minions defeated: ${state.bomberKills}/${state.bomberEnemiesTotal}`);
     beginResultPresentation('victory', 3000);
 }
 
@@ -1752,7 +1752,7 @@ function startBomberBossLineWarning(boss) {
     boss.attackType = 'line';
     boss.attackPhase = 'warning';
     boss.attackTimer = 1.15;
-    showToast('👑 BOSS: Sắp phóng luồng nổ thẳng! Né khỏi đường màu đỏ!');
+    showToast(L('👑 BOSS: Sắp phóng luồng nổ thẳng! Né khỏi đường màu đỏ!', '👑 BOSS: Straight blast incoming! Get off the red line!'));
 }
 
 function startBomberBossAoeWarning(boss) {
@@ -1786,7 +1786,7 @@ function startBomberBossAoeWarning(boss) {
         boss.attackType = 'cells';
         boss.attackPhase = 'warning';
         boss.attackTimer = 1.3;
-        showToast('👑 BOSS: 12 ô sắp phát nổ! Né khỏi các ô màu đỏ!');
+        showToast(L('👑 BOSS: 12 ô sắp phát nổ! Né khỏi các ô màu đỏ!', '👑 BOSS: 12 tiles about to blow! Get off the red tiles!'));
         return;
     }
     const disk = new THREE.Mesh(
@@ -1810,7 +1810,7 @@ function startBomberBossAoeWarning(boss) {
     boss.attackType = 'aoe';
     boss.attackPhase = 'warning';
     boss.attackTimer = 1.3;
-    showToast('👑 BOSS: Sắp phát nổ diện rộng! Lùi xa khỏi vùng đỏ!');
+    showToast(L('👑 BOSS: Sắp phát nổ diện rộng! Lùi xa khỏi vùng đỏ!', '👑 BOSS: Wide blast incoming! Back away from the red zone!'));
 }
 
 function spawnBomberBossLineFlash(origin, direction, length) {
@@ -1882,13 +1882,13 @@ function updateBomberBossAbilities(boss, dt) {
         spawnBomberBossLineFlash(boss.attackOrigin, boss.attackDirection, boss.attackLength);
         sound.playShoot();
         if (along > 0.6 && along < boss.attackLength && across < 2.15) {
-            applyPlayerDamage(26, '💥 Boss phóng luồng nổ thẳng! Mất 26 HP!');
+            applyPlayerDamage(26, L('💥 Boss phóng luồng nổ thẳng! Mất 26 HP!', '💥 The Boss fired a straight blast! -26 HP!'));
         }
     } else if (boss.attackType === 'cells') {
         boss.attackCells.forEach(spawnBomberBossElectricCell);
         sound.playLightning();
         if (bomberBodyOverlapsBlast(state.pos, boss.attackCells, 1.45)) {
-            applyPlayerDamage(30, '💥 Boss cho nổ các ô ngẫu nhiên! Mất 30 HP!');
+            applyPlayerDamage(30, L('💥 Boss cho nổ các ô ngẫu nhiên! Mất 30 HP!', '💥 The Boss blew up random tiles! -30 HP!'));
         }
         boss.attackCells = null;
     } else {
@@ -1904,7 +1904,7 @@ function updateBomberBossAbilities(boss, dt) {
         spawnBomberBossSmokeBurst(center);
         sound.playBombExplosion();
         spawnImpactSparks(new THREE.Vector3(center.x, 1.2, center.z), 0xfb7185, 32);
-        if (distance <= BOMBER_BOSS_AOE_RADIUS) applyPlayerDamage(30, '💥 Boss phát nổ diện rộng! Mất 30 HP!');
+        if (distance <= BOMBER_BOSS_AOE_RADIUS) applyPlayerDamage(30, L('💥 Boss phát nổ diện rộng! Mất 30 HP!', '💥 The Boss unleashed a wide blast! -30 HP!'));
     }
     disposeBomberBossWarning(boss);
     boss.attackPhase = 'idle';

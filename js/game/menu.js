@@ -161,6 +161,25 @@ const mapChoices = [
     { button: 'btn-start-survivor-map1', mode: 'survivor', map: 'map1', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 1: Thảo Nguyên Giang Hồ', progress: 'survivor-map1-progress', description: 'Đứng giữa đồng cỏ vô tận, quái kéo tới từ tứ phương. Chỉ cần di chuyển: hiệp khách tự đánh thường và ra chiêu. Hạ quái nhặt EXP, lên cấp chọn 1/3 thẻ: Hỏa, Băng, Phong, Thủy, Lôi, Thổ hoặc nâng sát thương, tốc đánh, tầm, phạm vi... Vượt 15 ải (Boss ở ải 5, 10, 15) để thắng. Mỗi ải +1~3 💎.' },
     { button: 'btn-start-survivor-map2', mode: 'survivor', map: 'map2', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 2: Rừng Phong Huyết Lang', progress: 'survivor-map2-progress', description: 'Rừng phong đỏ: quái nhiều máu hơn (x1.8), đánh đau hơn (x1.5), chạy nhanh hơn và có thêm Man Tướng khổng lồ cùng Hỏa Dược Quỷ tự nổ. Mỗi ải +2~3 💎.' }
 ];
+// Bản tiếng Anh của thẻ map: i18nData tráo các trường này khi đổi ngôn ngữ (js/core/i18n.js)
+const MAP_CHOICES_EN = {
+    'btn-start-climb-1': { modeName: 'Climb', title: 'Map 1: Sky Tower', description: 'Get past obstacles, climb to the top and collect every gem. Stand still or step into the pool to heal.' },
+    'btn-start-climb-2': { modeName: 'Climb', title: 'Map 2: Sky Fortress', description: 'Climb the fortress past sliding rails and spinners, collecting gems to win.' },
+    'btn-start-hunt-map1': { modeName: 'Target Hunt', title: 'Map 1: Classic Maze', description: 'Find and shoot the standing targets before they explode. Each win raises the difficulty and the target count.' },
+    'btn-start-hunt-map2': { modeName: 'Target Hunt', title: 'Map 2: Moving Maze', description: 'Hunt slowly moving targets in the maze. Hit enough of them before they explode.' },
+    'btn-start-runner': { modeName: 'Endless Run', title: 'Endless Runway', description: 'Run across 3 lanes: swipe to switch lanes, tap to jump over spike pits and climb ledges and ramps. 20 rings = 1 Gem.', details: 'Swipe up/down to switch lanes • Tap anywhere to jump • Grab 💥 to smash through, 🌉 to bridge pits' },
+    'btn-start-bomber-map1': { title: 'Map 1: Bomber Island', description: 'Place bombs to defeat monsters, find upgrades and face the Boss. Bombs blast in four directions: get out of the way!' },
+    'btn-start-bomber-map2': { title: 'Map 2: Water Island', description: 'Puddles block the way, but bombs and electric bolts blast right through them.' },
+    'btn-start-office': { modeName: 'Office Chess', title: 'Office Chess: Take on 7 companies', description: 'Auto chess in an office: hire units from CV cards, place them on a 7×4 floor, merge 3 copies into a higher star and activate trade and role traits. Both teams fight on their own; the last company standing wins. Has its own lobby, skin shop and achievements.' },
+    'btn-start-survivor-map1': { modeName: 'Wandering Swordsman Survivor', title: 'Level 1: Jianghu Grassland', description: 'Stand in an endless meadow as monsters close in from every side. Just move: the swordsman attacks and casts skills on his own. Defeat monsters for EXP; on level up pick 1 of 3 cards: Fire, Ice, Wind, Water, Thunder, Earth, or boosts to damage, attack speed, range, area... Clear 15 waves (Bosses at waves 5, 10, 15) to win. Each wave gives +1~3 💎.' },
+    'btn-start-survivor-map2': { modeName: 'Wandering Swordsman Survivor', title: 'Level 2: Blood Wolf Maple Forest', description: 'Red maple forest: monsters have more HP (x1.8), hit harder (x1.5), run faster, and giant Barbarian Generals and self-destructing Powder Demons join in. Each wave gives +2~3 💎.' }
+};
+mapChoices.forEach(c => i18nData(c, MAP_CHOICES_EN[c.button]));
+const mapPlayLabel = choice => `${L('Vào chơi', 'Play')} ${choice.title}`;
+onLangChange(() => mapChoices.forEach(c => {
+    const b = document.getElementById(`${c.button}-play`);
+    if (b) b.setAttribute('aria-label', mapPlayLabel(c));
+}));
 const mapInfoModal = document.getElementById('map-info-modal');
 let selectedMap = null;
 function closeMapInfo(restoreFocus = true) {
@@ -173,7 +192,7 @@ function launchMapChoice(choice) {
     if (!choice) return;
     if (choice.mode === 'survivor' && choice.map === 'map2' && (state.survivorWins.map1 || 0) < 1) {
         sound.playDamage();
-        showToast('🔒 Hãy vượt 15 ải Level 1 để mở khóa Level 2!');
+        showToast(L('🔒 Hãy vượt 15 ải Level 1 để mở khóa Level 2!', '🔒 Clear all 15 waves of Level 1 to unlock Level 2!'));
         return;
     }
     closeMapInfo(false);
@@ -191,14 +210,14 @@ mapChoices.forEach(choice => {
     card.appendChild(infoButton);
     const hint = document.createElement('span');
     hint.className = 'mode-map-info-hint';
-    hint.textContent = 'ⓘ Xem chi tiết';
+    hint.textContent = L('ⓘ Xem chi tiết', 'ⓘ Details');
     infoButton.appendChild(hint);
     const playButton = document.createElement('button');
     playButton.type = 'button';
     playButton.id = `${choice.button}-play`;
     playButton.className = 'mode-play-button';
-    playButton.textContent = '▶ Vào chơi';
-    playButton.setAttribute('aria-label', `Vào chơi ${choice.title}`);
+    playButton.textContent = L('▶ Vào chơi', '▶ Play');
+    playButton.setAttribute('aria-label', mapPlayLabel(choice));
     playButton.addEventListener('click', event => {
         event.stopPropagation();
         launchMapChoice(choice);
@@ -253,16 +272,16 @@ document.getElementById('btn-result-replay').addEventListener('click', () => {
 function syncAudioLabels() {
     const muted = sound.muted;
     document.getElementById('audio-icon').textContent = muted ? '🔇' : '🔊';
-    document.getElementById('audio-label').textContent = muted ? 'TẮT' : 'BẬT';
+    document.getElementById('audio-label').textContent = muted ? L('TẮT', 'OFF') : L('BẬT', 'ON');
     document.getElementById('menu-audio-icon').textContent = muted ? '🔇' : '🔊';
-    document.getElementById('menu-audio-label').textContent = muted ? 'Tắt tiếng' : 'Âm thanh';
+    document.getElementById('menu-audio-label').textContent = muted ? L('Tắt tiếng', 'Muted') : L('Âm thanh', 'Sound');
 }
 
 const handleToggleAudio = () => {
     sound.toggleMute();
     syncAudioLabels();
     saveManager.scheduleSave();
-    showToast(sound.muted ? '🔇 Đã tắt âm thanh' : '🔊 Đã bật âm thanh');
+    showToast(sound.muted ? L('🔇 Đã tắt âm thanh', '🔇 Sound off') : L('🔊 Đã bật âm thanh', '🔊 Sound on'));
 };
 document.getElementById('btn-audio').addEventListener('click', handleToggleAudio);
 document.getElementById('menu-btn-audio').addEventListener('click', handleToggleAudio);
@@ -306,7 +325,7 @@ function setWeaponMode(mode, silent = false) {
     if (isLightning) {
         btnModeLightning.className = 'ammo-btn bg-purple-500/30 border-2 border-purple-400 text-white py-1.5 px-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95';
         btnModePlasma.className = 'ammo-btn bg-slate-800/60 border-2 border-transparent hover:border-cyan-400/50 text-slate-300 py-1.5 px-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95';
-        ammoBadge.textContent = 'TIA SÉT';
+        ammoBadge.textContent = L('TIA SÉT', 'LIGHTNING');
         ammoBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-300 border border-purple-400/40';
         avatarAmmoDot.textContent = '⚡';
         btnFire.className = 'touch-btn bg-gradient-to-tr from-indigo-600 to-purple-500 hover:from-indigo-500 hover:to-purple-400 text-white w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center font-extrabold tracking-wide border-2 border-white/45 shadow-[0_0_25px_rgba(168,85,247,0.75)]';
@@ -315,7 +334,7 @@ function setWeaponMode(mode, silent = false) {
         player.muzzleFlashMat.color.setHex(0xe879f9);
         if (!silent) {
             saveManager.scheduleSave();
-            showToast('⚡ Đã chuyển sang SÚNG TIA SÉT');
+            showToast(L('⚡ Đã chuyển sang SÚNG TIA SÉT', '⚡ Switched to the LIGHTNING GUN'));
         }
     } else {
         btnModePlasma.className = 'ammo-btn bg-cyan-500/25 border-2 border-cyan-400 text-white py-1.5 px-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95';
@@ -329,7 +348,7 @@ function setWeaponMode(mode, silent = false) {
         player.muzzleFlashMat.color.setHex(0x67e8f9);
         if (!silent) {
             saveManager.scheduleSave();
-            showToast('🔥 Đã chuyển sang SÚNG PLASMA');
+            showToast(L('🔥 Đã chuyển sang SÚNG PLASMA', '🔥 Switched to the PLASMA GUN'));
         }
     }
 }
@@ -369,7 +388,7 @@ function applySkinSelection(skinKey, silent = false) {
 
     if (!silent) {
         saveManager.scheduleSave();
-        showToast(`✨ Đã trang bị: ${skinInfo.name}`);
+        showToast(L(`✨ Đã trang bị: ${skinInfo.name}`, `✨ Equipped: ${skinInfo.name}`));
     }
 }
 
@@ -383,7 +402,7 @@ btnPointerLock.addEventListener('click', () => {
 });
 document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === domElem;
-    lockLabel.textContent = locked ? 'Đang khóa (ESC)' : 'Shift-Lock';
+    lockLabel.textContent = locked ? L('Đang khóa (ESC)', 'Locked (ESC)') : 'Shift-Lock';
     lockIndicator.className = locked ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse' : 'w-2 h-2 rounded-full bg-emerald-400';
 });
 

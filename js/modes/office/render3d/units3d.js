@@ -352,10 +352,12 @@ U3.pose = function (v, w, dt) {
   // vật liệu: trong suốt / phát sáng khi trúng đòn, niệm chú
   const alpha = w.alpha ?? 1;
   I.mat.opacity = alpha;
+  if (I.aura) I.aura.material.opacity = 0.55 * alpha;
   I.om.uniforms.uO.value = alpha;
   I.mat.depthWrite = alpha > 0.9;
   const em = I.mat.emissive;
-  em.setRGB(0, 0, 0);
+  if (I.emBase) em.copy(I.emBase);
+  else em.setRGB(0, 0, 0);
   if (cast) em.copy(c3(gcol(d)).c).multiplyScalar(0.35 + 0.2 * Math.sin(t * 18));
   if (f && f.flash > 0) em.addScalar(Math.min(1, f.flash / 0.12) * 0.9);
   if (stun) em.add(_stunTint.setRGB(0.13, 0.1, 0.02).multiplyScalar(0.6 + 0.4 * Math.sin(NOW * 7)));

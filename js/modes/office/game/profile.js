@@ -95,8 +95,8 @@ function officeResetData() {
 }
 /* dòng tiến độ trên thẻ map ở sảnh chính */
 function officeProgressText() {
-  if (!P.c.games) return `🏅 ${P.medals} huy chương • Chưa chơi ván nào`;
-  return `🏅 ${P.medals} huy chương • ${P.c.games} ván • Hạng cao nhất #${P.best}`;
+  if (!P.c.games) return L(`🏅 ${P.medals} huy chương • Chưa chơi ván nào`, `🏅 ${P.medals} medals • No games yet`);
+  return L(`🏅 ${P.medals} huy chương • ${P.c.games} ván • Hạng cao nhất #${P.best}`, `🏅 ${P.medals} medals • ${P.c.games} games • Best #${P.best}`);
 }
 const achVal = a => (a.k === 'skins' ? P.own.skins.length : a.k === 'themes' ? P.own.themes.length : P.c[a.k] || 0);
 const newStats = () => ({ maxStreak: 0, kills: 0, roundWins: 0, combos: 0, equips: 0, star3: 0, goldTrait: 0 });

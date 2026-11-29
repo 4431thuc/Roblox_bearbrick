@@ -86,7 +86,7 @@ function handleTargetDestroyed(targetIndex, hitPoint, isLightning = false) {
     if (state.huntDestroyed >= state.huntGoal) {
         completeCurrentMap();
     } else {
-        showToast(`💥 Hạ gục bia! (${state.huntDestroyed}/${state.huntGoal})`);
+        showToast(L(`💥 Hạ gục bia! (${state.huntDestroyed}/${state.huntGoal})`, `💥 Target down! (${state.huntDestroyed}/${state.huntGoal})`));
         spawnRandomHuntTarget();
     }
 }
@@ -131,7 +131,7 @@ function triggerShampooExplosion(explosionPos) {
     }
 
     if (hitCount > 0 && !state.matchEnded) {
-        showToast(`🧴💥 Bom dầu gội thổi bay ${hitCount} bia! (${state.huntDestroyed}/${state.huntGoal})`);
+        showToast(L(`🧴💥 Bom dầu gội thổi bay ${hitCount} bia! (${state.huntDestroyed}/${state.huntGoal})`, `🧴💥 The shampoo bomb blew away ${hitCount} targets! (${state.huntDestroyed}/${state.huntGoal})`));
     }
 }
 
@@ -586,7 +586,7 @@ function updateProjectiles(dt, elapsedTime) {
 
             sound.playBombExplosion();
             spawnImpactSparks(expPos, 0xf97316, 26);
-            applyPlayerDamage(25, '💥 Bia mục tiêu phát nổ vì để quá lâu! (-25 HP)');
+            applyPlayerDamage(25, L('💥 Bia mục tiêu phát nổ vì để quá lâu! (-25 HP)', '💥 A target exploded after waiting too long! (-25 HP)'));
 
             if (!state.matchEnded && state.gameMode === 'hunt') {
                 spawnRandomHuntTarget();

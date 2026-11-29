@@ -100,7 +100,7 @@ function updateDynamicObstacles(dt, elapsedTime) {
                             state.vel.z = pushDir.z * 22;
                             state.vel.y = 9.5;
                             state.isGrounded = false;
-                            applyPlayerDamage(2, '🌀 Bị vòng xoay gạt trúng! (-2 HP)');
+                            applyPlayerDamage(2, L('🌀 Bị vòng xoay gạt trúng! (-2 HP)', '🌀 Hit by a spinner! (-2 HP)'));
                             break;
                         }
                     }
@@ -276,11 +276,11 @@ function updatePhysics(dt) {
             if (insidePool) {
                 regenPill.classList.remove('hidden');
                 regenPill.textContent = state.hp < state.maxHp
-                    ? '💧 Đang ngâm hồ hồi +5 HP/s'
-                    : '💧 Hồ Nước Hồi Phục (HP Đầy)';
+                    ? L('💧 Đang ngâm hồ hồi +5 HP/s', '💧 Soaking in the pool +5 HP/s')
+                    : L('💧 Hồ Nước Hồi Phục (HP Đầy)', '💧 Healing pool (HP full)');
             } else if (isStandingStill && state.hp < state.maxHp) {
                 regenPill.classList.remove('hidden');
-                regenPill.textContent = '💚 Đứng im hồi +2 HP/s';
+                regenPill.textContent = L('💚 Đứng im hồi +2 HP/s', '💚 Standing still +2 HP/s');
             } else {
                 regenPill.classList.add('hidden');
             }
@@ -296,10 +296,10 @@ function updatePhysics(dt) {
                 const droppedSteps = Math.round(dropHeight / STEP_HEIGHT_UNIT);
 
                 if (droppedSteps > 10) {
-                    respawnPlayer(`⚠️ Rớt ${droppedSteps} bậc (>10 bậc)! Hồi sinh về điểm xuất phát!`);
+                    respawnPlayer(L(`⚠️ Rớt ${droppedSteps} bậc (>10 bậc)! Hồi sinh về điểm xuất phát!`, `⚠️ Fell ${droppedSteps} steps (>10)! Back to the start!`));
                 } else if (droppedSteps > 6) {
                     const dmg = Math.min(60, (droppedSteps - 6) * 15);
-                    applyPlayerDamage(dmg, `💥 Rớt ${droppedSteps} bậc (>6 bậc)! Mất ${dmg} HP!`);
+                    applyPlayerDamage(dmg, L(`💥 Rớt ${droppedSteps} bậc (>6 bậc)! Mất ${dmg} HP!`, `💥 Fell ${droppedSteps} steps (>6)! Lost ${dmg} HP!`));
                 }
             }
 
@@ -473,7 +473,7 @@ function updateCollectibles(elapsedTime) {
             if (state.score >= stars.length) {
                 completeCurrentMap();
             } else {
-                showToast(`💎 Đã nhặt Gem! (${state.score}/${stars.length})`);
+                showToast(L(`💎 Đã nhặt Gem! (${state.score}/${stars.length})`, `💎 Gem collected! (${state.score}/${stars.length})`));
             }
         }
     });

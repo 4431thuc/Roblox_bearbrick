@@ -2969,3 +2969,36 @@ body.office-on #result-sequence-overlay {
 #office-root .reward .gem em {
   color: #67e8f9;
 }
+/* nút "Vào ca!" = nút chính (gradient cyan → xanh lá như ▶ Vào chơi); nút tốc độ trong trận = kính tối */
+#office-root #goBtn {
+  border: 1px solid #0e7490;
+  background: linear-gradient(135deg, #22d3ee, #34d399);
+  color: #020617;
+  text-shadow: none;
+  box-shadow: 0 5px 0 #0e7490, 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+#office-root #goBtn:active {
+  box-shadow: 0 2px 0 #0e7490;
+}
+#office-root #goBtn.spd {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fbbf24;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+#office-root #goBtn:not(.spd) {
+  animation: oc-gopulse-bb 1.6s ease-in-out infinite;
+}
+@keyframes oc-gopulse-bb {
+  50% {
+    box-shadow:
+      0 5px 0 #0e7490,
+      0 0 0 10px rgba(255, 255, 255, 0.14),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #office-root #goBtn:not(.spd) {
+    animation: none;
+  }
+}

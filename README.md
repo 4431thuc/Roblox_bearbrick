@@ -2,7 +2,7 @@
 
 by thuc.hoang MACZT
 
-> Game web đơn tệp (single-file HTML) kiểu Roblox Obby / leo thang, kết hợp bắn súng và bom champir, đồ họa 3D bằng Three.js, giao diện tiếng Việt. Chạy trực tiếp trên trình duyệt, không cần cài đặt.
+> Game web đơn tệp (single-file HTML) kiểu Roblox Obby / leo thang, kết hợp bắn súng và bom champir, đồ họa 3D bằng Three.js, giao diện Tiếng Việt / English (nút 🌐 ở sảnh). Chạy trực tiếp trên trình duyệt, không cần cài đặt.
 
 ---
 
@@ -11,6 +11,8 @@ by thuc.hoang MACZT
 **Roblox Bearbrick 3D World** là trò chơi webphinsh kiểu ô-bê (obby / climb) với nhân vật phong cách Bearbrick (khối gỗ/vitse verein bloc có nút bumpy trên bề mặt). Người chơi điều khiển nhân vật di chuyển, nhảy, bắn laser, ném bom champir, thu thập gem, leo thang tránh chướng ngại vật, và săn mục tiêu trong mê cung.
 
 Game có nhiều chế độ chơi, nhiều bản đồ, hệ thống skin sưu tập (13 skin), cửa hàng skin, lưu tiến trình cục bộ (`localStorage`), và hỗ trợ cả máy tính (PC) lẫn thiết bị di động (touch).
+
+**Ngôn ngữ:** bấm nút **🌐 VI / EN** ở góc trên phải sảnh chính (hoặc nút **VI / EN** trong header Cờ công sở) để đổi cả web giữa Tiếng Việt và English. Mặc định Tiếng Việt; lựa chọn được lưu cùng tiến trình. Muốn đổi khi đang chơi thì về sảnh.
 
 ---
 
@@ -46,6 +48,7 @@ Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom th
 - **Vào chơi:** sảnh → 🎮 Chế độ chơi → tab **♟️ Cờ công sở** → **▶ Vào chơi**. Chế độ có sảnh riêng (Sảnh / Cửa hàng / Thành tích); bấm **Vào trận** (hoặc **Tiếp tục vòng X** / **Ván mới** nếu có ván dở). Nút 🏠 trong trận về sảnh cờ, nút **◀ Sảnh chính** về sảnh Bearbrick.
 - **Lối chơi:** giống game mẫu Cờ Công Sở: 52 tướng thuộc 7 ngành và 6 vai trò, mua từ 5 thẻ CV, xếp lên nửa sàn 7×4, ghế chờ 10 ô; 3 bản giống nhau gộp lên ★★ rồi ★★★; tộc hệ mở mốc Đồng/Bạc/Vàng, có chiêu kết hợp; vòng 1–3 đánh quái PvE, sau đó đấu 7 doanh nghiệp bot. Uy tín về 0 là phá sản; hạ hết bot là **Tập đoàn số 1** (chữ VICTORY bay lên).
 - **Nhân vật:** mỗi tướng là một Bearbrick thu nhỏ: màu đồng phục + logo ngành trên ngực, món đồ theo vai trò (khiên Bảo Kê, cuốc Cày Cuốc, laptop Remote, khăn cổ + dao Đâm Lén, balo Hậu Cần, cà vạt vàng Sếp), mũ và phụ kiện riêng. Vòng dưới chân xanh là phe ta, đỏ là phe địch. Bearbrick của bạn (skin đang mặc) đứng cạnh sân, nhảy mừng khi thắng vòng.
+- **Giao diện sân & skin:** 8 giao diện sân (Văn Phòng Gỗ, Công Trường, Bệnh Viện, Nhà Hàng, Phòng Server, Sân Trường, Tòa Nhà Kính, Hội Chợ Tết), đều là đảo khối stud với đồ vật theo ngành. Mỗi tướng có 3 skin: **Tết Sum Vầy** (khăn đỏ, lồng đèn), **Hè Biển Xanh** (kính râm, phao bơi), **Hoàng Kim** (thân vàng ánh, quầng sáng).
 - **Thưởng:** huy chương dùng trong sảnh cờ (cửa hàng giao diện sân, skin tướng, thành tích). Hết ván còn nhận **gem** cho ví chung theo hạng: #1 **+5 💎**, #2–#4 **+2 💎**, #5–#8 **+1 💎**.
 - **Phím tắt:** `D` lọc CV mới, `F` mở rộng VP, `E` cho nghỉ tướng đang chọn, `Esc` bỏ chọn. Âm thanh dùng chung nút bật/tắt của game chính.
 
@@ -135,7 +138,7 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 - Tự động lưu (debounce) khi thay đổi tiến trình
 - Có nút **Lưu ngay**, **Xuất JSON**, **Nhập JSON**, **Đặt lại dữ liệu**
 - Cờ công sở lưu riêng trong `bb-office-profile` (huy chương, skin, thành tích) và `bb-office-game` (ván đang dở); file JSON xuất ra có thêm mục `officeChess`, nạp file sẽ khôi phục cả dữ liệu cờ, Đặt lại dữ liệu xóa luôn dữ liệu cờ
-- Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia, Boom và Sinh tồn, số lần thắng từng level Sinh tồn, âm thanh, tổng gem/mục tiêu, completed maps
+- Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia, Boom và Sinh tồn, số lần thắng từng level Sinh tồn, âm thanh, ngôn ngữ, tổng gem/mục tiêu, completed maps
 
 ---
 

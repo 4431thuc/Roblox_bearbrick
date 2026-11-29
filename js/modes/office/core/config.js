@@ -18,12 +18,10 @@ let PX = 56,
   TW = BW + PX * 2,
   TH = CH + PT;
 const $ = s => document.querySelector(s);
-let LANG = 'vi'; // chỉ tiếng Việt trong bản Bearbrick
-const L = (vi, en) => (LANG === 'en' ? en : vi);
+// LANG, L(vi, en), LOC() dùng chung với game chính: js/core/i18n.js
 const SET = { dmg: true };
 try {
   Object.assign(SET, JSON.parse(localStorage.getItem('bb-office-set') || '{}'));
 } catch (e) {}
-const LOC = () => (LANG === 'en' ? 'en-US' : 'vi-VN');
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

@@ -65,52 +65,71 @@ const SURV_WEAPONS = {
 const SURV_SKILLS = {
     fire: {
         name: 'Hỏa Cầu', icon: '🔥', color: '#fb923c',
-        desc: lv => `Ném ${1 + Math.floor(lv / 2)} quả cầu lửa nổ lan ${16 + 8 * lv} ST, đốt cháy quái.`
+        desc: lv => L(`Ném ${1 + Math.floor(lv / 2)} quả cầu lửa nổ lan ${16 + 8 * lv} ST, đốt cháy quái.`, `Throw ${1 + Math.floor(lv / 2)} exploding fireballs for ${16 + 8 * lv} DMG that set monsters ablaze.`)
     },
     ice: {
         name: 'Hàn Băng Trận', icon: '❄️', color: '#7dd3fc',
-        desc: lv => `Vòng băng tỏa ra ${12 + 6 * lv} ST, làm chậm quái${lv >= 4 ? ' và đóng băng' : ''}.`
+        desc: lv => L(`Vòng băng tỏa ra ${12 + 6 * lv} ST, làm chậm quái${lv >= 4 ? ' và đóng băng' : ''}.`, `An icy ring deals ${12 + 6 * lv} DMG and slows monsters${lv >= 4 ? ', then freezes them' : ''}.`)
     },
     wind: {
         name: 'Phong Quyển', icon: '🌪️', color: '#e2e8f0',
-        desc: lv => `Thả ${1 + Math.floor((lv - 1) / 2)} lốc xoáy cuốn quái, ${6 + 3 * lv} ST mỗi nhịp.`
+        desc: lv => L(`Thả ${1 + Math.floor((lv - 1) / 2)} lốc xoáy cuốn quái, ${6 + 3 * lv} ST mỗi nhịp.`, `Release ${1 + Math.floor((lv - 1) / 2)} tornadoes that pull monsters in, ${6 + 3 * lv} DMG per tick.`)
     },
     water: {
         name: 'Thủy Cầu Hộ Thân', icon: '💧', color: '#38bdf8',
-        desc: lv => `${Math.min(8, 1 + lv)} cầu nước xoay quanh người, chạm gây ${9 + 5 * lv} ST và đẩy lùi.`
+        desc: lv => L(`${Math.min(8, 1 + lv)} cầu nước xoay quanh người, chạm gây ${9 + 5 * lv} ST và đẩy lùi.`, `${Math.min(8, 1 + lv)} water orbs circle you, dealing ${9 + 5 * lv} DMG on touch and knocking back.`)
     },
     thunder: {
         name: 'Thiên Lôi', icon: '⚡', color: '#fde047',
-        desc: lv => `Gọi ${2 + Math.floor(lv / 2)} tia sét đánh ${20 + 9 * lv} ST${lv >= 3 ? ', sét lan sang quái bên cạnh' : ''}.`
+        desc: lv => L(`Gọi ${2 + Math.floor(lv / 2)} tia sét đánh ${20 + 9 * lv} ST${lv >= 3 ? ', sét lan sang quái bên cạnh' : ''}.`, `Call down ${2 + Math.floor(lv / 2)} lightning bolts for ${20 + 9 * lv} DMG${lv >= 3 ? ', chaining to nearby monsters' : ''}.`)
     },
     earth: {
         name: 'Địa Chấn Thạch Thương', icon: '🪨', color: '#d6a35c',
-        desc: lv => `Gai đá trồi lên thành hàng ${5 + lv} cọc, ${18 + 8 * lv} ST và choáng quái.`
+        desc: lv => L(`Gai đá trồi lên thành hàng ${5 + lv} cọc, ${18 + 8 * lv} ST và choáng quái.`, `A row of ${5 + lv} stone spikes bursts up for ${18 + 8 * lv} DMG and stuns monsters.`)
     }
 };
 const SURV_SKILL_MAX = 5;
 
 const SURV_STATS = {
-    atk_dmg: { name: 'Đánh thường mạnh', icon: '⚔️', max: 5, desc: () => '+25% sát thương đánh thường' },
+    atk_dmg: { name: 'Đánh thường mạnh', icon: '⚔️', max: 5, desc: () => L('+25% sát thương đánh thường', '+25% basic attack damage') },
     atk_extra: {
         name: 'Đa kích', icon: '✨', max: 3,
-        desc: () => state.survivorWeapon === 'bow' ? '+1 mũi tên mỗi lượt bắn'
-            : state.survivorWeapon === 'sword' ? '+1 luồng kiếm khí bay xuyên quái'
-                : '+1 bóng thương đâm thêm 1 hướng'
+        desc: () => state.survivorWeapon === 'bow' ? L('+1 mũi tên mỗi lượt bắn', '+1 arrow per shot')
+            : state.survivorWeapon === 'sword' ? L('+1 luồng kiếm khí bay xuyên quái', '+1 piercing sword wave')
+                : L('+1 bóng thương đâm thêm 1 hướng', '+1 spear phantom striking another direction')
     },
-    atk_range: { name: 'Tầm đánh thường', icon: '📏', max: 4, desc: () => '+15% tầm đánh thường' },
-    atkspd: { name: 'Tốc đánh', icon: '⚡', max: 5, desc: () => '+12% tốc độ đánh thường' },
-    dmg: { name: 'Sát thương', icon: '💥', max: 5, desc: () => '+12% sát thương mọi đòn và chiêu' },
-    area: { name: 'Phạm vi chiêu', icon: '🌀', max: 5, desc: () => '+15% phạm vi chiêu thức' },
-    proj: { name: 'Tia chiêu', icon: '🎇', max: 3, desc: () => '+1 tia / quả / lốc cho mọi chiêu' },
-    cdr: { name: 'Hồi chiêu', icon: '⏳', max: 5, desc: () => '−8% thời gian hồi chiêu' },
-    hp: { name: 'Máu tối đa', icon: '❤️', max: 5, desc: () => '+20 máu tối đa và hồi 20 máu' },
-    regen: { name: 'Hồi phục', icon: '💚', max: 5, desc: () => '+0.6 máu mỗi giây' },
-    speed: { name: 'Khinh công', icon: '👟', max: 4, desc: () => '+8% tốc độ chạy' },
-    magnet: { name: 'Hút kinh nghiệm', icon: '🧲', max: 3, desc: () => '+40% phạm vi hút EXP' },
-    crit: { name: 'Chí mạng', icon: '🎯', max: 4, desc: () => '+8% tỉ lệ chí mạng (x2 sát thương)' },
-    lifesteal: { name: 'Hút máu', icon: '🩸', max: 4, color: '#f43f5e', desc: lv => `Hồi ${Math.round(SURV_LIFESTEAL_PCT[lv] * 100)}% sát thương đã gây ra` }
+    atk_range: { name: 'Tầm đánh thường', icon: '📏', max: 4, desc: () => L('+15% tầm đánh thường', '+15% basic attack range') },
+    atkspd: { name: 'Tốc đánh', icon: '⚡', max: 5, desc: () => L('+12% tốc độ đánh thường', '+12% basic attack speed') },
+    dmg: { name: 'Sát thương', icon: '💥', max: 5, desc: () => L('+12% sát thương mọi đòn và chiêu', '+12% damage on all attacks and skills') },
+    area: { name: 'Phạm vi chiêu', icon: '🌀', max: 5, desc: () => L('+15% phạm vi chiêu thức', '+15% skill area') },
+    proj: { name: 'Tia chiêu', icon: '🎇', max: 3, desc: () => L('+1 tia / quả / lốc cho mọi chiêu', '+1 bolt / orb / tornado for every skill') },
+    cdr: { name: 'Hồi chiêu', icon: '⏳', max: 5, desc: () => L('−8% thời gian hồi chiêu', '−8% skill cooldown') },
+    hp: { name: 'Máu tối đa', icon: '❤️', max: 5, desc: () => L('+20 máu tối đa và hồi 20 máu', '+20 max HP and heal 20 HP') },
+    regen: { name: 'Hồi phục', icon: '💚', max: 5, desc: () => L('+0.6 máu mỗi giây', '+0.6 HP per second') },
+    speed: { name: 'Khinh công', icon: '👟', max: 4, desc: () => L('+8% tốc độ chạy', '+8% move speed') },
+    magnet: { name: 'Hút kinh nghiệm', icon: '🧲', max: 3, desc: () => L('+40% phạm vi hút EXP', '+40% EXP pickup range') },
+    crit: { name: 'Chí mạng', icon: '🎯', max: 4, desc: () => L('+8% tỉ lệ chí mạng (x2 sát thương)', '+8% crit chance (x2 damage)') },
+    lifesteal: { name: 'Hút máu', icon: '🩸', max: 4, color: '#f43f5e', desc: lv => L(`Hồi ${Math.round(SURV_LIFESTEAL_PCT[lv] * 100)}% sát thương đã gây ra`, `Heal ${Math.round(SURV_LIFESTEAL_PCT[lv] * 100)}% of damage dealt`) }
 };
+
+// Tên tiếng Anh: i18nData tráo khi đổi ngôn ngữ (js/core/i18n.js)
+i18nData(SURVIVOR_LEVELS.map1, { name: 'Jianghu Grassland' });
+i18nData(SURVIVOR_LEVELS.map2, { name: 'Blood Wolf Maple Forest' });
+Object.entries({
+    walker: 'Grass Bandit', runner: 'Blood Wolf', archer: 'Bandit Archer', dragon: 'Azure Dragon', brute: 'Barbarian General',
+    exploder: 'Powder Demon', boss_tiger: 'Tiger King', boss_dragon: 'Fire Dragon King', boss_demon: 'Netherworld Demon King'
+}).forEach(([k, name]) => i18nData(SURV_ENEMY_TYPES[k], { name }));
+i18nData(SURV_WEAPONS.spear, { name: 'Spear', desc: 'Pierces a whole line of monsters, with frost lightning.' });
+i18nData(SURV_WEAPONS.bow, { name: 'Bow', desc: 'Fires long-range arrows at the nearest monster.' });
+i18nData(SURV_WEAPONS.sword, { name: 'Sword & Shield', desc: 'Slashes in an arc ahead; the shield cuts incoming damage by 25%.' });
+Object.entries({
+    fire: 'Fireball', ice: 'Frost Array', wind: 'Whirlwind', water: 'Guardian Water Orbs', thunder: 'Heavenly Thunder', earth: 'Earthquake Stone Spears'
+}).forEach(([k, name]) => i18nData(SURV_SKILLS[k], { name }));
+Object.entries({
+    atk_dmg: 'Power Strike', atk_extra: 'Multi-Strike', atk_range: 'Attack Range', atkspd: 'Attack Speed', dmg: 'Damage',
+    area: 'Skill Area', proj: 'Skill Projectiles', cdr: 'Cooldown', hp: 'Max HP', regen: 'Regeneration', speed: 'Lightfoot',
+    magnet: 'EXP Magnet', crit: 'Critical Hit', lifesteal: 'Lifesteal'
+}).forEach(([k, name]) => i18nData(SURV_STATS[k], { name }));
 
 const surv = {
     active: false,

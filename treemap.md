@@ -11,6 +11,7 @@ Roblox_bearbrick/
 ├── tools/smoke-office.js      # smoke test Cờ công sở bằng Chrome/Edge headless (DevTools Protocol)
 ├── js/
 │   ├── core/
+│   │   ├── i18n.js            # ngôn ngữ toàn web: LANG, L(vi, en), i18nData, từ điển chữ tĩnh HTML, setLang/onLangChange (nạp đầu tiên)
 │   │   ├── audio.js           # SoundEngine (Web Audio thủ tục) + instance `sound`
 │   │   ├── scene.js           # scene, perspectiveCamera, bomberCamera, renderer, backdrop Galaxy/Noel, hemiLight, dirLight
 │   │   └── textures.js        # texture canvas (stud, cỏ, nhãn dầu gội, logo VIP), mesh chai dầu gội
@@ -65,10 +66,21 @@ Roblox_bearbrick/
 | `worldGroup`, `colliders`, `stars`, `targets`... | world/world-core.js | Đối tượng của map hiện tại, dọn bằng `clearWorld()` |
 | `sound` | core/audio.js | `sound.playHit()`, `playShoot()`, `playStarCollect()`, `syncBackgroundMusic()`... |
 | `saveManager` | game/save.js | `saveNow()`, `scheduleSave()`, `buildPayload()`, `applyLoadedData()` |
+| `LANG`, `L()`, `LOC()`, `i18nData()`, `setLang()`, `toggleLang()`, `onLangChange()` | core/i18n.js | Ngôn ngữ toàn web (`'vi'` / `'en'`), dùng chung với Cờ công sở. Xem mục 3b |
 | `OFFICE`, `OFFICE_ROOT` | modes/office/core/config.js | Cờ công sở: `OFFICE.active` (đang mở), gốc DOM `#office-root`. `state.screen === 'office'` khi đang mở |
 | `G`, `C`, `P`, `U`, `UD`, `TR`, `R3D`, `CHIBI`, `U3`, `FX3`, `OP` | modes/office/* | Cờ công sở (tên ngắn giữ nguyên bản gốc): ván, trận, hồ sơ, tướng, tộc hệ, renderer riêng, model, view tướng, hiệu ứng, Bearbrick người chơi |
 
 Tiền tố theo mode: `surv*`/`SURV_*` (sinh tồn), `bomber*`/`BOMBER_*`, `runner*`/`RUNNER_*`; săn bia dùng `targets`, `bullets`, `shampooBombs`.
+
+## 3b. Ngôn ngữ (Tiếng Việt / English)
+
+- Nút 🌐 ở góc trên phải sảnh chính (`#menu-btn-lang`) và nút `EN`/`VI` trong header Cờ công sở (`#langBtn`) cùng gọi `toggleLang()`. Ngôn ngữ lưu trong save (`lang`), đi theo file JSON; `core/i18n.js` đọc lại từ localStorage ngay lúc nạp nên chữ tạo lúc khởi động đã đúng. Mặc định `vi`. Trong màn chơi không có nút đổi.
+- **Chữ do JS sinh:** viết `L('tiếng Việt', 'English')` tại chỗ (toast, HUD, kết quả, chữ trong `innerHTML`, `aria-label`).
+- **Dữ liệu tạo lúc nạp file** (tên skin, map, quái, chiêu, vật phẩm, skin vũ khí...): giữ tiếng Việt trong object, đăng ký bản tiếng Anh bằng `i18nData(obj, { name: '...', desc: '...' })` ngay sau khai báo; `setLang` tráo các trường đó. Mô tả dạng hàm (`desc: lv => ...`) thì dùng `L()` trong thân hàm.
+- **Chữ tĩnh trong `index.html`** (ngoài `#office-root`): thêm cặp vào `I18N_DOM` (khóa = đoạn chữ đã gộp khoảng trắng, `&` chứ không `&amp;`). `applyDomLang()` duyệt text node và `aria-label`/`title`/`placeholder`, tra cả ngược Anh→Việt nên mỗi bản tiếng Anh phải khác nhau và khác chữ tiếng Anh có sẵn (Background, Skin...).
+- **Vẽ lại khi đổi:** đăng ký `onLangChange(fn)`. main.js: `syncAudioLabels`, `setWeaponMode`, `updateMenuStatsUI`; menu.js: `aria-label` nút ▶ Play; office/ui/input.js: `applyLang`, `renderUI`, `renderStats`, `renderLobby`.
+- **Cờ công sở** dịch bằng hệ của repo mẫu (`EN`, `HT`, `data-l`/`data-lt`, `applyLang()` trong `i18n/i18n.js`), chỉ dùng chung `LANG`/`L()`.
+- Kiểm tra: `node tools/smoke-office.js --rounds 2 --lang <thư mục ảnh>` báo chữ tiếng Việt còn sót (chỉ chữ đang hiện) ở sảnh, cửa hàng, Sinh tồn, Boom, Leo map, sảnh và màn chơi Cờ công sở.
 
 ## 4. Chế độ Sinh tồn (`js/modes/survivor/`)
 
@@ -94,32 +106,35 @@ Khác biệt so với bản gốc:
 
 | File | Thay đổi |
 |---|---|
-| core/config.js | `OFFICE_ROOT`, `OFFICE`; `LANG` cố định `'vi'`; key `bb-office-set` |
+| core/config.js | `OFFICE_ROOT`, `OFFICE`; key `bb-office-set`. `LANG`/`L()`/`LOC()` chuyển sang `js/core/i18n.js` (dùng chung cả web) |
 | main.js | Không tự khởi động: `officeEnter()` (gọi từ menu.js `launchMapChoice`) ẩn giao diện chính, dừng render chính, lần đầu `officeBoot()`; `officeExit()` (nút **◀ Sảnh chính** `#exitBtn`) → `enterMainMenu()` |
 | render/board.js | `frame()` chỉ chạy khi `OFFICE.active` |
 | audio/audio.js | `setAudio()` theo `sound.muted` của game chính; `ainit()` chỉ khi đang mở |
 | ui/input.js | Bỏ nút ngôn ngữ/nhạc/tiếng; `#sndBtn` gọi `sound.toggleMute()`; phím D/F/E/Esc chỉ khi `OFFICE.active` |
 | game/profile.js | Key `bb-office-profile`, `bb-office-game`; `officeGemReward(place)`, `officeSaveData()` / `officeLoadSaveData(d)` / `officeResetData()` (saveManager gọi khi xuất/nạp JSON, xóa dữ liệu; đặt `OFFICE.reload`), `officeProgressText()` (dòng tiến độ ở thẻ map, gọi trong `updateMenuStatsUI`) |
 | ui/lobby.js | `finishGame` cộng gem vào `state.totalStarsAllTime` + dòng 💎 trong bảng kết quả |
-| i18n/i18n.js | `applyLang()` chỉ dịch trong `#office-root`, không đổi `document.title` |
-| render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò. `CHIBI.style = 'bear'` |
-| render3d/chibi.js | `CHIBI.build` rẽ sang `buildBear`; `CHIBI.instance` dán decal logo ngực |
+| i18n/i18n.js | `applyLang()` chỉ dịch trong `#office-root`, không đổi `document.title`; `HT.exitL` cho nút ◀ Sảnh chính |
+| ui/input.js | `#langBtn` gọi `toggleLang()` (đổi cả web); `onLangChange` vẽ lại khi chế độ đã boot |
+| render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò, món đồ skin (`tet` khăn + lồng đèn, `he` phao bơi). `CHIBI.style = 'bear'` |
+| render3d/chibi.js | `CHIBI.build` rẽ sang `buildBear`; `CHIBI.instance` dán decal logo ngực; skin `vang`: `emBase` (units3d giữ emissive nền) + `aura` quầng sáng |
 | render3d/player3d.js (mới) | `OP`: `BearbrickCharacter` của người chơi đứng mép phải nửa sân nhà; `OP.react(win)` gọi trong `endCombat`/`gameOver` |
 | render3d/board3d.js | Map khối stud: `B3.studTex/studMat`, `B3.skyTex`, `B3.buildIsland` (đảo lơ lửng, mây, sao), viền bàn stud; màu theo theme trong `B3.themeChanged` |
 | render3d/core.js | `fitCamera` thêm điểm của Bearbrick người chơi |
 | render3d/units3d.js | `v.sideRing`: vòng ngoài xanh (ta) / đỏ (địch) |
-| render3d/props3d.js | Bỏ slot đồ vật ở mép phải nửa sân nhà (chỗ của `OP`) |
+| render3d/props3d.js | `PB.build`: hình `sph` → khối bo góc `rsph`, hạt stud trên mặt khối hộp nằm ngang (gộp theo màu); bỏ slot đồ vật ở mép phải nửa sân nhà (chỗ của `OP`) |
+| render/board.js | `paintStuds()`; `paintBG` vẽ hạt stud lên ô cờ (mặt bàn 3D, ảnh thu nhỏ giao diện, nền sảnh) |
+| render/chatter.js | `lobbyBackdrop(w, h)`: nền sảnh cờ = trời sao + mây khối + mép đảo + sàn stud (cache theo giao diện, kích thước) |
 | game/combat.js | `gameOver` gọi `beginResultPresentation(type, ms, onDone)` (flow.js) để hiện VICTORY/LOSE rồi mới `finishGame` |
 | ui/panels.js, render3d/portrait3d.js | Bảng thống kê dùng `portrait()` 3D thay `portrait2d()` |
 | Mọi file | `'use strict'` + dòng mô tả; font `Inter` thay `Be Vietnam Pro` |
 
 - **CSS:** `css/office.css` = CSS gốc đã scope (mọi selector có tiền tố `#office-root`, `body.x` → `#office-root.x`, keyframes có tiền tố `oc-`) + lớp đè cuối file. Khi chép CSS mới từ repo mẫu, chạy lại script scope rồi giữ nguyên phần "Bearbrick: lớp đè" ở cuối.
 - **Three.js:** module ở cuối `index.html` gán `window.THREE` = bản sao namespace r160 + `RoundedBoxGeometry`, `EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`.
-- **Kiểm tra:** `node tools/smoke-office.js --rounds 6 [--size 390x844] [--lobby-shot a.png] [--combat-shot b.png] [--shot c.png] [--menu-shot d.png] [--roster e.png]`.
+- **Kiểm tra:** `node tools/smoke-office.js --rounds 6 [--size 390x844] [--lobby-shot a.png] [--combat-shot b.png] [--shot c.png] [--menu-shot d.png] [--roster e.png --roster-skins ,tet,he,vang] [--themes <thư mục>] [--lang <thư mục>]`.
 
 ## 5. Luồng chạy
 
-- Khởi động (`main.js`): `saveManager.loadFromStorage()` → `setBackgroundTheme()` → `enterMainMenu()` → `animate()` khi trang tải xong.
+- Khởi động (`main.js`): `saveManager.loadFromStorage()` → `setBackgroundTheme()` → `enterMainMenu()` → hook ngôn ngữ + `syncLangUI()` → `animate()` khi trang tải xong.
 - Vào trận: nút **▶ Vào chơi** trên thẻ map (menu.js `launchMapChoice`) → `startGameMode(mode, mapId)` (flow.js) dựng map, đặt HUD theo mode.
 - Mỗi frame `animate()`: `updateSpaceBackdrop` → `updateDynamicObstacles` → `updatePhysics` (rẽ nhánh `updateRunnerPhysics` / `updateBomberPlayerPhysics` / `updateSurvivorPlayer`) → `updateBomberVisuals` → `updateSurvivorWorld` → `updateResultPresentation` → `player.animate` → `updateBombAimPreview` → `updateProjectiles` → `updateCollectibles` → `updateCamera` → `renderMiniMap` → render.
 - Kết thúc: `triggerGameOver()` / `completeCurrentMap()` (state.js), `completeSurvivorMap()`, `beginResultPresentation()` (flow.js) rồi hiện `#result-modal`.
@@ -135,6 +150,7 @@ Khác biệt so với bản gốc:
 - **Thêm quái Sinh tồn:** `SURV_ENEMY_TYPES` (config.js), geometry trong `buildSurvivorEnemyGeometries` (world.js), `SURV_BAR_HEIGHT` (extras.js), tỉ lệ trong `survPickEnemyType` (enemies.js).
 - **Thêm vật phẩm Sinh tồn:** `SURV_ITEMS` + nhánh trong `applySurvivorItem` (items.js).
 - **Thêm level map Sinh tồn:** phần tử mới trong `SURVIVOR_LEVELS` + nút map trong `index.html` + `mapChoices`.
+- **Thêm chữ hiển thị:** luôn có bản tiếng Anh (mục 3b): `L()` trong JS, `i18nData` cho dữ liệu, `I18N_DOM` cho HTML tĩnh.
 - **Thêm dữ liệu lưu:** `buildPayload` / `applyLoadedData` / `resetAllData` trong save.js, tăng `version` (hiện 13). Dữ liệu Cờ công sở không nằm trong payload localStorage; chỉ gộp vào file JSON (`officeChess`) ở `exportToJsonFile` / `importFromJsonFile`.
 - **Sửa map Bomber/Săn bia:** ma trận `BOMBER_MAP_1/2` (world/world-core.js), `HUNT_MAPS` (modes/hunt.js).
 

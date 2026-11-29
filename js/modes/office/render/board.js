@@ -8,6 +8,20 @@ const cv = $('#cv'),
 cv.width = TW * DPR;
 cv.height = TH * DPR;
 const bg = document.createElement('canvas');
+/* hạt stud: bóng đổ + vệt sáng, phủ đều vùng (x, y, w, h) với bước 'step' */
+function paintStuds(b, x0, y0, w, h, step, r) {
+  for (let y = y0 + step / 2; y < y0 + h; y += step)
+    for (let x = x0 + step / 2; x < x0 + w; x += step) {
+      b.fillStyle = 'rgba(0,0,0,.10)';
+      b.beginPath();
+      b.arc(x + 1.2, y + 1.6, r, 0, 7);
+      b.fill();
+      b.fillStyle = 'rgba(255,255,255,.13)';
+      b.beginPath();
+      b.arc(x - 0.6, y - 0.8, r, 0, 7);
+      b.fill();
+    }
+}
 function paintBG(cnv, k, dpr) {
   const T = THEMES[k] || THEMES.go;
   cnv.width = BW * dpr;
@@ -99,6 +113,8 @@ function paintBG(cnv, k, dpr) {
     b.closePath();
     b.fill();
   }
+  // Bearbrick: hạt stud kiểu Roblox (4×4 mỗi ô) — dùng cho mặt bàn 3D, nền sảnh cờ, ảnh thu nhỏ giao diện
+  paintStuds(b, 0, 0, BW, BH, 18, 5.2);
   b.fillStyle = T.bench[0];
   b.fillRect(0, BH, BW, CH - BH);
   b.fillStyle = T.bench[1];

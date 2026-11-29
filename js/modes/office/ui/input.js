@@ -195,7 +195,20 @@ $('#dmgBtn').onclick = () => {
   sfx('click');
   toast(SET.dmg ? L('Hiện số sát thương', 'Damage numbers on') : L('Ẩn số sát thương', 'Damage numbers off'));
 };
-// Bản Bearbrick: bỏ nút đổi ngôn ngữ; nút âm thanh dùng chung với game chính (sound.toggleMute)
+// Bản Bearbrick: nút ngôn ngữ đổi cho cả web (setLang ở js/core/i18n.js, gọi hook dưới đây);
+// nút âm thanh dùng chung với game chính (sound.toggleMute)
+$('#langBtn').onclick = () => {
+  toggleLang();
+  sfx('click');
+};
+onLangChange(() => {
+  if (!OFFICE.booted) return; // chưa mở chế độ: officeBoot() sẽ gọi applyLang()
+  applyLang();
+  renderUI();
+  renderStats();
+  if (inLobby()) renderLobby();
+  if (G && G.pick && !$('#modal').hidden) offerItems(true);
+});
 $('#sndBtn').onclick = () => {
   sound.toggleMute();
   if (typeof syncAudioLabels === 'function') syncAudioLabels();
