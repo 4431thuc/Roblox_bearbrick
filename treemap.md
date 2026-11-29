@@ -6,7 +6,9 @@ Bản đồ code cho agent/contributor. **Đọc file này trước, sau đó ch
 
 ```text
 Roblox_bearbrick/
-├── index.html                 # HTML + CSS + markup sảnh/HUD/modal; nạp Three.js rồi các file js theo thứ tự
+├── index.html                 # HTML + CSS + markup sảnh/HUD/modal + markup #office-root; nạp Three.js (+ addon bloom) rồi các file js theo thứ tự
+├── css/office.css             # CSS chế độ Cờ công sở: phần đầu sinh tự động (scope dưới #office-root), cuối file là lớp đè style kính tối
+├── tools/smoke-office.js      # smoke test Cờ công sở bằng Chrome/Edge headless (DevTools Protocol)
 ├── js/
 │   ├── core/
 │   │   ├── audio.js           # SoundEngine (Web Audio thủ tục) + instance `sound`
@@ -23,7 +25,8 @@ Roblox_bearbrick/
 │   │   ├── climb.js           # buildClimbMap1 / buildClimbMap2
 │   │   ├── hunt.js            # HUNT_MAPS, buildHuntArenaMap, sinh bia
 │   │   ├── hunt-weapons.js    # súng laser/tia sét, bom dầu gội, đạn
-│   │   └── survivor/          # Sinh tồn "Hiệp Khách Giang Hồ" (xem mục 4)
+│   │   ├── survivor/          # Sinh tồn "Hiệp Khách Giang Hồ" (xem mục 4)
+│   │   └── office/            # Cờ công sở (auto chess, chép từ repo Game_2_office_chess; xem mục 4b)
 │   ├── game/
 │   │   ├── state.js           # `state`, HUD chung, toast, sát thương/thua/thắng, updateMenuStatsUI
 │   │   ├── shop.js            # shop skin, icon skin canvas, vũ khí Boom, chọn vũ khí Sinh tồn
@@ -62,6 +65,8 @@ Roblox_bearbrick/
 | `worldGroup`, `colliders`, `stars`, `targets`... | world/world-core.js | Đối tượng của map hiện tại, dọn bằng `clearWorld()` |
 | `sound` | core/audio.js | `sound.playHit()`, `playShoot()`, `playStarCollect()`, `syncBackgroundMusic()`... |
 | `saveManager` | game/save.js | `saveNow()`, `scheduleSave()`, `buildPayload()`, `applyLoadedData()` |
+| `OFFICE`, `OFFICE_ROOT` | modes/office/core/config.js | Cờ công sở: `OFFICE.active` (đang mở), gốc DOM `#office-root`. `state.screen === 'office'` khi đang mở |
+| `G`, `C`, `P`, `U`, `UD`, `TR`, `R3D`, `CHIBI`, `U3`, `FX3`, `OP` | modes/office/* | Cờ công sở (tên ngắn giữ nguyên bản gốc): ván, trận, hồ sơ, tướng, tộc hệ, renderer riêng, model, view tướng, hiệu ứng, Bearbrick người chơi |
 
 Tiền tố theo mode: `surv*`/`SURV_*` (sinh tồn), `bomber*`/`BOMBER_*`, `runner*`/`RUNNER_*`; săn bia dùng `targets`, `bullets`, `shampooBombs`.
 
@@ -81,6 +86,36 @@ Tiền tố theo mode: `surv*`/`SURV_*` (sinh tồn), `bomber*`/`BOMBER_*`, `run
 
 Nguồn sát thương (`opts.src` trong `survDamageEnemy`): `weapon`, `fire`, `ice`, `wind`, `water`, `thunder`, `earth`. Vật phẩm và buff không ghi thống kê.
 
+## 4b. Chế độ Cờ công sở (`js/modes/office/`)
+
+Chép từ repo `Game_2_office_chess` (giữ cấu trúc thư mục `core data game render render3d ui audio i18n`). Tài liệu kiến trúc gốc: `CLAUDE.md` của repo đó (G/C/P, `fx({k})` → `FX3.H`, thêm tướng, thêm tộc hệ). File dữ liệu (`data/units/*.js`, `traits.js`, `rules.js`, `meta.js`, `chatter.js`, `skill-vis.js`) giữ gần nguyên văn để chép cập nhật từ repo mẫu sang.
+
+Khác biệt so với bản gốc:
+
+| File | Thay đổi |
+|---|---|
+| core/config.js | `OFFICE_ROOT`, `OFFICE`; `LANG` cố định `'vi'`; key `bb-office-set` |
+| main.js | Không tự khởi động: `officeEnter()` (gọi từ menu.js `launchMapChoice`) ẩn giao diện chính, dừng render chính, lần đầu `officeBoot()`; `officeExit()` (nút **◀ Sảnh chính** `#exitBtn`) → `enterMainMenu()` |
+| render/board.js | `frame()` chỉ chạy khi `OFFICE.active` |
+| audio/audio.js | `setAudio()` theo `sound.muted` của game chính; `ainit()` chỉ khi đang mở |
+| ui/input.js | Bỏ nút ngôn ngữ/nhạc/tiếng; `#sndBtn` gọi `sound.toggleMute()`; phím D/F/E/Esc chỉ khi `OFFICE.active` |
+| game/profile.js | Key `bb-office-profile`, `bb-office-game` |
+| i18n/i18n.js | `applyLang()` chỉ dịch trong `#office-root`, không đổi `document.title` |
+| render3d/bear.js (mới) | `CHIBI.buildBear`: tướng khuôn Bearbrick (6 bộ phận như `CHIBI.build`), `BEAR_FUR`, logo ngành (`g.badge`), món đồ theo vai trò. `CHIBI.style = 'bear'` |
+| render3d/chibi.js | `CHIBI.build` rẽ sang `buildBear`; `CHIBI.instance` dán decal logo ngực |
+| render3d/player3d.js (mới) | `OP`: `BearbrickCharacter` của người chơi đứng mép phải nửa sân nhà; `OP.react(win)` gọi trong `endCombat`/`gameOver` |
+| render3d/board3d.js | Map khối stud: `B3.studTex/studMat`, `B3.skyTex`, `B3.buildIsland` (đảo lơ lửng, mây, sao), viền bàn stud; màu theo theme trong `B3.themeChanged` |
+| render3d/core.js | `fitCamera` thêm điểm của Bearbrick người chơi |
+| render3d/units3d.js | `v.sideRing`: vòng ngoài xanh (ta) / đỏ (địch) |
+| render3d/props3d.js | Bỏ slot đồ vật ở mép phải nửa sân nhà (chỗ của `OP`) |
+| game/combat.js | `gameOver` gọi `beginResultPresentation(type, ms, onDone)` (flow.js) để hiện VICTORY/LOSE rồi mới `finishGame` |
+| ui/panels.js, render3d/portrait3d.js | Bảng thống kê dùng `portrait()` 3D thay `portrait2d()` |
+| Mọi file | `'use strict'` + dòng mô tả; font `Inter` thay `Be Vietnam Pro` |
+
+- **CSS:** `css/office.css` = CSS gốc đã scope (mọi selector có tiền tố `#office-root`, `body.x` → `#office-root.x`, keyframes có tiền tố `oc-`) + lớp đè cuối file. Khi chép CSS mới từ repo mẫu, chạy lại script scope rồi giữ nguyên phần "Bearbrick: lớp đè" ở cuối.
+- **Three.js:** module ở cuối `index.html` gán `window.THREE` = bản sao namespace r160 + `RoundedBoxGeometry`, `EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`.
+- **Kiểm tra:** `node tools/smoke-office.js --rounds 6 [--size 390x844] [--lobby-shot a.png] [--combat-shot b.png] [--shot c.png] [--menu-shot d.png] [--roster e.png]`.
+
 ## 5. Luồng chạy
 
 - Khởi động (`main.js`): `saveManager.loadFromStorage()` → `setBackgroundTheme()` → `enterMainMenu()` → `animate()` khi trang tải xong.
@@ -91,8 +126,8 @@ Nguồn sát thương (`opts.src` trong `survDamageEnemy`): `weapon`, `fire`, `i
 
 ## 6. Checklist mở rộng
 
-- **Thứ tự tab chế độ ở sảnh:** mảng `modeTabs` (menu.js) và thứ tự nút `mode-tab-*` / panel `mode-panel-*` trong `index.html` phải khớp. Tab đầu tiên là mặc định: nút có `aria-selected="true"`, panel không có class `hidden`. Hiện tại: survivor → climb → bomber → hunt → runner.
-- **Thêm chế độ chơi** (ví dụ sắp tới: Cờ công sở clone từ repo khác): tạo `js/modes/<ten>.js` (game lớn thì thư mục `js/modes/<ten>/` như survivor) (builder + update), thêm thẻ script cùng nhóm `modes`; `index.html`: tab `mode-tab-<ten>`, panel, nút map; `menu.js`: `modeTabs`, `drawModeArt`, `mapChoices`; `flow.js`: nhánh trong `startGameMode` và ẩn/hiện HUD; `physics.js`: nhánh `updatePhysics`, `updateCamera`; `main.js`: gọi update mỗi frame nếu cần; `state.js`: `updateObjectiveHUD`, `triggerGameOver`, `updateMenuStatsUI`; `save.js` nếu có tiến trình; cập nhật README/rulegame/version/treemap.
+- **Thứ tự tab chế độ ở sảnh:** mảng `modeTabs` (menu.js) và thứ tự nút `mode-tab-*` / panel `mode-panel-*` trong `index.html` phải khớp. Tab đầu tiên là mặc định: nút có `aria-selected="true"`, panel không có class `hidden`. Hiện tại: survivor → climb → bomber → hunt → runner → office.
+- **Thêm chế độ chơi**: tạo `js/modes/<ten>.js` (game lớn thì thư mục `js/modes/<ten>/` như survivor) (builder + update), thêm thẻ script cùng nhóm `modes`; `index.html`: tab `mode-tab-<ten>`, panel, nút map; `menu.js`: `modeTabs`, `drawModeArt`, `mapChoices`; `flow.js`: nhánh trong `startGameMode` và ẩn/hiện HUD; `physics.js`: nhánh `updatePhysics`, `updateCamera`; `main.js`: gọi update mỗi frame nếu cần; `state.js`: `updateObjectiveHUD`, `triggerGameOver`, `updateMenuStatsUI`; `save.js` nếu có tiến trình; cập nhật README/rulegame/version/treemap.
 - **Thêm skin nhân vật:** `skins.js` (entry), `bearbrick.js` `buildVipAccessories`, `shop.js` `drawSkinAvatarIcon`; skin miễn phí thì thêm vào `DEFAULT_UNLOCKED_SKINS` (save.js).
 - **Thêm skin vũ khí Sinh tồn:** `SURV_WEAPON_SKINS` trong survivor/extras.js (bảng màu `shaft/gold/glow/aura/tassel/wood/steel/plate`).
 - **Thêm chiêu Sinh tồn:** `SURV_SKILLS` (config.js), hàm cast + entry `SURV_SKILL_CASTERS` (combat.js, nhớ `src` khi gọi `survDamageEnemy`), tầm trong `SURV_SKILL_REACH` (cards.js).

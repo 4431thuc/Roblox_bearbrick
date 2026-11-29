@@ -61,7 +61,8 @@ function showerResultConfetti() {
     }
 }
 
-function beginResultPresentation(type, durationMs) {
+// onDone: nếu có (Cờ công sở) thì gọi thay vì hiện #result-modal của game chính
+function beginResultPresentation(type, durationMs, onDone) {
     clearResultPresentation();
     const overlay = document.getElementById('result-sequence-overlay');
     const label = document.getElementById('result-sequence-label');
@@ -99,7 +100,8 @@ function beginResultPresentation(type, durationMs) {
         effects.innerHTML = '';
         if (resultPresentation) player.root.position.copy(state.pos);
         resultPresentation = null;
-        document.getElementById('result-modal').classList.remove('hidden');
+        if (onDone) onDone();
+        else document.getElementById('result-modal').classList.remove('hidden');
     }, durationMs);
 }
 

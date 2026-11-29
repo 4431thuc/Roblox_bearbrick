@@ -1,0 +1,117 @@
+'use strict';
+// Cờ công sở (chép từ Game_2_office_chess, xem js/modes/office/main.js).
+/* ---------- traits (tộc hệ: ngành = k:g, vai trò = k:r) and role base stats ---------- */
+const TC = ['', '#8a8f98', '#2e9e6a', '#1f6fd1', '#9b3fd1', '#e0a400'];
+const RANK = ['', 'Nhân viên', 'Trưởng nhóm', 'Giám đốc'];
+const TR = {
+  xd: {
+    n: 'Xây Dựng',
+    k: 'g',
+    c: '#ff7a1a',
+    a: 'XD',
+    th: [2, 4, 6],
+    v: [30, 70, 130],
+    f: v => `Thành viên Xây Dựng +${v} giáp`,
+  },
+  yt: {
+    n: 'Y Tế',
+    k: 'g',
+    c: '#12a5a5',
+    a: 'YT',
+    th: [2, 4],
+    v: [2, 5],
+    f: v => `Cả đội hồi ${v}% máu tối đa mỗi 2 giây`,
+  },
+  at: {
+    n: 'Ẩm Thực',
+    k: 'g',
+    c: '#e8452c',
+    a: 'AT',
+    th: [2, 4],
+    v: [15, 35],
+    f: v => `Cả đội hút ${v}% sát thương thành máu`,
+  },
+  kd: { n: 'Kinh Doanh', k: 'g', c: '#d4a72c', a: 'KD', th: [2, 4], v: [1, 3], f: v => `+${v} vàng mỗi vòng` },
+  it: {
+    n: 'IT',
+    k: 'g',
+    c: '#7b5cf0',
+    a: 'IT',
+    th: [2, 4, 6],
+    v: [25, 55, 100],
+    f: v => `Thành viên IT +${v}% tốc đánh`,
+  },
+  gd: { n: 'Giáo Dục', k: 'g', c: '#a0703f', a: 'GD', th: [2, 4], v: [12, 30], f: v => `Cả đội +${v}% sát thương` },
+  vp: {
+    n: 'Văn Phòng',
+    k: 'g',
+    c: '#4aa3e8',
+    a: 'VP',
+    th: [2, 4, 6],
+    v: [20, 35, 55],
+    f: v => `Thành viên Văn Phòng né ${v}% đòn đánh`,
+  },
+  bk: { n: 'Bảo Kê', k: 'r', c: '#5f7480', a: 'BK', th: [2, 4, 6], v: [25, 55, 100], f: v => `Bảo Kê +${v}% máu` },
+  cc: {
+    n: 'Cày Cuốc',
+    k: 'r',
+    c: '#9e1b32',
+    a: 'CC',
+    th: [2, 4, 6],
+    v: [20, 45, 80],
+    f: v => `Cày Cuốc +${v}% sát thương`,
+  },
+  rm: { n: 'Remote', k: 'r', c: '#1f45b8', a: 'RM', th: [2, 4, 6], v: [25, 50, 90], f: v => `Remote +${v}% tốc đánh` },
+  dl: {
+    n: 'Đâm Lén',
+    k: 'r',
+    c: '#262626',
+    a: 'ĐL',
+    th: [2, 4],
+    v: [20, 45],
+    f: v => `Đâm Lén chí mạng ${v}% (x2). Luôn nhảy ra sau lưng địch đầu trận`,
+  },
+  hc: {
+    n: 'Hậu Cần',
+    k: 'r',
+    c: '#e0368f',
+    a: 'HC',
+    th: [2, 4],
+    v: [150, 400],
+    f: v => `Cả đội nhận khiên ${v} đầu trận`,
+  },
+  sep: {
+    n: 'Sếp',
+    k: 'r',
+    c: '#b8860b',
+    a: 'SẾP',
+    th: [1, 2, 3],
+    v: [10, 20, 35],
+    f: v => `Cả đội +${v}% máu và sát thương`,
+  },
+};
+/* Biểu tượng emoji của tộc hệ: dùng ở bảng tộc hệ, thẻ CV, huy hiệu dưới chân tướng */
+const TRE = {
+  xd: '🏗️',
+  yt: '🩺',
+  at: '🍜',
+  kd: '💰',
+  it: '💻',
+  gd: '📚',
+  vp: '📎',
+  bk: '🛡️',
+  cc: '💪',
+  rm: '🏠',
+  dl: '🗡️',
+  hc: '📦',
+  sep: '👑',
+};
+for (const k in TR) TR[k].e = TRE[k] || TR[k].a;
+const RB = {
+  bk: { hp: 700, atk: 42, as: 0.6, rg: 1, ar: 35 },
+  cc: { hp: 580, atk: 55, as: 0.72, rg: 1, ar: 20 },
+  rm: { hp: 460, atk: 50, as: 0.75, rg: 3, ar: 10 },
+  dl: { hp: 500, atk: 58, as: 0.82, rg: 1, ar: 15 },
+  hc: { hp: 480, atk: 38, as: 0.65, rg: 3, ar: 12 },
+  sep: { hp: 640, atk: 56, as: 0.75, rg: 2, ar: 30 },
+};

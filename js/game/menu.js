@@ -3,7 +3,7 @@
 
 // Menu & HUD Button Bindings
 // Thứ tự tab ở sảnh (cũng là thứ tự di chuyển bằng phím mũi tên). Tab đầu tiên được chọn sẵn.
-const modeTabs = ['survivor', 'climb', 'bomber', 'hunt', 'runner'];
+const modeTabs = ['survivor', 'climb', 'bomber', 'hunt', 'runner', 'office'];
 function selectModeTab(mode, focus = false) {
     modeTabs.forEach(id => {
         const selected = id === mode;
@@ -36,7 +36,8 @@ function drawModeArt(mode) {
         hunt: ['#1e1b4b', '#4c1d3c'],
         runner: ['#042f2e', '#164e63'],
         bomber: ['#431407', '#713f12'],
-        survivor: ['#14532d', '#3b0764']
+        survivor: ['#14532d', '#3b0764'],
+        office: ['#0c4a6e', '#3f1d4b']
     };
     const gradient = ctx.createLinearGradient(0, 0, 600, 180);
     gradient.addColorStop(0, colors[mode][0]);
@@ -112,6 +113,24 @@ function drawModeArt(mode) {
         ctx.beginPath(); ctx.arc(520, 140, 9, 0, Math.PI * 2); ctx.arc(538, 136, 8, 0, Math.PI * 2); ctx.arc(554, 140, 7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(360, 60, 9, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(245, 85, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (mode === 'office') {
+        // bàn cờ 7 cột: nửa trên đối thủ, nửa dưới đội ta, vạch băng vàng ở giữa, vài Bearbrick nhân viên
+        for (let row = 0; row < 4; row++) {
+            for (let col = 0; col < 7; col++) {
+                ctx.fillStyle = row < 2 ? ((row + col) % 2 ? '#7c3a46' : '#9a4a57') : ((row + col) % 2 ? '#1e6f8f' : '#2a86a8');
+                ctx.fillRect(160 + col * 40, 14 + row * 38, 38, 36);
+            }
+        }
+        ctx.fillStyle = '#facc15'; ctx.fillRect(160, 88, 278, 4);
+        const bear = (x, y, body, head) => {
+            ctx.fillStyle = head; ctx.beginPath(); ctx.arc(x - 9, y - 22, 5, 0, Math.PI * 2); ctx.arc(x + 9, y - 22, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(x - 12, y - 22, 24, 18);
+            ctx.fillStyle = body; ctx.fillRect(x - 9, y - 4, 18, 14);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 6, y - 16, 3, 3); ctx.fillRect(x + 3, y - 16, 3, 3);
+        };
+        bear(200, 70, '#ef4444', '#fde68a'); bear(320, 66, '#7c3aed', '#fef3c7'); bear(400, 72, '#f97316', '#d6a77a');
+        bear(220, 150, '#0ea5e9', '#fef3c7'); bear(300, 154, '#22c55e', '#e7c39a'); bear(380, 150, '#eab308', '#fde68a');
+        ctx.fillStyle = '#fbbf24'; ctx.font = '900 18px Inter, sans-serif'; ctx.fillText('★★', 285, 120);
     } else {
         for (let row = 0; row < 3; row++) {
             for (let col = 0; col < 7; col++) {
@@ -138,6 +157,7 @@ const mapChoices = [
     { button: 'btn-start-runner', mode: 'runner', map: 'map1', modeName: 'Chạy vô tận', title: 'Đường Chạy Vô Tận', description: 'Chạy ngang 3 làn, vuốt đổi làn, chạm để nhảy qua hố chông và leo bục, dốc. 20 vòng tròn = 1 Gem.', details: 'Vuốt lên/xuống đổi làn • Chạm bất kỳ đâu để nhảy • Nhặt 💥 để tông phá, 🌉 để ủi qua hố' },
     { button: 'btn-start-bomber-map1', mode: 'bomber', map: 'map1', modeName: 'Bomber Adventure', title: 'Map 1: Đảo Bomber', progress: 'bomber-map1-progress', description: 'Đặt bom hạ quái, tìm nâng cấp và đối đầu Boss. Bom nổ theo bốn hướng: hãy chạy khỏi vùng nổ!' },
     { button: 'btn-start-bomber-map2', mode: 'bomber', map: 'map2', modeName: 'Bomber Adventure', title: 'Map 2: Đảo Nước', progress: 'bomber-map2-progress', description: 'Vũng nước chặn đường đi nhưng bom và tia điện có thể nổ xuyên qua.' },
+    { button: 'btn-start-office', mode: 'office', map: 'map1', modeName: 'Cờ công sở', title: 'Cờ Công Sở: Đấu 7 doanh nghiệp', progress: 'office-progress', description: 'Auto chess bối cảnh văn phòng: mua tướng từ thẻ CV, xếp lên sàn 7×4, ghép 3 bản thành 1 sao cao hơn, kích tộc hệ ngành và vai trò. Hai đội tự đánh; công ty còn trụ lại cuối cùng thắng. Có sảnh riêng, cửa hàng skin và thành tích.' },
     { button: 'btn-start-survivor-map1', mode: 'survivor', map: 'map1', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 1: Thảo Nguyên Giang Hồ', progress: 'survivor-map1-progress', description: 'Đứng giữa đồng cỏ vô tận, quái kéo tới từ tứ phương. Chỉ cần di chuyển: hiệp khách tự đánh thường và ra chiêu. Hạ quái nhặt EXP, lên cấp chọn 1/3 thẻ: Hỏa, Băng, Phong, Thủy, Lôi, Thổ hoặc nâng sát thương, tốc đánh, tầm, phạm vi... Vượt 15 ải (Boss ở ải 5, 10, 15) để thắng. Mỗi ải +1~3 💎.' },
     { button: 'btn-start-survivor-map2', mode: 'survivor', map: 'map2', modeName: 'Hiệp Khách Sinh Tồn', title: 'Level 2: Rừng Phong Huyết Lang', progress: 'survivor-map2-progress', description: 'Rừng phong đỏ: quái nhiều máu hơn (x1.8), đánh đau hơn (x1.5), chạy nhanh hơn và có thêm Man Tướng khổng lồ cùng Hỏa Dược Quỷ tự nổ. Mỗi ải +2~3 💎.' }
 ];
@@ -157,6 +177,10 @@ function launchMapChoice(choice) {
         return;
     }
     closeMapInfo(false);
+    if (choice.mode === 'office') {
+        officeEnter(); // js/modes/office/main.js: sảnh riêng của Cờ công sở
+        return;
+    }
     startGameMode(choice.mode, choice.map);
 }
 mapChoices.forEach(choice => {

@@ -1,3 +1,10 @@
+## 29.11.2026 (4)
+ - chế độ mới ♟️ **Cờ công sở** (auto chess, chép từ repo Game_2_office_chess): tab cuối ở sảnh → sảnh riêng (Sảnh / Cửa hàng / Thành tích) → Vào trận; giữ nguyên 52 tướng, kỹ năng, thoại, kinh tế, tộc hệ, chiêu kết hợp, vật phẩm, 7 bot
+ - tướng dựng theo khuôn Bearbrick: tai gấu, mõm, logo ngành trên ngực, món đồ theo vai trò, mũ và phụ kiện riêng; vòng chân xanh/đỏ theo phe
+ - sân là đảo khối stud kiểu Roblox lơ lửng giữa trời sao, có mây khối; Bearbrick của người chơi đứng cạnh sân, nhảy mừng khi thắng vòng; hết ván hiện VICTORY / LOSE như các chế độ khác
+ - giao diện chế độ cờ theo style kính mờ tối + font Inter của game; chỉ tiếng Việt; âm thanh dùng chung nút của game chính
+ - code: `js/modes/office/` (47 file), `css/office.css`; smoke test `tools/smoke-office.js`
+
 ## 29.11.2026 (3)
  - sảnh: sắp xếp lại tab chế độ: ⚔️ Sinh tồn (chọn sẵn) → 🏔️ Leo map → 💣 Boom → 🎯 Săn bia → 🏃 Chạy
 

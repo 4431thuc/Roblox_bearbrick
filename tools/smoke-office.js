@@ -1,0 +1,182 @@
+// Smoke test chế độ Cờ công sở (chuyển từ Game_2_office_chess/tools/smoke-test.js).
+// Mở index.html bằng Chrome/Edge headless → sảnh chính → tab ♟️ Cờ công sở → ▶ Vào chơi → sảnh cờ
+// → tự mua, xếp tướng, đánh N vòng → về sảnh chính. Báo mọi exception / console.error / warning.
+// Dùng:  node tools/smoke-office.js [--rounds 6] [--size 1400x900] [--shot out.png] [--lobby-shot lobby.png]
+//                                   [--combat-shot fight.png] [--menu-shot menu.png]
+// Yêu cầu: Node 22+ (fetch + WebSocket sẵn), Chrome hoặc Edge, mạng (Tailwind, Three.js từ CDN).
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const args = process.argv.slice(2);
+const opt = (k, d) => {
+  const i = args.indexOf(k);
+  return i >= 0 ? args[i + 1] : d;
+};
+const file = path.resolve(path.join(__dirname, '..', 'index.html'));
+const ROUNDS = +opt('--rounds', 6);
+const [W, H] = opt('--size', '1400x900').split('x').map(Number);
+const mobile = W < 800;
+const BROWSERS = [
+  process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].filter(Boolean);
+const exe = BROWSERS.find(p => fs.existsSync(p));
+if (!exe) {
+  console.error('Không tìm thấy Chrome/Edge. Đặt biến môi trường CHROME=<đường dẫn>.');
+  process.exit(2);
+}
+const port = 9300 + Math.floor(Math.random() * 600);
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-office-smoke-'));
+const ch = spawn(
+  exe,
+  [
+    '--headless=new',
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${prof}`,
+    `--window-size=${W},${H}`,
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--autoplay-policy=no-user-gesture-required',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const done = code => {
+  try {
+    ch.kill();
+  } catch {}
+  process.exit(code);
+};
+
+(async () => {
+  let tabs;
+  for (let i = 0; i < 60 && !tabs; i++) {
+    try {
+      tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    } catch {
+      await sleep(200);
+    }
+  }
+  const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise(r => ws.addEventListener('open', r));
+  let id = 0;
+  const pend = {};
+  const errors = [];
+  ws.addEventListener('message', e => {
+    const m = JSON.parse(e.data);
+    if (m.id && pend[m.id]) {
+      pend[m.id](m);
+      delete pend[m.id];
+    }
+    if (m.method === 'Runtime.exceptionThrown') {
+      const d = m.params.exceptionDetails;
+      errors.push('EXC: ' + (d.exception?.description || d.text) + ' @' + (d.url || '') + ':' + d.lineNumber);
+    }
+    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type))
+      errors.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' '));
+  });
+  const send = (method, params = {}) =>
+    new Promise(r => {
+      const i = ++id;
+      pend[i] = r;
+      ws.send(JSON.stringify({ id: i, method, params }));
+    });
+  const ev = async x => {
+    const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true });
+    return r.result.exceptionDetails
+      ? 'ERR ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text)
+      : r.result.result.value;
+  };
+  const snap = async name => {
+    if (!name) return;
+    const s = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(name, Buffer.from(s.result.data, 'base64'));
+  };
+  await send('Runtime.enable');
+  await send('Page.enable');
+  if (mobile)
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: 'file:///' + file.replace(/\\/g, '/') });
+  for (let i = 0; i < 120 && (await ev(`typeof officeEnter === 'function' && typeof state === 'object'`)) !== true; i++)
+    await sleep(250);
+  await sleep(800);
+  const o = {};
+  // sảnh chính → tab Cờ công sở → ▶ Vào chơi
+  o.enter = await ev(`(()=>{document.querySelector('#btn-toggle-game-modes').click();document.querySelector('#mode-tab-office').click();
+    const p=document.querySelector('#btn-start-office-play'); if(!p) return 'no play button'; p.click();
+    return {screen: state.screen, rootVisible: !document.querySelector('#office-root').hidden, inLobby: inLobby()}})()`);
+  await sleep(2500);
+  await snap(opt('--lobby-shot'));
+  o.data = await ev(
+    `({r3d: !!(window.R3D && R3D.on), portraits: Object.keys(PR3.cache).length, units:U.length, style: CHIBI.style, missingVIS:U.filter(u=>!VIS[u.id]).length})`,
+  );
+  o.lobby = await ev(
+    `(()=>{const r={};document.querySelector('#ltabs [data-t=shop]').click();r.themes=document.querySelectorAll('#shopBody .tcard').length;document.querySelector('#stabs [data-s=skin]').click();r.skinRows=document.querySelectorAll('#shopBody .sk').length;document.querySelector('#ltabs [data-t=ach]').click();r.ach=document.querySelectorAll('#achList .ach').length;document.querySelector('#ltabs [data-t=home]').click();return r})()`,
+  );
+  // --roster out.png: ảnh toàn thân mọi tướng + 3 quái (kiểm tra model Bearbrick)
+  if (opt('--roster')) {
+    const url = await ev(`(()=>{const list=[...U,UD.kh,UD.dt,UD.tt],n=11,s=150,c=document.createElement('canvas');
+      c.width=n*s;c.height=Math.ceil(list.length/n)*(s+18);const x=c.getContext('2d');x.fillStyle='#0b1230';x.fillRect(0,0,c.width,c.height);
+      x.font='bold 12px Inter';x.fillStyle='#fff';x.textAlign='center';
+      list.forEach((d,i)=>{const X=(i%n)*s,Y=Math.floor(i/n)*(s+18);x.drawImage(sprite(d,''),X,Y,s,s);x.fillText(d.n+' ('+d.r+')',X+s/2,Y+s+12)});
+      return c.toDataURL()})()`);
+    fs.writeFileSync(opt('--roster'), Buffer.from(url.split(',')[1], 'base64'));
+  }
+  await ev(`enterGame(true)`);
+  await ev(`document.querySelector('#helpBtn').click()`);
+  await ev(`closeModal()`);
+  const auto = `(()=>{ if(C) return 'combat'; if(G.over) return 'over';
+    if(!document.querySelector('#modal').hidden){const c=document.querySelector('#modal .icard'); if(c) c.click(); else closeModal();}
+    while(G.bag&&G.bag.length){const i=G.board.findIndex(u=>u&&(u.items||[]).length<3); if(i<0)break; equipAt(0,{a:'board',i});}
+    for(let k=0;k<5;k++){ if(G.gold>=6){ const j=G.shop.findIndex(x=>x&&UD[x].cost<=G.gold-2); if(j>=0) buy(j);} }
+    if(G.gold>=8&&G.lvl<8) buyXP();
+    const free=[...Array(56).keys()].filter(i=>i>=28&&!G.board[i]);
+    G.bench.forEach((u,b)=>{ if(u && G.board.filter(Boolean).length<G.lvl && free.length){ G.board[free.shift()]=u; G.bench[b]=null; } });
+    renderUI(); startCombat(); speed=3; return 'r'+G.round; })()`;
+  const trace = [];
+  let fightShot = opt('--combat-shot');
+  for (let t = 0; t < ROUNDS * 60; t++) {
+    const s = await ev(auto);
+    if (s !== 'combat') trace.push(s);
+    else if (fightShot && (await ev('C && C.t > 4'))) {
+      await snap(fightShot);
+      fightShot = null;
+    }
+    if (s === 'over' || String(s).startsWith('ERR')) break;
+    if (+String(s).slice(1) >= ROUNDS) break;
+    await sleep(500);
+  }
+  o.trace = trace.join(' ');
+  o.state = await ev(
+    `({round:G.round, hp:G.hp, lvl:G.lvl, board:G.board.filter(Boolean).map(u=>u.id+'★'+u.star).join(', '), kills:G.stats.kills})`,
+  );
+  await snap(opt('--shot'));
+  // hết ván: chữ VICTORY bay lên (overlay của game chính) rồi mới hiện bảng kết quả
+  o.result = await ev(`(()=>{if(C){C.over=true;C=null;} gameOver(true); const ov=document.querySelector('#result-sequence-overlay');
+    return {overlay: !ov.classList.contains('hidden'), label: document.querySelector('#result-sequence-label').textContent, modalBefore: !document.querySelector('#modal').hidden}})()`);
+  await sleep(3600);
+  o.result.modalAfter = await ev(`!document.querySelector('#modal').hidden && document.querySelector('#modal h2').textContent`);
+  await ev('closeModal()');
+  // về sảnh cờ rồi về sảnh chính
+  o.exit = await ev(`(()=>{if(C){C.over=true;C=null;} toLobby(); document.querySelector('#exitBtn').click();
+    return {screen: state.screen, rootHidden: document.querySelector('#office-root').hidden, auOn: AU.on.m}})()`);
+  await sleep(800);
+  await snap(opt('--menu-shot'));
+  console.log(JSON.stringify(o, null, 1));
+  // cảnh báo có sẵn của game chính (Tailwind CDN), không liên quan chế độ cờ
+  const errs = [...new Set(errors)].filter(e => !e.includes('cdn.tailwindcss.com should not be used'));
+  console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'OK — không có lỗi JS');
+  ws.close();
+  done(errs.length || trace.some(s => String(s).startsWith('ERR')) ? 1 : 0);
+})().catch(e => {
+  console.error(e);
+  done(1);
+});

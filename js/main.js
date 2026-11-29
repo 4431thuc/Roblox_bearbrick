@@ -20,6 +20,8 @@ function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsedTime = clock.getElapsedTime();
+    // Cờ công sở có renderer riêng (js/modes/office/): khi đang mở thì game chính không cập nhật, không vẽ
+    if (state.screen === 'office') return;
 
     if (!state.isPaused) {
         updateSpaceBackdrop(dt, elapsedTime);

@@ -1,0 +1,138 @@
+'use strict';
+// Cờ công sở (chép từ Game_2_office_chess, xem js/modes/office/main.js).
+/* Ngành Ẩm Thực (at) — mỗi phần tử là một tướng. Xem CLAUDE.md > "Thêm tướng mới". */
+defineUnits('at', [
+  {
+    id: 'phucvu',
+    cost: 1,
+    role: 'cc',
+    prop: '🍽️',
+    name: { vi: 'Phục Vụ', en: 'Waiter' },
+    skill: {
+      name: { vi: 'Bưng Bê Thần Tốc', en: 'Rush Service' },
+      desc: { vi: '+{v}% tốc đánh bản thân trong {d} giây.', en: '+{v}% own attack speed for {d}s.' },
+      m: 50,
+      ct: 0.3,
+      sm: 0.15,
+      fx: [{ t: 'rage', v: 1, d: 4 }],
+    },
+    look: { acc: ['bow'], hs: 'neat', body: '#2a2a2a' },
+  },
+  {
+    id: 'ruabat',
+    cost: 1,
+    role: 'bk',
+    prop: '🧽',
+    name: { vi: 'Rửa Bát', en: 'Dishwasher' },
+    skill: {
+      name: { vi: 'Chà Xoong', en: 'Scrub the Pots' },
+      desc: { vi: 'Gây {v} sát thương và hồi lượng máu tương ứng.', en: 'Deal {v} damage and heal that much.' },
+      m: 50,
+      ct: 0.5,
+      sm: 0.35,
+      fx: [{ t: 'drain', v: 320 }],
+    },
+    look: { hat: 'band', acc: ['gloves'], body: '#7fb3d5' },
+  },
+  {
+    id: 'phache',
+    cost: 1,
+    role: 'hc',
+    prop: '🧋',
+    name: { vi: 'Pha Chế', en: 'Barista' },
+    skill: {
+      name: { vi: 'Trà Sữa Full Topping', en: 'Fully Loaded Milk Tea' },
+      desc: {
+        vi: 'Hồi {v} máu toàn đội, +{v1}% tốc đánh {d1} giây.',
+        en: 'Heal the team {v}, +{v1}% attack speed for {d1}s.',
+      },
+      m: 70,
+      ct: 0.6,
+      sm: 0.15,
+      fx: [
+        { t: 'healAll', v: 160 },
+        { t: 'teamAS', v: 0.15, d: 3 },
+      ],
+    },
+    look: { hat: 'cap', hc: '#6b3b22', acc: ['beard'], body: '#d9b38c' },
+  },
+  {
+    id: 'shipper',
+    cost: 2,
+    role: 'dl',
+    prop: '🛵',
+    name: { vi: 'Shipper', en: 'Courier' },
+    skill: {
+      name: { vi: 'Giao Hỏa Tốc', en: 'Express Delivery' },
+      desc: {
+        vi: 'Phóng tới kẻ địch yếu nhất, gây {v1} sát thương.',
+        en: 'Zoom to the weakest enemy, dealing {v1} damage.',
+      },
+      m: 50,
+      ct: 0.35,
+      sm: 0.15,
+      fx: [{ t: 'blink' }, { t: 'nuke', v: 520 }],
+    },
+    look: { hat: 'helmet', hc: '#00a651', body: '#00a651' },
+  },
+  {
+    id: 'xebanhmi',
+    cost: 2,
+    role: 'cc',
+    prop: '🥪',
+    name: { vi: 'Bán Bánh Mì', en: 'Bánh Mì Vendor' },
+    skill: {
+      name: { vi: 'Bánh Mì Thập Cẩm', en: 'Loaded Bánh Mì' },
+      desc: { vi: '{v} sát thương và tự hồi {v1} máu.', en: '{v} damage and heal self {v1}.' },
+      m: 60,
+      ct: 0.5,
+      sm: 0.15,
+      fx: [
+        { t: 'nuke', v: 400 },
+        { t: 'healSelf', v: 220 },
+      ],
+    },
+    look: { hat: 'band', acc: ['mustache'], body: '#ffb347' },
+  },
+  {
+    id: 'daubep',
+    cost: 3,
+    role: 'cc',
+    prop: '🍳',
+    name: { vi: 'Đầu Bếp', en: 'Cook' },
+    skill: {
+      name: { vi: 'Chảo Lửa', en: 'Flaming Pan' },
+      desc: {
+        vi: '{v} sát thương quanh mục tiêu {r} ô, tự hồi {v1} máu.',
+        en: '{v} damage within {r} tile of the target, heal self {v1}.',
+      },
+      m: 70,
+      ct: 0.8,
+      sm: 0.15,
+      fx: [
+        { t: 'aoe', v: 480, r: 1 },
+        { t: 'healSelf', v: 250 },
+      ],
+    },
+    look: { hat: 'toque' },
+  },
+  {
+    id: 'beptruong',
+    cost: 4,
+    role: 'rm',
+    prop: '🔥',
+    name: { vi: 'Bếp Trưởng', en: 'Head Chef' },
+    skill: {
+      name: { vi: 'Mưa Dao Thớt', en: 'Knife Rain' },
+      desc: {
+        vi: 'Ném dao vào {n} kẻ địch, mỗi nhát {v} sát thương.',
+        en: 'Throw knives at {n} enemies, {v} damage each.',
+      },
+      m: 80,
+      ct: 0.8,
+      sm: 0.15,
+      fx: [{ t: 'multi', v: 420, n: 5, g: '🔪', mode: 'sky' }],
+    },
+    look: { hat: 'tall', acc: ['mustache'], body: '#222222' },
+  },
+]);

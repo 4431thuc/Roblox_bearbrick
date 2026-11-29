@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Roblox Bearbrick 3D World</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/office.css?v=20261129c">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         html, body {
@@ -590,12 +591,13 @@
                         </div>
                         <span class="text-[10px] text-slate-400 text-right">Bấm ▶ Vào chơi để bắt đầu</span>
                     </div>
-                    <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-5 gap-1.5 mb-2">
+                    <div role="tablist" aria-label="Chế độ chơi" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-2">
                         <button id="mode-tab-survivor" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="mode-panel-survivor">⚔️ Sinh tồn</button>
                         <button id="mode-tab-climb" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-climb" tabindex="-1">🏔️ Leo map</button>
                         <button id="mode-tab-bomber" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-bomber" tabindex="-1">💣 Boom</button>
                         <button id="mode-tab-hunt" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-hunt" tabindex="-1">🎯 Săn bia</button>
                         <button id="mode-tab-runner" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-runner" tabindex="-1">🏃 Chạy</button>
+                        <button id="mode-tab-office" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel-office" tabindex="-1">♟️ Cờ công sở</button>
                     </div>
                     <div id="mode-panel-survivor" role="tabpanel" aria-labelledby="mode-tab-survivor">
                         <canvas id="mode-art-survivor" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa hiệp khách đứng giữa, quái kéo tới từ bốn phía"></canvas>
@@ -640,6 +642,10 @@
                     <div id="mode-panel-runner" class="hidden" role="tabpanel" aria-labelledby="mode-tab-runner">
                         <canvas id="mode-art-runner" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa chạy trên ba làn đường"></canvas>
                         <div class="mt-2"><button id="btn-start-runner" type="button" class="mode-map-button">🚄 Đường Chạy Vô Tận<span class="block text-[10px] font-medium text-slate-300 mt-1">Chạy, né chướng ngại và nhặt gem</span></button></div>
+                    </div>
+                    <div id="mode-panel-office" class="hidden" role="tabpanel" aria-labelledby="mode-tab-office">
+                        <canvas id="mode-art-office" class="mode-art" width="600" height="180" role="img" aria-label="Minh họa bàn cờ văn phòng với các Bearbrick nhân viên"></canvas>
+                        <div class="mt-2"><button id="btn-start-office" type="button" class="mode-map-button">♟️ Cờ Công Sở: Đấu 7 doanh nghiệp<span id="office-progress" class="block text-[10px] font-medium text-slate-300 mt-1">Tuyển nhân sự, ghép sao, trụ lại cuối cùng</span></button></div>
                     </div>
                 </div>
             </div>
@@ -950,46 +956,297 @@
     </div>
 
     <!-- Toast Notification Banner -->
+    <!-- Chế độ Cờ công sở (js/modes/office/, css/office.css). Ẩn cho tới khi officeEnter(). -->
+    <div id="office-root" hidden>
+      <header class="top">
+        <button id="exitBtn" class="btn exitbtn" type="button" data-lt="tExit">◀ Sảnh chính</button>
+        <div class="brand">
+          <h1 data-l="brand">Cờ Công Sở</h1>
+          <span id="phase">Chuẩn bị · Vòng 1</span>
+        </div>
+        <div class="stats">
+          <div class="chip">
+            <span class="lbl" data-l="rep">Uy tín</span><span class="hpbar"><i id="hpfill"></i><b id="hpv">100</b></span>
+          </div>
+          <div class="chip"><span class="lbl" data-l="strk">Chuỗi</span><b id="strk">0</b></div>
+          <div class="snd">
+            <button id="homeBtn" class="ib" data-lt="tHome">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 11.5 12 4l9 7.5" />
+                <path d="M5.5 10v10h5v-6h3v6h5V10" />
+              </svg></button
+            ><button id="dmgBtn" class="ib" aria-pressed="true" data-lt="tDmg">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 6l2 2M20 6l-2 2M12 2.5v2.5" />
+                <text
+                  x="12"
+                  y="18"
+                  text-anchor="middle"
+                  font-size="11"
+                  font-weight="900"
+                  stroke="none"
+                  fill="currentColor"
+                  font-family="Inter,sans-serif"
+                >
+                  -99
+                </text>
+              </svg></button
+            ><button id="sndBtn" class="ib" aria-pressed="true" data-lt="tSnd">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 9.5v5h4l5 4.5v-14L8 9.5z" stroke-linejoin="round" />
+                <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+              </svg></button
+            ><button id="helpBtn" class="ib" data-lt="tHelp">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6" />
+                <circle cx="12" cy="17.3" r=".6" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <section id="lobby">
+        <div class="lobby-in">
+          <div class="lhead">
+            <div class="medal-chip"><i class="medal"></i><b id="medv">0</b><span data-l="medals">huy chương</span></div>
+            <nav class="tabs ltabs" id="ltabs">
+              <button data-t="home" class="on"><span data-l="lobby">Sảnh</span></button
+              ><button data-t="shop"><span data-l="shop">Cửa hàng</span></button
+              ><button data-t="ach"><span data-l="ach">Thành tích</span> <em id="achN"></em></button>
+            </nav>
+          </div>
+          <div id="lt-home" class="lpane">
+            <div class="hero">
+              <canvas id="lcv"></canvas>
+              <div class="hero-cta">
+                <h2 data-l="ready">Sẵn sàng vào ca?</h2>
+                <p id="heroP"></p>
+                <div class="row" id="playRow"></div>
+              </div>
+            </div>
+            <div class="lstats" id="lstats"></div>
+            <div class="panel ptop">
+              <h2 data-l="picksH">Top 8 tướng hay dùng</h2>
+              <div id="picks"></div>
+            </div>
+            <div class="lrules">
+              <div class="panel">
+                <h2 data-l="earnH">Cách nhận huy chương</h2>
+                <ul data-l="earnL">
+                  <li>Mỗi nhân sự đối thủ bị hạ gục: <b>+1</b></li>
+                  <li>Mỗi vòng đấu thắng: <b>+3</b></li>
+                  <li>Hạng cuối ván: #1 <b>+50</b>, #2 +35, #3 +25, #4 +15, #5 +10, #6 +6, #7 +4, #8 +2</li>
+                  <li>Hoàn thành thành tích: thưởng thêm, nhận ở tab Thành tích</li>
+                </ul>
+              </div>
+              <div class="panel">
+                <h2 data-l="useH">Dùng huy chương</h2>
+                <ul data-l="useL">
+                  <li>
+                    Cửa hàng bán <b>7 giao diện sân</b>, mỗi cái gắn với một ngành; sở hữu là tướng ngành đó
+                    <b>+5% máu và công</b>.
+                  </li>
+                  <li>
+                    Mỗi tướng có <b>3 skin</b>: Tết Sum Vầy, Hè Biển Xanh, Hoàng Kim. Tướng mặc skin
+                    <b>+10% máu và công</b>.
+                  </li>
+                  <li>Tiến độ lưu trong trình duyệt này.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div id="lt-shop" class="lpane" hidden>
+            <div class="tabs small" id="stabs">
+              <button data-s="theme" class="on" data-l="sTheme">Giao diện sân</button
+              ><button data-s="skin" data-l="sSkin">Skin tướng</button>
+            </div>
+            <div id="shopBody"></div>
+          </div>
+          <div id="lt-ach" class="lpane" hidden><div id="achList"></div></div>
+        </div>
+      </section>
+      <main class="game">
+        <div id="leftcol" class="col drawer">
+          <button class="dclose btn" data-close data-l="closeL">Đóng ◀</button>
+          <aside id="traits" class="panel">
+            <h2 data-l="traits">Tộc hệ trên sàn</h2>
+            <div id="trList"></div>
+          </aside>
+          <section id="statsP" class="panel">
+            <h2 data-l="stats">Thống kê trận</h2>
+            <div class="tabs" id="mTabs" role="tablist">
+              <button data-m="dd" class="on" role="tab" data-l="mDD">Sát thương</button
+              ><button data-m="dt" role="tab" data-l="mDT">Chống chịu</button
+              ><button data-m="hd" role="tab" data-l="mHD">Hồi phục</button>
+            </div>
+            <div class="tabs small" id="sTabs">
+              <button data-s="0" class="on" data-l="sMine">Đội bạn</button
+              ><button data-s="1" data-l="sFoe">Đối thủ</button>
+            </div>
+            <div id="stList"></div>
+          </section>
+        </div>
+        <section class="center">
+          <div class="bhead">
+            <div class="brow">
+              <button class="edge el" id="edgeL" aria-label="Mở bảng tộc hệ và thống kê" data-l="edgeL">◀ Tộc hệ</button>
+              <div id="banner"></div>
+              <button class="edge er" id="edgeR" aria-label="Mở bảng xếp hạng và nhật ký" data-l="edgeR">
+                Xếp hạng ▶
+              </button>
+            </div>
+            <div class="pwr" data-lt="pwrT">
+              <span class="pl"><small data-l="pwA">Lực chiến của bạn</small><b id="pwA">0</b></span>
+              <div class="pbar"><i id="pwBar"></i></div>
+              <span class="pr"><small id="pwBn">Đối thủ</small><b id="pwB">0</b></span>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="boardwrap">
+              <canvas id="cv" aria-label="Bàn cờ văn phòng"></canvas>
+              <div id="stamp"></div>
+              <button id="goBtn" class="gomid">Vào ca!</button>
+            </div>
+            <div id="shop" class="shop">
+              <div class="ctrl">
+                <div class="bank" id="bank">
+                  <span class="coin big"></span>
+                  <div class="bk"><b id="goldv">0</b><small id="incv">+5/lượt</small></div>
+                  <div class="ints"><span class="pips" id="pips"></span><small id="intv">Lãi +0</small></div>
+                </div>
+                <div class="lvl">
+                  <b id="lvlv">Quy mô 2</b><span id="seatv">0/2 ghế</span><i class="xpbar"><i id="xpfill"></i></i
+                  ><small id="xpv">0/2 KN</small>
+                </div>
+                <button id="rollBtn"><span data-l="roll">Lọc CV mới</span><em>2</em></button>
+                <button id="xpBtn"><span data-l="xp">Mở rộng VP</span><em>4</em></button>
+                <button id="lockBtn">Giữ CV</button>
+              </div>
+              <div id="bag" class="bag" hidden></div>
+              <div id="cards" class="cards"></div>
+              <div id="advice" class="advice"></div>
+              <div class="sellhint" id="sellhint">Thả vào đây để cho nghỉ việc</div>
+            </div>
+          </div>
+        </section>
+        <div id="rightcol" class="col drawer">
+          <button class="dclose btn" data-close data-l="closeR">▶ Đóng</button>
+          <aside id="side" class="panel">
+            <h2 data-l="rank">Bảng xếp hạng doanh nghiệp</h2>
+            <div id="lb"></div>
+            <h2 data-l="log">Nhật ký</h2>
+            <ol id="log"></ol>
+          </aside>
+          <section id="prof" class="panel empty">
+            <h2 data-l="prof">Hồ sơ nhân sự</h2>
+            <p class="empty-note" id="profEmpty" data-l="profE">
+              Bấm vào một tướng trên sân hoặc ghế chờ, hoặc rê chuột lên thẻ CV để xem hồ sơ và kỹ năng.
+            </p>
+            <div id="info" hidden></div>
+            <div id="tip" hidden></div>
+          </section>
+        </div>
+      </main>
+      <div id="scrim"></div>
+      <div id="modal" hidden><div class="card" id="mbody"></div></div>
+      <div id="toast"></div>
+    </div>
     <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2 rounded-full text-white text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap border border-white/20">
         Thông báo
     </div>
 
     <!-- Three.js nạp qua import map, gán ra window để các file game (script thường) dùng chung. -->
     <script type="module">
-        import * as THREE from 'three';
+        import * as THREE_NS from 'three';
         import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-        window.THREE = THREE;
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+        // THREE là bản sao của namespace + addon: Cờ công sở gọi THREE.RoundedBoxGeometry, THREE.EffectComposer...
+        window.THREE = Object.assign({}, THREE_NS, { RoundedBoxGeometry, EffectComposer, RenderPass, UnrealBloomPass, OutputPass });
         window.RoundedBoxGeometry = RoundedBoxGeometry;
     </script>
     <!-- Mã game: chạy theo đúng thứ tự dưới đây (defer giữ thứ tự, chạy sau module Three.js). Đổi ?v= khi deploy để điện thoại không dùng bản cũ. -->
-    <script defer src="js/core/audio.js?v=20261129b"></script>
-    <script defer src="js/core/scene.js?v=20261129b"></script>
-    <script defer src="js/core/textures.js?v=20261129b"></script>
-    <script defer src="js/characters/skins.js?v=20261129b"></script>
-    <script defer src="js/characters/bearbrick.js?v=20261129b"></script>
-    <script defer src="js/world/world-core.js?v=20261129b"></script>
-    <script defer src="js/modes/runner.js?v=20261129b"></script>
-    <script defer src="js/modes/bomber.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/config.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/world.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/effects.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/enemies.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/items.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/extras.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/combat.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/cards.js?v=20261129b"></script>
-    <script defer src="js/modes/survivor/game.js?v=20261129b"></script>
-    <script defer src="js/modes/climb.js?v=20261129b"></script>
-    <script defer src="js/modes/hunt.js?v=20261129b"></script>
-    <script defer src="js/modes/hunt-weapons.js?v=20261129b"></script>
-    <script defer src="js/game/state.js?v=20261129b"></script>
-    <script defer src="js/game/shop.js?v=20261129b"></script>
-    <script defer src="js/game/save.js?v=20261129b"></script>
-    <script defer src="js/game/flow.js?v=20261129b"></script>
-    <script defer src="js/game/input.js?v=20261129b"></script>
-    <script defer src="js/game/menu.js?v=20261129b"></script>
-    <script defer src="js/game/physics.js?v=20261129b"></script>
-    <script defer src="js/game/minimap.js?v=20261129b"></script>
-    <script defer src="js/main.js?v=20261129b"></script>
+    <script defer src="js/core/audio.js?v=20261129c"></script>
+    <script defer src="js/core/scene.js?v=20261129c"></script>
+    <script defer src="js/core/textures.js?v=20261129c"></script>
+    <script defer src="js/characters/skins.js?v=20261129c"></script>
+    <script defer src="js/characters/bearbrick.js?v=20261129c"></script>
+    <script defer src="js/world/world-core.js?v=20261129c"></script>
+    <script defer src="js/modes/runner.js?v=20261129c"></script>
+    <script defer src="js/modes/bomber.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/config.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/world.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/effects.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/enemies.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/items.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/extras.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/combat.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/cards.js?v=20261129c"></script>
+    <script defer src="js/modes/survivor/game.js?v=20261129c"></script>
+    <script defer src="js/modes/climb.js?v=20261129c"></script>
+    <script defer src="js/modes/hunt.js?v=20261129c"></script>
+    <script defer src="js/modes/hunt-weapons.js?v=20261129c"></script>
+    <!-- Cờ công sở: thứ tự giống repo Game_2_office_chess (xem js/modes/office/main.js) -->
+    <script defer src="js/modes/office/core/config.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/traits.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/registry.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/xd.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/yt.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/at.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/kd.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/it.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/gd.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/vp.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/units/index.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/rules.js?v=20261129c"></script>
+    <script defer src="js/modes/office/ui/helpers.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/stats.js?v=20261129c"></script>
+    <script defer src="js/modes/office/audio/audio.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render/sprites.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/meta.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/profile.js?v=20261129c"></script>
+    <script defer src="js/modes/office/i18n/i18n.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/state.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/combat-setup.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render/effects.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/skill-vis.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/combat.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render/board.js?v=20261129c"></script>
+    <script defer src="js/modes/office/ui/panels.js?v=20261129c"></script>
+    <script defer src="js/modes/office/ui/input.js?v=20261129c"></script>
+    <script defer src="js/modes/office/ui/modal.js?v=20261129c"></script>
+    <script defer src="js/modes/office/ui/lobby.js?v=20261129c"></script>
+    <script defer src="js/modes/office/data/chatter.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render/chatter.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/items.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/combos.js?v=20261129c"></script>
+    <script defer src="js/modes/office/game/power.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/core.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/textures.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/board3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/props3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/chibi.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/chibi-block.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/bear.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/player3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/portrait3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/units3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/fx3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/combo3d.js?v=20261129c"></script>
+    <script defer src="js/modes/office/render3d/hud.js?v=20261129c"></script>
+    <script defer src="js/modes/office/main.js?v=20261129c"></script>
+    <script defer src="js/game/state.js?v=20261129c"></script>
+    <script defer src="js/game/shop.js?v=20261129c"></script>
+    <script defer src="js/game/save.js?v=20261129c"></script>
+    <script defer src="js/game/flow.js?v=20261129c"></script>
+    <script defer src="js/game/input.js?v=20261129c"></script>
+    <script defer src="js/game/menu.js?v=20261129c"></script>
+    <script defer src="js/game/physics.js?v=20261129c"></script>
+    <script defer src="js/game/minimap.js?v=20261129c"></script>
+    <script defer src="js/main.js?v=20261129c"></script>
 </body>
 </html>

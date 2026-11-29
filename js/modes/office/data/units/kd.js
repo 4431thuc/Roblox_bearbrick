@@ -1,0 +1,145 @@
+'use strict';
+// Cờ công sở (chép từ Game_2_office_chess, xem js/modes/office/main.js).
+/* Ngành Kinh Doanh (kd) — mỗi phần tử là một tướng. Xem CLAUDE.md > "Thêm tướng mới". */
+defineUnits('kd', [
+  {
+    id: 'sale',
+    cost: 1,
+    role: 'rm',
+    prop: '📞',
+    name: { vi: 'Sale', en: 'Sales Rep' },
+    skill: {
+      name: { vi: 'Chốt Đơn', en: 'Close the Deal' },
+      desc: { vi: '{v} sát thương và kiếm {g1} vàng.', en: '{v} damage and earn {g1} gold.' },
+      m: 60,
+      ct: 0.5,
+      sm: 0.15,
+      fx: [
+        { t: 'nuke', v: 320 },
+        { t: 'gold', v: 1 },
+      ],
+    },
+    look: { acc: ['headset'], hs: 'neat', body: '#5aa0e6' },
+  },
+  {
+    id: 'thungan',
+    cost: 1,
+    role: 'hc',
+    prop: '💵',
+    name: { vi: 'Thu Ngân', en: 'Cashier' },
+    skill: {
+      name: { vi: 'Hoàn Tiền', en: 'Cashback' },
+      desc: {
+        vi: 'Hồi {v} máu cho đồng minh yếu nhất và kiếm {g1} vàng.',
+        en: 'Heal the weakest ally for {v} and earn {g1} gold.',
+      },
+      m: 60,
+      ct: 0.5,
+      sm: 0.15,
+      fx: [
+        { t: 'heal', v: 380 },
+        { t: 'gold', v: 1 },
+      ],
+    },
+    look: { hs: 'bun', acc: ['glasses'], body: '#d4a72c' },
+  },
+  {
+    id: 'marketing',
+    cost: 2,
+    role: 'rm',
+    prop: '📣',
+    name: { vi: 'Marketing', en: 'Marketer' },
+    skill: {
+      name: { vi: 'Chiến Dịch Viral', en: 'Viral Campaign' },
+      desc: { vi: 'Lan tới {n} kẻ địch, mỗi kẻ {v} sát thương.', en: 'Spread to {n} enemies, {v} damage each.' },
+      m: 70,
+      ct: 0.7,
+      sm: 0.15,
+      fx: [{ t: 'multi', v: 300, n: 3, g: '💬' }],
+    },
+    look: { hat: 'beanie', hc: '#ff4fa0', body: '#ffb000' },
+  },
+  {
+    id: 'moigioi',
+    cost: 2,
+    role: 'dl',
+    prop: '🏠',
+    name: { vi: 'Môi Giới BĐS', en: 'Realtor' },
+    skill: {
+      name: { vi: 'Chốt Lô Góc', en: 'Corner Lot Deal' },
+      desc: {
+        vi: 'Lao tới kẻ địch yếu nhất, gây {v1} sát thương.',
+        en: 'Dash to the weakest enemy, dealing {v1} damage.',
+      },
+      m: 50,
+      ct: 0.35,
+      sm: 0.15,
+      fx: [{ t: 'blink' }, { t: 'nuke', v: 480 }],
+    },
+    look: { acc: ['shades'], hs: 'neat', body: '#c9a227' },
+  },
+  {
+    id: 'ketoan',
+    cost: 3,
+    role: 'hc',
+    prop: '🧮',
+    name: { vi: 'Kế Toán', en: 'Accountant' },
+    skill: {
+      name: { vi: 'Cân Đối Sổ Sách', en: 'Balance the Books' },
+      desc: { vi: 'Hồi {v} máu toàn đội và kiếm {g1} vàng.', en: 'Heal the team {v} and earn {g1} gold.' },
+      m: 80,
+      ct: 0.7,
+      sm: 0.15,
+      fx: [
+        { t: 'healAll', v: 250 },
+        { t: 'gold', v: 2 },
+      ],
+    },
+    look: { hat: 'visor', acc: ['glasses'], body: '#8a8f98' },
+  },
+  {
+    id: 'tpkd',
+    cost: 4,
+    role: 'cc',
+    prop: '💼',
+    name: { vi: 'Trưởng Phòng KD', en: 'Sales Manager' },
+    skill: {
+      name: { vi: 'KPI Áp Lực', en: 'KPI Pressure' },
+      desc: {
+        vi: '{v} sát thương, toàn đội +{v1}% tốc đánh {d1} giây.',
+        en: '{v} damage, team +{v1}% attack speed for {d1}s.',
+      },
+      m: 70,
+      ct: 0.6,
+      sm: 0.15,
+      fx: [
+        { t: 'nuke', v: 550 },
+        { t: 'teamAS', v: 0.4, d: 4 },
+      ],
+    },
+    look: { acc: ['glasses'], hs: 'neat' },
+  },
+  {
+    id: 'ceo',
+    cost: 5,
+    role: 'sep',
+    prop: '👔',
+    name: { vi: 'CEO', en: 'CEO' },
+    skill: {
+      name: { vi: 'Gọi Vốn Series A', en: 'Series A Funding' },
+      desc: {
+        vi: 'Kiếm {g} vàng, toàn đội +{v1}% sát thương {d1} giây.',
+        en: 'Earn {g} gold, team +{v1}% damage for {d1}s.',
+      },
+      m: 90,
+      ct: 0.8,
+      sm: 0.15,
+      fx: [
+        { t: 'gold', v: 3 },
+        { t: 'teamDmg', v: 0.5, d: 5 },
+      ],
+    },
+    o: { rg: 3 },
+    look: { acc: ['shades'], hs: 'neat' },
+  },
+]);

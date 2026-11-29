@@ -25,6 +25,7 @@ Game có nhiều chế độ chơi, nhiều bản đồ, hệ thống skin sưu 
 | `runner` | Chạy ngang 3 làn | — | Chạy ngang kiểu Zombie Tsunami: vuốt lên/xuống đổi làn, chạm bất kỳ đâu để nhảy; hố gai, bục, dốc, bậc thang; nhặt 💥 tông phá và 🌉 ủi qua hố; 20 vòng tròn = 1 gem |
 | `survivor` | Sinh tồn (Hiệp Khách) | Level 1: Thảo Nguyên Giang Hồ; Level 2: Rừng Phong Huyết Lang | Đứng giữa map vô tận, quái kéo tới từ 4 phía; tự đánh & ra chiêu, chỉ cần di chuyển; lên cấp chọn 1/3 thẻ nâng cấp; vượt 15 ải để thắng, mỗi ải +1~3 💎 |
 | `bomber` | Đặt bom | Map 1: Đảo Bomber; Map 2: Đảo Nước | Đặt bom, phá thùng, hạ quái và Boss; map 2 có nước chặn đường nhưng không chặn vụ nổ |
+| `office` | Cờ công sở (auto chess) | Đảo văn phòng khối stud | Mua tướng từ thẻ CV, xếp lên sàn 7×4, ghép 3 bản thành sao cao hơn, kích tộc hệ; hai đội tự đánh, đấu 7 doanh nghiệp bot. Có sảnh, cửa hàng và thành tích riêng |
 
 Mỗi bản đồ climb bắt đầu ở **độ khó 1⭐**. Thắng map sẽ lưu độ khó kế tiếp riêng cho map đó và thêm **4 tầng** vào đường leo, xen kẽ ray trượt và vòng xoay.
 
@@ -39,6 +40,13 @@ Phá thùng có thể nhận vật phẩm **💪**: mỗi lần nhặt cộng 50
 Thanh máu quái và Boss chia theo sát thương bom hiện tại và cập nhật ngay khi nhặt 💪. Các vạch tính từ máu tối đa; nếu không chia hết, phần nhỏ hơn nằm bên trái. Thanh Boss trên HUD cũng chia theo tổng máu tối đa.
 
 Trong sảnh, mở **Skin & VIP → Vũ khí** để chọn miễn phí **Bom thường** hoặc **Máy chích điện** cho Bomber. Bom thường tạo khói; máy chích điện phóng tia sét, với cùng phạm vi và sát thương. Lựa chọn được lưu cùng tiến trình.
+
+### ♟️ Chế độ Cờ công sở
+
+- **Vào chơi:** sảnh → 🎮 Chế độ chơi → tab **♟️ Cờ công sở** → **▶ Vào chơi**. Chế độ có sảnh riêng (Sảnh / Cửa hàng / Thành tích); bấm **Vào trận** (hoặc **Tiếp tục vòng X** / **Ván mới** nếu có ván dở). Nút 🏠 trong trận về sảnh cờ, nút **◀ Sảnh chính** về sảnh Bearbrick.
+- **Lối chơi:** giống game mẫu Cờ Công Sở: 52 tướng thuộc 7 ngành và 6 vai trò, mua từ 5 thẻ CV, xếp lên nửa sàn 7×4, ghế chờ 10 ô; 3 bản giống nhau gộp lên ★★ rồi ★★★; tộc hệ mở mốc Đồng/Bạc/Vàng, có chiêu kết hợp; vòng 1–3 đánh quái PvE, sau đó đấu 7 doanh nghiệp bot. Uy tín về 0 là phá sản; hạ hết bot là **Tập đoàn số 1** (chữ VICTORY bay lên).
+- **Nhân vật:** mỗi tướng là một Bearbrick thu nhỏ: màu đồng phục + logo ngành trên ngực, món đồ theo vai trò (khiên Bảo Kê, cuốc Cày Cuốc, laptop Remote, khăn cổ + dao Đâm Lén, balo Hậu Cần, cà vạt vàng Sếp), mũ và phụ kiện riêng. Vòng dưới chân xanh là phe ta, đỏ là phe địch. Bearbrick của bạn (skin đang mặc) đứng cạnh sân, nhảy mừng khi thắng vòng.
+- **Phím tắt:** `D` lọc CV mới, `F` mở rộng VP, `E` cho nghỉ tướng đang chọn, `Esc` bỏ chọn. Âm thanh dùng chung nút bật/tắt của game chính.
 
 ### ⚔️ Chế độ Sinh tồn — Hiệp Khách Giang Hồ
 
@@ -125,6 +133,7 @@ Skin VIP cần đồng thời **36 💎 + 50 🎯** để mở khóa (trừ `mac
 - Dữ liệu lưu trong `localStorage` dưới key `roblox_bearbrick_3d_save_v4` (phiên bản 11)
 - Tự động lưu (debounce) khi thay đổi tiến trình
 - Có nút **Lưu ngay**, **Xuất JSON**, **Nhập JSON**, **Đặt lại dữ liệu**
+- Cờ công sở lưu riêng trong `bb-office-profile` (huy chương, skin, thành tích) và `bb-office-game` (ván đang dở)
 - Lưu: theme nền, cấp độ/map đã đạt, skin đã mở, vũ khí săn bia, Boom và Sinh tồn, số lần thắng từng level Sinh tồn, âm thanh, tổng gem/mục tiêu, completed maps
 
 ---

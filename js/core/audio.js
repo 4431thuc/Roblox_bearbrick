@@ -47,11 +47,12 @@ class SoundEngine {
 
     syncBackgroundMusic(theme, mode) {
         this.musicTheme = theme === 'noel' ? 'noel' : 'galaxy';
-        this.musicMode = mode === 'bomber' ? 'bomber' : mode === 'playing' ? 'playing' : 'menu';
+        // 'office': chế độ Cờ công sở tự phát nhạc riêng (js/modes/office/audio/audio.js), nhạc chính im
+        this.musicMode = mode === 'bomber' ? 'bomber' : mode === 'playing' ? 'playing' : mode === 'office' ? 'office' : 'menu';
         const trackKey = `${this.musicTheme}:${this.musicMode}`;
         if (!this.ctx || !this.musicBus) return;
 
-        if (this.muted) {
+        if (this.muted || this.musicMode === 'office') {
             if (this.musicTimer !== null) clearTimeout(this.musicTimer);
             this.musicTimer = null;
             this.musicTrackKey = '';

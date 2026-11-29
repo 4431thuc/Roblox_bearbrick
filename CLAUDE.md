@@ -14,3 +14,4 @@ Game web 3D Bearbrick (Three.js r160, Tailwind CDN), giao diện tiếng Việt,
 - Bố cục phải dùng được trên điện thoại dọc (~390px): kiểm tra HUD không che vùng chơi.
 - Thay đổi tính năng: cập nhật `version.md` (mục theo ngày), và `README.md` / `rulegame.md` / `treemap.md` nếu đổi cấu trúc hoặc luật chơi.
 - Kiểm tra trước khi commit: `for f in $(find js -name '*.js'); do node --check "$f"; done` và `git diff --check`.
+- Sửa chế độ Cờ công sở (`js/modes/office/`, xem mục 4b trong `treemap.md`): chạy thêm `node tools/smoke-office.js --rounds 6` (cần Chrome/Edge + mạng), chụp `--combat-shot` khi đổi hình ảnh.
